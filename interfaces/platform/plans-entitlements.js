@@ -182,6 +182,7 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
           justify-content: center;
           gap: 24px;
           align-items: stretch;
+          padding-top: 14px;
         }
         .pricing-tier-card-wrapper {
           flex: 0 1 calc(25% - 18px);
@@ -223,6 +224,7 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
                 position:relative;
                 box-shadow:${isPop ? 'var(--shadow-md)' : 'var(--shadow-xs)'};
                 transition:var(--transition-normal);
+                overflow:visible;
               ">
                 ${isPop ? `
                   <div style="
@@ -597,6 +599,33 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             </div>
           </div>
         </div>
+
+        <!-- Feature Entitlements Checklist & Toggles -->
+        <div style="padding-top:16px;border-top:1px solid var(--color-border);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--color-text-muted);">
+                Feature & Capability Entitlements
+              </div>
+              <div style="font-size:11.5px;color:var(--color-text-muted);margin-top:2px;">
+                Toggle which system capabilities are unlocked for this subscription tier.
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-ghost" id="btn-select-all-features" style="height:26px;font-size:11px;padding:0 8px;">Check All</button>
+              <button type="button" class="btn btn-ghost" id="btn-deselect-all-features" style="height:26px;font-size:11px;padding:0 8px;">Uncheck All</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;background:var(--color-surface-nested);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--color-border);max-height:260px;overflow-y:auto;">
+            ${(plan.entitlements || []).map((ent, idx) => `
+              <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--color-text-primary);cursor:pointer;padding:6px 8px;border-radius:var(--radius-xs);background:var(--color-surface-white);border:1px solid var(--color-border-subtle);transition:var(--transition-fast);user-select:none;">
+                <input type="checkbox" class="plan-entitlement-checkbox" data-index="${idx}" ${ent.included ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;margin-top:2px;flex-shrink:0;" />
+                <span style="line-height:1.35;font-weight:${ent.included ? '600' : '400'};">${QrewUI.escapeHtml(ent.name)}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
       </form>
     `;
 
@@ -614,9 +643,24 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
       title: `Edit Subscription Plan: ${plan.name}`,
       bodyHtml: modalBodyHtml,
       footerHtml: modalFooterHtml,
-      maxWidth: '640px',
+      maxWidth: '680px',
       className: 'modal-lg',
       onOpen: (modalEl) => {
+        const selectAllBtn = modalEl.querySelector('#btn-select-all-features');
+        const deselectAllBtn = modalEl.querySelector('#btn-deselect-all-features');
+        const checkboxes = modalEl.querySelectorAll('.plan-entitlement-checkbox');
+
+        if (selectAllBtn) {
+          selectAllBtn.onclick = () => {
+            checkboxes.forEach(cb => { cb.checked = true; });
+          };
+        }
+        if (deselectAllBtn) {
+          deselectAllBtn.onclick = () => {
+            checkboxes.forEach(cb => { cb.checked = false; });
+          };
+        }
+
         const saveBtn = modalEl.querySelector('#save-plan-btn');
         if (saveBtn) {
           saveBtn.onclick = () => {
@@ -629,6 +673,15 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             const staff = parseInt(modalEl.querySelector('#edit-plan-staff').value, 10) || 1;
             const storageGB = parseInt(modalEl.querySelector('#edit-plan-storage').value, 10) || 1;
 
+            // Gather updated entitlements
+            const updatedEntitlements = (plan.entitlements || []).map((ent, idx) => {
+              const cb = modalEl.querySelector(`.plan-entitlement-checkbox[data-index="${idx}"]`);
+              return {
+                ...ent,
+                included: cb ? cb.checked : ent.included
+              };
+            });
+
             window.QrewStore.updateSubscriptionPlan(plan.id, {
               monthlyPrice,
               annualPrice,
@@ -639,11 +692,12 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
                 offices,
                 staff,
                 storageGB
-              }
+              },
+              entitlements: updatedEntitlements
             });
 
             QrewUI.closeModal();
-            QrewUI.showToast(`Updated pricing & quotas for ${plan.name} ($${monthlyPrice}/mo)`, 'success');
+            QrewUI.showToast(`Updated pricing, quotas & features for ${plan.name} ($${monthlyPrice}/mo)`, 'success');
 
             // Re-render view reactively
             if (window.Qrew && window.Qrew.router) {

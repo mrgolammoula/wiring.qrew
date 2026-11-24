@@ -2179,7 +2179,8 @@ getSubscriptionPlans() {
       quotas: {
         ...(old.quotas || {}),
         ...(updates.quotas || {})
-      }
+      },
+      entitlements: Array.isArray(updates.entitlements) ? updates.entitlements : old.entitlements
     };
 
     this.addAuditLog(
