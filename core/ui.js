@@ -135,7 +135,7 @@ const QrewUI = (() => {
   };
 
   // Modal System
-  const openModal = ({ title, bodyHtml, footerHtml, onOpen }) => {
+  const openModal = ({ title, bodyHtml, footerHtml, maxWidth, className = '', onOpen }) => {
     let overlay = document.getElementById('modal-overlay');
     if (!overlay) {
       overlay = document.createElement('div');
@@ -144,8 +144,10 @@ const QrewUI = (() => {
       document.body.appendChild(overlay);
     }
 
+    const customStyle = maxWidth ? `style="max-width:${maxWidth};"` : '';
+
     overlay.innerHTML = `
-      <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-container ${className}" ${customStyle} role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-header">
           <h3 class="modal-title" id="modal-title">${escapeHtml(title)}</h3>
           <button class="modal-close-btn" id="modal-close-btn" aria-label="Close dialog">

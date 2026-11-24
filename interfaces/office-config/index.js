@@ -108,6 +108,9 @@
           return Qrew.renderBlankTitledPage('Customize fields');
         case 'plans-entitlements':
         case 'plans':
+          if (Qrew.views.platform && Qrew.views.platform.renderPlansAndEntitlements) {
+            return Qrew.views.platform.renderPlansAndEntitlements();
+          }
           return Qrew.renderBlankTitledPage('Plans and Entitlement');
         default:
           return Qrew.renderBlankTitledPage('Overview');
