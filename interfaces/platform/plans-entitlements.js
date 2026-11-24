@@ -134,21 +134,21 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
           </div>
 
           <!-- Billing Frequency Toggle -->
-          <div style="display:flex;align-items:center;gap:10px;background:var(--color-surface-white);padding:4px 8px;border-radius:var(--radius-sm);border:1px solid var(--color-border);">
-            <span style="font-size:13px;font-weight:500;color:${billingCycle === 'monthly' ? 'var(--color-text-primary)' : 'var(--color-text-muted)'};">
+          <div style="display:flex;align-items:center;gap:10px;background:var(--color-surface-white);padding:4px 8px;border-radius:var(--radius-sm);border:1px solid var(--color-border);user-select:none;">
+            <button type="button" class="btn btn-ghost" onclick="Qrew.actions.toggleBillingCycle(false)" style="padding:0;height:auto;font-size:13px;font-weight:${billingCycle === 'monthly' ? '600' : '400'};color:${billingCycle === 'monthly' ? 'var(--color-text-primary)' : 'var(--color-text-muted)'};cursor:pointer;">
               Monthly
-            </span>
+            </button>
             <label class="switch-toggle" style="position:relative;display:inline-block;width:44px;height:24px;margin:0;cursor:pointer;">
-              <input type="checkbox" id="plans-billing-toggle" ${billingCycle === 'annual' ? 'checked' : ''} onchange="Qrew.actions.toggleBillingCycle(this.checked)" style="opacity:0;width:0;height:0;" />
-              <span style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:${billingCycle === 'annual' ? 'var(--color-secondary)' : 'var(--color-border-strong)'};transition:.2s;border-radius:24px;"></span>
-              <span style="position:absolute;content:'';height:18px;width:18px;left:3px;bottom:3px;background-color:white;transition:.2s;border-radius:50%;transform:${billingCycle === 'annual' ? 'translateX(20px)' : 'translateX(0)'};"></span>
+              <input type="checkbox" id="plans-billing-toggle" ${billingCycle === 'annual' ? 'checked' : ''} onchange="Qrew.actions.toggleBillingCycle(this.checked)" style="opacity:0;width:0;height:0;position:absolute;" />
+              <span style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:${billingCycle === 'annual' ? 'var(--color-secondary)' : 'var(--color-border-strong)'};transition:.2s;border-radius:24px;pointer-events:none;"></span>
+              <span style="position:absolute;content:'';height:18px;width:18px;left:3px;bottom:3px;background-color:white;transition:.2s;border-radius:50%;transform:${billingCycle === 'annual' ? 'translateX(20px)' : 'translateX(0)'};pointer-events:none;"></span>
             </label>
-            <span style="font-size:13px;font-weight:500;color:${billingCycle === 'annual' ? 'var(--color-text-primary)' : 'var(--color-text-muted)'};display:flex;align-items:center;gap:6px;">
+            <button type="button" class="btn btn-ghost" onclick="Qrew.actions.toggleBillingCycle(true)" style="padding:0;height:auto;font-size:13px;font-weight:${billingCycle === 'annual' ? '600' : '400'};color:${billingCycle === 'annual' ? 'var(--color-text-primary)' : 'var(--color-text-muted)'};display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
               <span>Annual</span>
               <span class="badge" style="background:var(--color-success-bg);color:var(--color-success);border:1px solid var(--color-success-border);font-size:11px;font-weight:600;padding:1px 6px;">
                 Save ~20%
               </span>
-            </span>
+            </button>
           </div>
         </div>
 
@@ -700,9 +700,7 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             QrewUI.showToast(`Updated pricing, quotas & features for ${plan.name} ($${monthlyPrice}/mo)`, 'success');
 
             // Re-render view reactively
-            if (window.Qrew && window.Qrew.router) {
-              window.Qrew.router.navigate(window.location.hash.slice(1));
-            }
+            refreshView();
           };
         }
       }
@@ -720,38 +718,33 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
         if (window.QrewStore) {
           window.QrewStore.resetSubscriptionPlans();
           QrewUI.showToast('Subscription pricing tiers reset to defaults', 'success');
-          if (window.Qrew && window.Qrew.router) {
-            window.Qrew.router.navigate(window.location.hash.slice(1));
-          }
+          refreshView();
         }
       }
     });
+  }
+
+  function refreshView() {
+    renderPlansAndEntitlements();
   }
 
   // Action handlers
   window.Qrew.actions = window.Qrew.actions || {};
   window.Qrew.actions.toggleBillingCycle = function(isAnnual) {
     billingCycle = isAnnual ? 'annual' : 'monthly';
-    const container = document.querySelector('.plans-entitlements-container');
-    if (container && window.Qrew && window.Qrew.router) {
-      window.Qrew.router.navigate(window.location.hash.slice(1));
-    }
+    refreshView();
   };
 
   window.Qrew.actions.switchPlansTab = function(tabName) {
     activeTab = tabName;
-    if (window.Qrew && window.Qrew.router) {
-      window.Qrew.router.navigate(window.location.hash.slice(1));
-    }
+    refreshView();
   };
 
   window.Qrew.actions.openEditPlanModal = openEditPlanModal;
   window.Qrew.actions.resetSubscriptionPlansPrompt = resetSubscriptionPlansPrompt;
   window.Qrew.actions.viewTenantsOnPlan = function(planKey) {
     activeTab = 'tenants';
-    if (window.Qrew && window.Qrew.router) {
-      window.Qrew.router.navigate(window.location.hash.slice(1));
-    }
+    refreshView();
   };
 
   // Export view
