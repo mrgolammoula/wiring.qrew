@@ -310,7 +310,7 @@
           </p>
         </div>
         <div>
-          <button class="btn btn-primary" id="btn-create-template-trigger" style="display:flex;align-items:center;gap:6px;background:#235F42;border-color:#1B4B34;">
+          <button class="btn btn-primary" id="btn-create-template-trigger" style="display:flex;align-items:center;gap:6px;">
             ${QrewUI.getIcon('plus')} Create Template
           </button>
         </div>
@@ -3665,8 +3665,8 @@
               </div>
               <div class="token-pool-tabs">
                 <button type="button" class="token-tab-btn ${state.sidebarTab === 'tokens' ? 'active' : ''}" data-tab="tokens">Tokens</button>
-                <button type="button" class="token-tab-btn ${state.sidebarTab === 'catalog' ? 'active' : ''}" data-tab="catalog">📦 Catalog</button>
-                <button type="button" class="token-tab-btn ${state.sidebarTab === 'files' ? 'active' : ''}" data-tab="files">⚡ Projects</button>
+                <button type="button" class="token-tab-btn ${state.sidebarTab === 'catalog' ? 'active' : ''}" data-tab="catalog">Catalog</button>
+                <button type="button" class="token-tab-btn ${state.sidebarTab === 'files' ? 'active' : ''}" data-tab="files">Projects</button>
               </div>
             </div>
 
@@ -3897,7 +3897,7 @@
                 </div>
               ` : ''}
               <button type="button" class="btn btn-secondary btn-sm btn-apply-file-details" data-fileid="${f.id}" style="width:100%;margin-top:8px;font-size:11.5px;">
-                ⚡ Apply to Header Fields
+                Apply to Header Fields
               </button>
             </div>
           `).join('')}
@@ -4137,7 +4137,7 @@
       `,
       footerHtml: `
         <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
-        <button class="btn btn-primary" id="btn-submit-create-tpl" style="background:#235F42;border-color:#1B4B34;">Create &amp; Open Builder</button>
+        <button class="btn btn-primary" id="btn-submit-create-tpl">Create &amp; Open Builder</button>
       `,
       onOpen: (modalEl) => {
         const submitBtn = modalEl.querySelector('#btn-submit-create-tpl');
@@ -5706,7 +5706,7 @@
       `,
       footerHtml: `
         <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Close</button>
-        <button class="btn btn-primary" onclick="window.print()" style="background:#235F42;border-color:#1B4B34;">Print / Save PDF</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
       `
     });
   };

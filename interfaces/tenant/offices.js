@@ -320,7 +320,7 @@
         <div class="tree-toolbar">
           <div class="tree-search-wrap">
             <span class="tree-search-icon">${QrewUI.getIcon('search')}</span>
-            <input type="text" class="tree-search-input" id="tree-search-input" placeholder="Search offices, IDs, or locations..." value="${QrewUI.escapeHtml(treeState.searchTerm)}">
+            <input type="text" class="tree-search-input" id="tree-search-input" placeholder="Search offices or IDs..." value="${QrewUI.escapeHtml(treeState.searchTerm)}">
           </div>
 
           <div class="tree-toolbar-actions">

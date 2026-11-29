@@ -42,7 +42,6 @@ body.landing-mode .content-area {
   top: 0;
   z-index: 100;
   background-color: var(--color-bg);
-  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -811,14 +810,39 @@ body.landing-mode .content-area {
     flex-wrap: wrap;
     gap: 10px;
   }
+
+  .landing-navbar-left {
+    flex: 1 1 200px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .landing-navbar-right {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .landing-domain-badge {
     position: static;
     transform: none;
     order: 3;
     margin: 4px 0;
+    max-width: 100%;
   }
+
+  .landing-navbar .workspace-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+  }
+
   .workspace-tabs {
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     margin-right: 0;

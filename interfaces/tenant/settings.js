@@ -36,7 +36,7 @@
               <input type="email" id="tenant-owner-email" class="form-input" value="${QrewUI.escapeHtml(tenant.ownerEmail || 'rafiq@sst.com')}" readonly style="width: 100%; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-muted); font-size: 14px; cursor: not-allowed;">
             </div>
             <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-              <button type="submit" class="btn btn-primary" style="background: var(--color-accent); color: #fff; padding: 8px 16px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer;">Save Company Changes</button>
+              <button type="submit" class="btn btn-primary">Save Company Changes</button>
             </div>
           </form>
         </div>
@@ -54,7 +54,7 @@
               <p style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">Tenant landing and workspace traffic will resolve to this domain.</p>
             </div>
             <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-              <button type="submit" class="btn btn-primary" style="background: var(--color-accent); color: #fff; padding: 8px 16px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer;">Save Domain Settings</button>
+              <button type="submit" class="btn btn-primary">Save Domain Settings</button>
             </div>
           </form>
         </div>

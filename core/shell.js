@@ -19,6 +19,10 @@
         DOM.sidebarBrandLogo.classList.add('has-img');
         DOM.sidebarBrandLogo.innerHTML = `<img src="${logoImg}" alt="${QrewUI.escapeHtml(cfg.brandName || 'Qrew')}" class="brand-logo-img">`;
         DOM.sidebarBrandLogo.style.backgroundColor = 'transparent';
+      } else if (cfg.logoHtml) {
+        DOM.sidebarBrandLogo.classList.remove('has-img');
+        DOM.sidebarBrandLogo.innerHTML = cfg.logoHtml;
+        DOM.sidebarBrandLogo.style.backgroundColor = cfg.logoBg || 'var(--panel-accent, var(--color-accent))';
       } else {
         DOM.sidebarBrandLogo.classList.remove('has-img');
         DOM.sidebarBrandLogo.textContent = cfg.logoText || 'Q';
@@ -112,6 +116,11 @@
     if (logoImg) {
       logoHtml = `<div class="brand-logo has-img" style="width:28px;height:28px;border-radius:6px;overflow:hidden;flex-shrink:0;background:transparent;">
         <img src="${logoImg}" alt="${QrewUI.escapeHtml(cfg.brandName || 'Qrew')}" class="brand-logo-img" style="width:100%;height:100%;object-fit:contain;">
+      </div>`;
+    } else if (cfg.logoHtml) {
+      const logoBg = cfg.logoBg || 'var(--panel-accent, var(--color-accent))';
+      logoHtml = `<div class="brand-logo" style="width:28px;height:28px;border-radius:6px;background:${logoBg};color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        ${cfg.logoHtml}
       </div>`;
     } else {
       const logoBg = cfg.logoBg || 'var(--panel-accent, var(--color-accent))';
@@ -242,18 +251,26 @@
     if (Qrew.applyPanelTheme && Qrew.state.activeWorkspace) {
       Qrew.applyPanelTheme(Qrew.state.activeWorkspace);
     } else {
+      const targets = [document.documentElement, document.body].filter(Boolean);
       const secondary = localStorage.getItem('qrew_ui_secondary') || localStorage.getItem('qrew_ui_accent');
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       if (secondary && secondary !== 'default') {
         const hoverColor = Qrew.getAccentHover ? Qrew.getAccentHover(secondary, isDark) : secondary;
-        document.documentElement.style.setProperty('--color-secondary', secondary);
-        document.documentElement.style.setProperty('--panel-accent', secondary);
-        document.documentElement.style.setProperty('--color-accent', secondary);
-        document.documentElement.style.setProperty('--color-accent-hover', hoverColor);
+        targets.forEach(el => {
+          el.style.setProperty('--color-secondary', secondary);
+          el.style.setProperty('--panel-accent', secondary);
+          el.style.setProperty('--color-accent', secondary);
+          el.style.setProperty('--color-accent-hover', hoverColor);
+        });
       } else {
-        document.documentElement.style.removeProperty('--color-secondary');
-        document.documentElement.style.removeProperty('--color-accent');
-        document.documentElement.style.removeProperty('--color-accent-hover');
+        targets.forEach(el => {
+          el.style.removeProperty('--color-secondary');
+          el.style.removeProperty('--panel-accent');
+          el.style.removeProperty('--panel-accent-light');
+          el.style.removeProperty('--panel-accent-hover');
+          el.style.removeProperty('--color-accent');
+          el.style.removeProperty('--color-accent-hover');
+        });
       }
     }
 
@@ -328,6 +345,17 @@
       defaultInfo = {
         name: ownerName,
         role: 'Tenant Admin',
+        email: ownerEmail,
+        address: (tenant && tenant.address) ? tenant.address : 'Port Access Road, Agrabad C/A, Chittagong',
+        avatar: ownerName.charAt(0).toUpperCase(),
+        avatarBg: 'var(--panel-accent)'
+      };
+    } else if (ws === 'tenant-super-admin') {
+      const ownerName = (tenant && tenant.ownerName) ? tenant.ownerName : 'Rafiqul Islam';
+      const ownerEmail = (tenant && tenant.ownerEmail) ? tenant.ownerEmail : 'rafiq@sst.com';
+      defaultInfo = {
+        name: ownerName,
+        role: 'Tenant Super Admin',
         email: ownerEmail,
         address: (tenant && tenant.address) ? tenant.address : 'Port Access Road, Agrabad C/A, Chittagong',
         avatar: ownerName.charAt(0).toUpperCase(),
@@ -769,8 +797,11 @@
     const myProfileBtn = document.getElementById('action-my-profile');
     if (myProfileBtn) myProfileBtn.onclick = navigateToProfile;
 
-    const dropdownHeaderBtn = document.getElementById('dropdown-header-btn');
-    if (dropdownHeaderBtn) dropdownHeaderBtn.onclick = navigateToProfile;
+    if (DOM.userDropdownMenu) {
+      DOM.userDropdownMenu.onclick = (e) => {
+        e.stopPropagation();
+      };
+    }
 
     // Logout
     const performLogout = () => {
@@ -826,9 +857,9 @@
         title: 'Switch to Super Admin',
         message: 'Are you sure you want to switch to Platform Super Admin?',
         confirmText: 'Continue',
-        confirmClass: 'btn-blue',
+        confirmClass: 'btn-primary',
         icon: 'shield',
-        iconColor: 'var(--color-secondary, #2563EB)',
+        iconColor: 'var(--panel-accent)',
         showDoNotAskAgain: true,
         doNotAskAgainKey: 'qrew_skip_confirm_switch_super_admin',
         onConfirm: () => {
@@ -847,10 +878,9 @@
         title: 'Switch to Tenant Super Admin',
         message: 'Are you sure you want to switch to Tenant Super Admin?',
         confirmText: 'Continue',
-        confirmClass: 'btn-purple',
-        confirmStyle: 'background-color: var(--color-supporting-purple, #7C3AED); border-color: var(--color-supporting-purple, #7C3AED); color: #FFFFFF;',
+        confirmClass: 'btn-primary',
         icon: 'shield',
-        iconColor: 'var(--color-supporting-purple, #7C3AED)',
+        iconColor: 'var(--panel-accent)',
         showDoNotAskAgain: true,
         doNotAskAgainKey: 'qrew_skip_confirm_switch_tenant_super_admin',
         onConfirm: () => {
@@ -872,7 +902,7 @@
         confirmText: 'Continue',
         confirmClass: 'btn-primary',
         icon: 'settings',
-        iconColor: 'var(--color-primary, #0D9488)',
+        iconColor: 'var(--panel-accent)',
         showDoNotAskAgain: true,
         doNotAskAgainKey: 'qrew_skip_confirm_switch_office_admin',
         onConfirm: () => {

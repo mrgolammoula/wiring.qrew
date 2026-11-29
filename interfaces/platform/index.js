@@ -56,13 +56,9 @@
 
           <div class="nav-divider"></div>
 
-          <a class="nav-item ${view === 'tenants' ? 'active' : ''}" href="#platform/tenants">
+          <a class="nav-item ${view === 'tenants' || view === 'archive' ? 'active' : ''}" href="#platform/tenants">
             <span class="nav-icon">${QrewUI.getIcon('tenants')}</span>
             <span class="nav-label">All Tenants</span>
-          </a>
-          <a class="nav-item ${view === 'archive' ? 'active' : ''}" href="#platform/archive">
-            <span class="nav-icon">${QrewUI.getIcon('archive')}</span>
-            <span class="nav-label">Archive</span>
           </a>
 
           <div class="nav-divider"></div>

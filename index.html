@@ -17,12 +17,10 @@
         var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (isDark) {
           document.documentElement.setAttribute('data-theme', 'dark');
-          document.documentElement.style.backgroundColor = '#0B1220';
-          document.documentElement.style.colorScheme = 'dark';
+          // Theme colors are applied via CSS tokens
         } else {
           document.documentElement.removeAttribute('data-theme');
-          document.documentElement.style.backgroundColor = '#F8FAFC';
-          document.documentElement.style.colorScheme = 'light';
+          // Revert to light theme tokens
         }
         var secondary = localStorage.getItem('qrew_ui_secondary') || localStorage.getItem('qrew_ui_accent');
         if (secondary && secondary !== 'default') {
@@ -35,10 +33,10 @@
   </script>
   <style>
     html {
-      background-color: #0B1220;
+      background-color: #0D0D0D; /* True Black Canvas — dark mode default to prevent FOUC */
     }
     html:not([data-theme="dark"]) {
-      background-color: #F8FAFC;
+      background-color: #F8F9FA; /* Light mode neutral canvas */
     }
     body {
       background-color: inherit;
@@ -48,12 +46,14 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="styles/tokens.css?v=3">
-  <link rel="stylesheet" href="styles/shell.css?v=3">
-  <link rel="stylesheet" href="styles/components.css?v=3">
-  <link rel="stylesheet" href="interfaces/landing/landing.css?v=3">
+  <link rel="stylesheet" href="styles/shell.css?v=5">
+  <link rel="stylesheet" href="styles/components.css?v=6">
+  <link rel="stylesheet" href="chatbot/chatbot.css?v=1">
+  <link rel="stylesheet" href="interfaces/landing/landing.css?v=4">
   <link rel="stylesheet" href="interfaces/department/department.css">
-  <link rel="stylesheet" href="interfaces/member/member.css">
-  <link rel="stylesheet" href="interfaces/office-config/office-config.css">
+  <link rel="stylesheet" href="interfaces/member/member.css?v=4">
+  <link rel="stylesheet" href="interfaces/office/office.css">
+  <link rel="stylesheet" href="interfaces/office-config/office-config.css?v=5">
 </head>
 
 <body>
@@ -185,8 +185,7 @@
 
             <!-- User Dropdown Menu -->
             <div class="dropdown-menu" id="user-dropdown-menu">
-              <div class="dropdown-header" id="dropdown-header-btn" style="cursor:pointer;"
-                title="Click to edit profile">
+              <div class="dropdown-header" id="dropdown-header">
                 <div class="dropdown-user-title" id="dropdown-user-title">Sakib</div>
                 <div class="dropdown-user-email" id="dropdown-user-email">sakib@qrew.io</div>
                 <div class="dropdown-user-role" id="dropdown-user-role"
@@ -228,6 +227,9 @@
   <script src="core/app.js"></script>
   <script src="core/router.js"></script>
   <script src="core/shell.js"></script>
+  <script src="chatbot/chatbotConfig.js"></script>
+  <script src="chatbot/mockResponses.js"></script>
+  <script src="chatbot/chatbot.js"></script>
 
   <!-- Wireframe-Only Helpers -->
   <script src="wireframe/personas.js"></script>
@@ -249,6 +251,7 @@
   <script src="interfaces/office-config/components/segmented-pills.js"></script>
   <script src="interfaces/office-config/invoice-templates.js"></script>
   <script src="interfaces/office-config/index.js"></script>
+  <script src="interfaces/office/reviews-data.js"></script>
   <script src="interfaces/office/index.js"></script>
   <script src="interfaces/office-admin/index.js"></script>
   <script src="interfaces/department/index.js"></script>

@@ -142,31 +142,31 @@
             <!-- Attributes Grid -->
             <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px;">
               <div style="background:var(--color-surface-white);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:12px 14px;">
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text-muted);margin-bottom:4px;">Organization</div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-muted);margin-bottom:4px;">Organization</div>
                 <div style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);">${QrewUI.escapeHtml(tenant.name)}</div>
                 <div style="font-size:12px;color:var(--color-text-muted);">Organization Owner</div>
               </div>
 
               <div style="background:var(--color-surface-white);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:12px 14px;">
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text-muted);margin-bottom:4px;">Tenant Role</div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-muted);margin-bottom:4px;">Tenant Role</div>
                 <div style="font-size:13.5px;font-weight:600;color:var(--color-accent);">${tenantRole}</div>
                 <div style="font-size:12px;color:var(--color-text-muted);">Full Tenant Administration</div>
               </div>
 
               <div style="background:var(--color-surface-white);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:12px 14px;">
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text-muted);margin-bottom:4px;">Phone</div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-muted);margin-bottom:4px;">Phone</div>
                 <div style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);">${QrewUI.escapeHtml(phone)}</div>
                 <div style="font-size:12px;color:var(--color-text-muted);">Primary Contact</div>
               </div>
 
               <div style="background:var(--color-surface-white);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:12px 14px;">
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text-muted);margin-bottom:4px;">Address</div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-muted);margin-bottom:4px;">Address</div>
                 <div style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);">${QrewUI.escapeHtml(address)}</div>
                 <div style="font-size:12px;color:var(--color-text-muted);">Headquarters / Facility</div>
               </div>
 
               <div style="grid-column: 1 / -1;background:var(--color-surface-white);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:12px 14px;">
-                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text-muted);margin-bottom:4px;">Subscription Plan</div>
+                <div style="font-size:12px;font-weight:500;color:var(--color-text-muted);margin-bottom:4px;">Subscription Plan</div>
                 <div style="font-size:13.5px;font-weight:600;color:var(--color-text-primary);">${QrewUI.escapeHtml(plan)}</div>
                 <div style="font-size:12px;color:var(--color-text-muted);">${planSubtext}</div>
               </div>
@@ -264,7 +264,25 @@
       onConfirm: () => {
         QrewStore.updateTenant(tenantId, { status: 'Suspended' });
         QrewUI.showToast(`Organization "${tenant.name}" suspended and moved to Archive.`, 'info');
-        window.location.hash = '#platform/archive';
+        platformTenantTreeState.statusFilter = 'Archive';
+        renderPlatformTenants();
+      }
+    });
+  };
+
+  const handleRestoreTenant = (tenantId) => {
+    const tenant = QrewStore.getTenantById(tenantId);
+    if (!tenant) return;
+
+    QrewUI.confirmDialog({
+      title: 'Restore Organization',
+      message: `Reactivate organization "${tenant.name}"? This will restore active operational access for this tenant and its facilities.`,
+      confirmText: 'Restore to Active',
+      confirmClass: 'btn-primary',
+      onConfirm: () => {
+        QrewStore.updateTenant(tenantId, { status: 'Active' });
+        QrewUI.showToast(`Organization "${tenant.name}" restored to Active.`, 'success');
+        renderPlatformTenants();
       }
     });
   };
@@ -319,7 +337,14 @@
             (o.location && o.location.toLowerCase().includes(filter))
           )
         );
-        const matchesStatus = status === 'All' ? t.status !== 'Suspended' : t.status === status;
+        let matchesStatus = true;
+        if (status === 'All') {
+          matchesStatus = (t.status !== 'Suspended' && t.status !== 'Cancelled');
+        } else if (status === 'Archive') {
+          matchesStatus = (t.status === 'Suspended' || t.status === 'Cancelled' || t.status === 'Archived');
+        } else {
+          matchesStatus = (t.status === status);
+        }
         return matchesSearch && matchesStatus;
       });
 
@@ -404,77 +429,115 @@
                   <span>Est. ${t.createdAt || '2026-09-12'}</span>
                 </div>
 
-                <!-- Col 6: Actions (Edit & Suspend direct action icons) -->
+                <!-- Col 6: Actions (Edit & Suspend or Restore & Delete) -->
                 <div class="tree-col-actions" onclick="event.stopPropagation()">
-                  <button class="action-icon-btn edit-tenant-btn" data-id="${t.id}" title="Edit Organization" aria-label="Edit Organization">
-                    ${QrewUI.getIcon('edit')}
-                  </button>
-                  <button class="action-icon-btn warning suspend-tenant-btn" data-id="${t.id}" data-name="${QrewUI.escapeHtml(t.name)}" title="Suspend Organization" aria-label="Suspend Organization">
-                    ${QrewUI.getIcon('pause')}
-                  </button>
+                  ${(t.status === 'Suspended' || t.status === 'Cancelled') ? `
+                    <button class="action-icon-btn restore-tenant-btn" data-id="${t.id}" data-name="${QrewUI.escapeHtml(t.name)}" title="Restore Organization to Active" aria-label="Restore Organization">
+                      ${QrewUI.getIcon('refresh')}
+                    </button>
+                    <button class="action-icon-btn danger delete-tenant-btn" data-id="${t.id}" data-name="${QrewUI.escapeHtml(t.name)}" title="Permanently Delete Organization" aria-label="Permanently Delete Organization">
+                      ${QrewUI.getIcon('trash')}
+                    </button>
+                  ` : `
+                    <button class="action-icon-btn edit-tenant-btn" data-id="${t.id}" title="Edit Organization" aria-label="Edit Organization">
+                      ${QrewUI.getIcon('edit')}
+                    </button>
+                    <button class="action-icon-btn warning suspend-tenant-btn" data-id="${t.id}" data-name="${QrewUI.escapeHtml(t.name)}" title="Suspend Organization" aria-label="Suspend Organization">
+                      ${QrewUI.getIcon('pause')}
+                    </button>
+                  `}
                 </div>
               </div>
 
               <!-- Child Offices Under Tenant -->
               ${isTenantExpanded ? `
                 <div class="tree-branch-container nested-offices-branch">
-                  ${filteredOffices.length === 0 ? `
-                    <div style="padding:14px 18px;background:var(--color-surface-white);border:1px dashed var(--color-border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:space-between;">
-                      <span style="color:var(--color-text-muted);font-size:12.5px;">
-                        ${filter ? `No offices match "${QrewUI.escapeHtml(filter)}"` : 'No offices created yet under this organization.'}
-                      </span>
-                      <button class="btn btn-secondary btn-sm create-office-tenant-btn" data-tenant-id="${t.id}">
-                        ${QrewUI.getIcon('plus')} Add Office
-                      </button>
-                    </div>
-                  ` : filteredOffices.map(off => `
-                    <div class="tree-office-item" data-id="${off.id}">
-                      <!-- Col 1: Identity (Plain text, not linked to any page) -->
-                      <div class="tree-col-identity">
-                        <span class="tree-branch-connector" aria-hidden="true"></span>
-                        <div class="tree-office-icon-wrap" aria-hidden="true" title="Facility Branch">
-                          ${QrewUI.getIcon('building2') || QrewUI.getIcon('building')}
-                        </div>
-                        <div class="tree-title-group">
-                          <span class="tree-entity-name tree-office-text" title="Branch Facility">
-                            ${QrewUI.escapeHtml(off.name)}
-                          </span>
-                          <span class="tree-id-badge" title="Branch Office Identifier">${off.id}</span>
-                        </div>
-                      </div>
+                  <div class="tree-guide-rail" aria-hidden="true"></div>
 
-                      <!-- Col 2: Location Detail -->
-                      <div class="tree-col-detail">
-                        <span class="tree-meta-icon">${QrewUI.getIcon('mapPin')}</span>
-                        <span class="tree-meta-value" title="${QrewUI.escapeHtml(off.location || 'Location Not Specified')}">${QrewUI.escapeHtml(off.location || 'Location Not Specified')}</span>
-                      </div>
+                  <!-- Subfolder Row: ├── [folder icon] Offices (count) -->
+                  <div class="tree-subfolder-row">
+                    <span class="tree-subfolder-connector" aria-hidden="true"></span>
+                    <span class="tree-subfolder-icon" aria-hidden="true">${QrewUI.getIcon('folderClosed')}</span>
+                    <span class="tree-subfolder-title">Offices</span>
+                    <span class="tree-subfolder-count">(${tenantOffices.length})</span>
+                  </div>
 
-                      <!-- Col 3: Staff Count -->
-                      <div class="tree-col-stats">
-                        <span class="tree-meta-pill" title="Deployed Staff Members">
-                          <span class="tree-meta-icon">${QrewUI.getIcon('users')}</span>
-                          <span>${off.staffCount} staff member${off.staffCount === 1 ? '' : 's'}</span>
+                  <!-- Tabular Offices Container -->
+                  <div class="tree-table-wrapper">
+                    ${filteredOffices.length === 0 ? `
+                      <div class="tree-empty-offices">
+                        <span class="tree-empty-text">
+                          ${filter ? `No offices match "${QrewUI.escapeHtml(filter)}"` : 'No offices created yet under this organization.'}
                         </span>
+                        <button class="btn btn-secondary btn-sm create-office-tenant-btn" data-tenant-id="${t.id}">
+                          ${QrewUI.getIcon('plus')} Add Office
+                        </button>
                       </div>
+                    ` : `
+                      <div class="tree-table-header">
+                        <div class="tree-th th-name">Name</div>
+                        <div class="tree-th th-location">Location</div>
+                        <div class="tree-th th-staff">Staff Members</div>
+                        <div class="tree-th th-status">Status</div>
+                        <div class="tree-th th-date">Created At</div>
+                        <div class="tree-th th-actions">Actions</div>
+                      </div>
+                      <div class="tree-table-body">
+                        ${filteredOffices.map(off => `
+                          <div class="tree-table-row" data-id="${off.id}">
+                            <!-- Col 1: Name + File Icon + ID -->
+                            <div class="tree-td td-name">
+                              <span class="tree-file-icon" aria-hidden="true">
+                                ${QrewUI.getIcon('file') || QrewUI.getIcon('building')}
+                              </span>
+                              <span class="tree-office-name" title="${QrewUI.escapeHtml(off.name)}">
+                                ${QrewUI.escapeHtml(off.name)}
+                              </span>
+                              <span class="tree-id-badge" title="Branch Office Identifier">${off.id}</span>
+                            </div>
 
-                      <!-- Col 4: Status -->
-                      <div class="tree-col-status">
-                        ${QrewUI.statusBadge(off.status)}
-                      </div>
+                            <!-- Col 2: Location -->
+                            <div class="tree-td td-location">
+                              <span class="tree-meta-icon" style="display:inline-flex;align-items:center;margin-right:6px;color:var(--color-text-muted);">
+                                ${QrewUI.getIcon('mapPin')}
+                              </span>
+                              <span class="tree-location-text" title="${QrewUI.escapeHtml(off.location || 'Location Not Specified')}">
+                                ${QrewUI.escapeHtml(off.location || 'Location Not Specified')}
+                              </span>
+                            </div>
 
-                      <!-- Col 5: Created Date -->
-                      <div class="tree-col-date" title="Office Created Date">
-                        <span>Est. ${off.createdAt || '2026-09-15'}</span>
-                      </div>
+                            <!-- Col 3: Staff Members -->
+                            <div class="tree-td td-staff">
+                              <span class="tree-meta-pill" title="Deployed Staff Members">
+                                <span class="tree-meta-icon">${QrewUI.getIcon('users')}</span>
+                                <span>${off.staffCount} staff member${off.staffCount === 1 ? '' : 's'}</span>
+                              </span>
+                            </div>
 
-                      <!-- Col 6: Actions (Direct Office Config gear icon) -->
-                      <div class="tree-col-actions" onclick="event.stopPropagation()">
-                        <a href="#office-config?tenantId=${t.id}&officeId=${off.id}" class="action-icon-btn office-config-btn" title="Office Config" aria-label="Office Config">
-                          ${QrewUI.getIcon('settings')}
-                        </a>
+                            <!-- Col 4: Status -->
+                            <div class="tree-td td-status">
+                              ${QrewUI.statusBadge(off.status)}
+                            </div>
+
+                            <!-- Col 5: Created Date -->
+                            <div class="tree-td td-date" title="Office Created Date">
+                              <span>${off.createdAt ? (off.createdAt.includes('-') && off.createdAt.length === 10 ? new Date(off.createdAt + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : off.createdAt) : 'Sep 15, 2026'}</span>
+                            </div>
+
+                            <!-- Col 6: Actions -->
+                            <div class="tree-td td-actions" onclick="event.stopPropagation()">
+                              <button class="action-icon-btn edit-office-btn" data-id="${off.id}" title="Edit Office Details" aria-label="Edit Office">
+                                ${QrewUI.getIcon('edit')}
+                              </button>
+                              <a href="#office-config?tenantId=${t.id}&officeId=${off.id}" class="action-icon-btn office-config-btn" title="Configure Office Facility" aria-label="Configure Office">
+                                ${QrewUI.getIcon('settings')}
+                              </a>
+                            </div>
+                          </div>
+                        `).join('')}
                       </div>
-                    </div>
-                  `).join('')}
+                    `}
+                  </div>
                 </div>
               ` : ''}
             </div>
@@ -486,7 +549,7 @@
       const closeOpenMenus = () => {
         document.querySelectorAll('.tree-action-menu.show').forEach(m => {
           m.classList.remove('show');
-          const card = m.closest('.tree-tenant-card') || m.closest('.tree-office-item');
+          const card = m.closest('.tree-tenant-card') || m.closest('.tree-office-item') || m.closest('.tree-table-row');
           if (card) card.style.zIndex = '';
         });
       };
@@ -502,7 +565,7 @@
 
           if (!wasOpen && targetMenu) {
             targetMenu.classList.add('show');
-            const card = targetMenu.closest('.tree-tenant-card') || targetMenu.closest('.tree-office-item');
+            const card = targetMenu.closest('.tree-tenant-card') || targetMenu.closest('.tree-office-item') || targetMenu.closest('.tree-table-row');
             if (card) card.style.zIndex = '50';
           }
         };
@@ -568,6 +631,22 @@
         };
       });
 
+      treeListEl.querySelectorAll('.restore-tenant-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          closeOpenMenus();
+          handleRestoreTenant(btn.dataset.id);
+        };
+      });
+
+      treeListEl.querySelectorAll('.delete-tenant-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          closeOpenMenus();
+          openGithubDeleteModal(btn.dataset.id);
+        };
+      });
+
       treeListEl.querySelectorAll('.edit-office-btn').forEach(btn => {
         btn.onclick = (e) => {
           e.stopPropagation();
@@ -606,14 +685,9 @@
     Qrew.dom.mainContent.innerHTML = `
       <div class="page-header" style="margin-bottom:20px;">
         <div class="page-title-group">
-          <h1 class="page-title">All Tenants</h1>
+          <h1 class="page-title">Tenant Management</h1>
         </div>
         <div class="page-actions" style="display:flex;align-items:center;gap:10px;">
-          <a href="#platform/archive" class="btn btn-secondary" id="btn-view-archive" title="View Suspended & Archived Organizations" style="display:inline-flex;align-items:center;gap:6px;">
-            ${QrewUI.getIcon('archive')}
-            <span>Archive</span>
-            ${suspendedCount > 0 ? `<span class="badge badge-suspended" style="padding:1px 6px;font-size:11px;line-height:1.2;">${suspendedCount}</span>` : ''}
-          </a>
           <button class="btn btn-primary" id="btn-create-tenant">
             ${QrewUI.getIcon('plus')} Create Tenant
           </button>
@@ -623,20 +697,41 @@
       <div class="tree-view-wrapper">
         <!-- Tree Toolbar -->
         <div class="tree-toolbar">
-          <div class="tree-toolbar-left" style="display:flex;align-items:center;gap:12px;flex:1;max-width:540px;">
-            <div class="tree-search-wrap" style="flex:1;">
+          <div class="tree-toolbar-left" style="display:flex;align-items:center;gap:10px;flex:1;flex-wrap:wrap;">
+            <div class="tree-search-wrap" style="min-width:220px;max-width:300px;flex:1;">
               <span class="tree-search-icon">${QrewUI.getIcon('search')}</span>
-              <input type="text" class="tree-search-input" id="tenant-tree-search" placeholder="Search offices, IDs, or locations..." value="${QrewUI.escapeHtml(platformTenantTreeState.searchTerm)}">
+              <input type="text" class="tree-search-input" id="tenant-tree-search" placeholder="Search offices or IDs..." value="${QrewUI.escapeHtml(platformTenantTreeState.searchTerm)}">
             </div>
-            <select class="select-filter" id="tenant-tree-status-filter" style="min-width:130px;height:34px;padding:4px 10px;font-size:12.5px;">
-              <option value="All" ${platformTenantTreeState.statusFilter === 'All' ? 'selected' : ''}>All Statuses</option>
-              <option value="Active" ${platformTenantTreeState.statusFilter === 'Active' ? 'selected' : ''}>Active</option>
-              <option value="Trial" ${platformTenantTreeState.statusFilter === 'Trial' ? 'selected' : ''}>Trial</option>
-              <option value="Expired" ${platformTenantTreeState.statusFilter === 'Expired' ? 'selected' : ''}>Expired</option>
-              <option value="Pending" ${platformTenantTreeState.statusFilter === 'Pending' ? 'selected' : ''}>Pending</option>
-              <option value="Suspended" ${platformTenantTreeState.statusFilter === 'Suspended' ? 'selected' : ''}>Suspended</option>
-              <option value="Cancelled" ${platformTenantTreeState.statusFilter === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
-            </select>
+
+            <!-- Status Filter Buttons (replacing select dropdown) -->
+            <div class="status-filter-group" id="tenant-status-filter-group" role="group" aria-label="Filter organizations by status">
+              <button type="button" class="status-filter-btn ${platformTenantTreeState.statusFilter === 'All' ? 'active' : ''}" data-status="All">
+                All
+              </button>
+              <button type="button" class="status-filter-btn ${platformTenantTreeState.statusFilter === 'Active' ? 'active' : ''}" data-status="Active">
+                Active
+              </button>
+              <button type="button" class="status-filter-btn ${platformTenantTreeState.statusFilter === 'Trial' ? 'active' : ''}" data-status="Trial">
+                Trial
+              </button>
+              <button type="button" class="status-filter-btn ${platformTenantTreeState.statusFilter === 'Expired' ? 'active' : ''}" data-status="Expired">
+                Expired
+              </button>
+              <button type="button" class="status-filter-btn ${platformTenantTreeState.statusFilter === 'Pending' ? 'active' : ''}" data-status="Pending">
+                Pending
+              </button>
+              <button type="button" class="status-filter-btn ${platformTenantTreeState.statusFilter === 'Suspended' ? 'active' : ''}" data-status="Suspended">
+                Suspended
+              </button>
+              <button type="button" class="status-filter-btn ${platformTenantTreeState.statusFilter === 'Cancelled' ? 'active' : ''}" data-status="Cancelled">
+                Cancelled
+              </button>
+              <button type="button" class="status-filter-btn archive-filter-btn ${platformTenantTreeState.statusFilter === 'Archive' ? 'active' : ''}" data-status="Archive" title="View Archived & Suspended Organizations">
+                ${QrewUI.getIcon('archive')}
+                <span>Archive</span>
+                ${suspendedCount > 0 ? `<span class="filter-count-badge">${suspendedCount}</span>` : ''}
+              </button>
+            </div>
           </div>
 
           <div class="tree-toolbar-actions">
@@ -654,7 +749,7 @@
     document.getElementById('btn-create-tenant').onclick = openCreateTenantModal;
 
     const searchInput = document.getElementById('tenant-tree-search');
-    const statusFilter = document.getElementById('tenant-tree-status-filter');
+    const filterGroup = document.getElementById('tenant-status-filter-group');
 
     if (searchInput) {
       searchInput.oninput = (e) => {
@@ -663,11 +758,15 @@
       };
     }
 
-    if (statusFilter) {
-      statusFilter.onchange = (e) => {
-        platformTenantTreeState.statusFilter = e.target.value;
-        renderTreeNodes();
-      };
+    if (filterGroup) {
+      filterGroup.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.onclick = () => {
+          platformTenantTreeState.statusFilter = btn.dataset.status;
+          filterGroup.querySelectorAll('.status-filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderTreeNodes();
+        };
+      });
     }
 
     renderTreeNodes();
@@ -762,7 +861,7 @@
           confirmBtn.style.opacity = '1';
           confirmBtn.style.cursor = 'pointer';
           if (feedbackEl) {
-            feedbackEl.textContent = '✓ Email matches. You may now permanently delete.';
+            feedbackEl.textContent = 'Email matches. You may now permanently delete.';
             feedbackEl.style.color = 'var(--color-accent)';
           }
         } else {

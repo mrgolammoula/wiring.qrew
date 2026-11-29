@@ -1,20 +1,8 @@
 /* ==========================================================================
    Office Configuration: Invoice Templates & Token-Driven Spreadsheet Studio
-   Theme: Light, Warm Cream / Oatmeal / Espresso with Office-Config Purple Accent
-   Reference: Reusable Document Indexing, File Details Header, Docked Token Pool
+   Theme: Section 1 Cool Family — Primary Accent #4D7C3A / Dark #86C96B
+   Panel accents are centralized in styles/tokens.css (Single Source of Truth)
    ========================================================================== */
-
-body[data-workspace="office-config"],
-body.ws-office-config {
-  --panel-accent: #78618A;
-  --panel-accent-light: #F0EBF4;
-}
-
-[data-theme="dark"] body[data-workspace="office-config"],
-[data-theme="dark"] body.ws-office-config {
-  --panel-accent: #A78BFA;
-  --panel-accent-light: rgba(167, 139, 250, 0.18);
-}
 
 /* --------------------------------------------------------------------------
    1. Template Directory View (Table Layout matching Reference Image 1)
@@ -43,7 +31,7 @@ body.ws-office-config {
   padding: 3px 10px;
   background: var(--panel-accent-light);
   color: var(--panel-accent);
-  border: 1px solid rgba(120, 97, 138, 0.25);
+  border: 1px solid var(--panel-accent-hover, var(--color-border));
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 600;
@@ -88,7 +76,7 @@ body.ws-office-config {
 .tpl-search-input:focus {
   outline: none;
   border-color: var(--panel-accent);
-  box-shadow: 0 0 0 3px rgba(120, 97, 138, 0.12);
+  box-shadow: 0 0 0 3px var(--panel-accent-light);
 }
 
 /* ==========================================================================
@@ -214,7 +202,7 @@ body.ws-office-config {
 }
 
 .tpl-card:hover {
-  border-color: rgba(120, 97, 138, 0.45);
+  border-color: var(--panel-accent);
   box-shadow: 0 3px 12px rgba(31, 29, 26, 0.06);
   transform: translateY(-2px);
 }
@@ -376,10 +364,8 @@ body.ws-office-config {
 .tpl-directory-table th {
   background: var(--color-surface);
   color: var(--color-text-muted);
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  font-weight: 600;
   padding: 12px 18px;
   border-bottom: 1.5px solid var(--color-border);
   border-top: none;
@@ -529,27 +515,27 @@ body.ws-office-config {
 }
 
 .icon-btn.btn-action-archive:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-  background: rgba(158, 83, 52, 0.08);
+  color: var(--panel-accent);
+  border-color: var(--panel-accent);
+  background: var(--panel-accent-light);
 }
 
 .icon-btn.btn-action-restore:hover {
-  color: #235F42;
-  border-color: #235F42;
-  background: rgba(35, 95, 66, 0.08);
+  color: var(--color-success);
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
 }
 
 .icon-btn.btn-action-delete:hover {
   color: var(--color-danger);
   border-color: var(--color-danger);
-  background: rgba(184, 50, 50, 0.08);
+  background: var(--color-danger-bg);
 }
 
 .btn-generate-invoice {
-  background: #235F42;
+  background: var(--panel-accent);
   color: #FFFFFF;
-  border: 1px solid #1B4B34;
+  border: 1px solid var(--panel-accent);
   border-radius: var(--radius-sm);
   padding: 6px 12px;
   font-size: 12.5px;
@@ -562,8 +548,18 @@ body.ws-office-config {
 }
 
 .btn-generate-invoice:hover {
-  background: #1B4B34;
+  background: var(--color-accent-hover, var(--panel-accent-hover));
+  border-color: var(--color-accent-hover, var(--panel-accent-hover));
   box-shadow: var(--shadow-xs);
+}
+
+[data-theme="dark"] .btn-generate-invoice {
+  color: #0B1220;
+}
+
+[data-theme="dark"] .btn-generate-invoice svg {
+  color: #0B1220;
+  stroke: #0B1220;
 }
 
 .btn-tpl-builder {
@@ -1239,7 +1235,7 @@ body.ws-office-config {
   content: "";
   position: absolute;
   inset: 0px;
-  border: 2px dashed var(--panel-accent, #9E5334);
+  border: 2px dashed var(--panel-accent, #4D7C3A);
   pointer-events: none;
   z-index: 20;
   border-radius: 0 !important;
@@ -1475,7 +1471,7 @@ body.ws-office-config {
   content: "";
   position: absolute;
   inset: -1px;
-  border: 1.5px solid var(--panel-accent, #9E5334);
+  border: 1.5px solid var(--panel-accent, #4D7C3A);
   pointer-events: none;
   z-index: 10;
   border-radius: 0 !important;
@@ -1505,15 +1501,15 @@ body.ws-office-config {
   position: relative;
   z-index: 5;
   background: var(--color-surface-white);
-  border-top-color: var(--panel-accent, #9E5334);
-  border-bottom-color: var(--panel-accent, #9E5334);
+  border-top-color: var(--panel-accent, #4D7C3A);
+  border-bottom-color: var(--panel-accent, #4D7C3A);
 }
 
 .file-details-table.mode-edit .file-combo-cell:focus-within::after {
   content: "";
   position: absolute;
   inset: -1px;
-  border: 1.5px solid var(--panel-accent, #9E5334);
+  border: 1.5px solid var(--panel-accent, #4D7C3A);
   pointer-events: none;
   z-index: 10;
   border-radius: 0 !important;
@@ -1535,13 +1531,13 @@ body.ws-office-config {
 
 .grid-divider-line.h-line {
   height: 1px;
-  background: var(--panel-accent, #9E5334);
+  background: var(--panel-accent, #4D7C3A);
   margin-top: -0.5px;
 }
 
 .grid-divider-line.v-line {
   width: 1px;
-  background: var(--panel-accent, #9E5334);
+  background: var(--panel-accent, #4D7C3A);
   margin-left: -0.5px;
 }
 
@@ -1550,7 +1546,7 @@ body.ws-office-config {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--panel-accent, #9E5334);
+  background: var(--panel-accent, #4D7C3A);
   color: #FFFFFF;
   border: 2px solid var(--color-surface-white);
   box-shadow: var(--shadow-sm);
@@ -1584,8 +1580,8 @@ body.ws-office-config {
 }
 
 .grid-insert-btn:hover {
-  background: var(--panel-accent, #9E5334);
-  box-shadow: 0 0 0 2px var(--color-surface-white), 0 0 0 4px var(--panel-accent, #9E5334);
+  background: var(--panel-accent, #4D7C3A);
+  box-shadow: 0 0 0 2px var(--color-surface-white), 0 0 0 4px var(--panel-accent, #4D7C3A);
 }
 
 /* Horizontal line: (+) button at the left head */
@@ -2063,7 +2059,7 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .formula-bar:focus-within {
   border-color: var(--panel-accent);
-  box-shadow: 0 0 0 2px rgba(120, 97, 138, 0.15);
+  box-shadow: 0 0 0 2px var(--panel-accent-light);
 }
 
 .formula-prefix {
@@ -2762,7 +2758,7 @@ body.is-dragging-active .grid-delete-col-btn,
   border-color: var(--panel-accent);
   color: var(--panel-accent);
   background: var(--panel-accent-light);
-  box-shadow: 0 1px 4px rgba(120, 97, 138, 0.12);
+  box-shadow: 0 1px 4px var(--panel-accent-light);
 }
 
 /* Section Actions Row (2 Columns: SL+Name on left, Type+Value+Actions on right with border in between) */
@@ -3058,7 +3054,7 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .token-pill-item:hover {
   background: var(--panel-accent-light);
-  border-color: rgba(120, 97, 138, 0.3);
+  border-color: var(--panel-accent);
 }
 
 .token-pill-name {
@@ -3429,5 +3425,853 @@ body.is-dragging-active .grid-delete-col-btn,
     text-align: center;
     padding: 7px 10px;
     font-size: 12.5px;
+  }
+}
+
+/* ==========================================================================
+   Office Configuration: Overview & Subviews UI Polish
+   Design System: Forest Green (#4D7C3A / Dark #86C96B)
+   ========================================================================== */
+
+.config-container {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 1. Header Banner Card */
+.config-header-card {
+  background: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  box-shadow: var(--shadow-xs);
+  flex-wrap: wrap;
+}
+
+.config-header-main {
+  flex: 1;
+  min-width: 280px;
+}
+
+.config-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.config-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  border: 1px solid var(--panel-accent-hover, var(--color-border));
+  border-radius: var(--radius-full);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.config-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--panel-accent);
+}
+
+.config-parent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.config-parent-badge svg {
+  width: 13px;
+  height: 13px;
+  color: var(--color-text-muted);
+}
+
+.config-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.config-office-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.config-office-desc {
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 720px;
+}
+
+.config-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/* 2. Metric & Status Summary Grid (3 Cards) */
+.config-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.config-summary-card {
+  background: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.config-summary-card:hover {
+  border-color: var(--panel-accent-hover, var(--color-border));
+  box-shadow: var(--shadow-sm);
+}
+
+.config-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.config-card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.config-card-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.config-card-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.config-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+}
+
+.config-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.config-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 13px;
+}
+
+.config-kv-row:last-child {
+  border-bottom: none;
+}
+
+.kv-label {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.kv-value {
+  color: var(--color-text-primary);
+  font-weight: 500;
+  text-align: right;
+}
+
+.config-stat-display {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.stat-number {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--panel-accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.stat-caption {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.config-sub-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.sub-label {
+  font-weight: 500;
+}
+
+.sub-value {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.config-card-footer {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.config-link-action {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--panel-accent);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color var(--transition-fast);
+}
+
+.config-link-action:hover {
+  text-decoration: underline;
+}
+
+/* 3. Configuration Modules Section (4 Cards) */
+.config-section-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.config-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.config-section-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 4px 0;
+}
+
+.config-section-desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.config-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.config-module-card {
+  background: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.config-module-card:hover {
+  border-color: var(--panel-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.module-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.module-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.module-icon-box svg {
+  width: 18px;
+  height: 18px;
+}
+
+.module-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  border: 1px solid var(--panel-accent-hover, var(--color-border));
+}
+
+.module-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.module-desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+  margin: 0;
+  flex: 1;
+}
+
+.module-footer {
+  margin-top: 4px;
+}
+
+/* 4. Facility Parameters & Specifications Card */
+.config-specs-card {
+  background: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-xs);
+}
+
+.config-specs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.specs-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 2px 0;
+}
+
+.specs-desc {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.config-specs-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.config-specs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.config-specs-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.config-specs-table tr:last-child td {
+  border-bottom: none;
+}
+
+.spec-label {
+  font-weight: 500;
+  color: var(--color-text-muted);
+  width: 18%;
+  background: var(--color-surface);
+  white-space: nowrap;
+}
+
+.spec-value {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+.spec-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  border-radius: var(--radius-xs);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+/* 5. Subviews Common Layout (Roles, Customize Fields, Plans) */
+.config-subview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.config-subview-title-group {
+  flex: 1;
+  min-width: 260px;
+}
+
+.config-subview-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+}
+
+.config-subview-breadcrumbs a {
+  color: var(--panel-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.config-subview-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-separator {
+  color: var(--color-border-strong);
+}
+
+.config-subview-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 4px 0;
+}
+
+.config-subview-desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.config-subview-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Roles View Cards */
+.config-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.config-role-card {
+  background: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-xs);
+}
+
+.role-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.role-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--panel-accent);
+}
+
+.role-badge-pill svg {
+  width: 16px;
+  height: 16px;
+}
+
+.role-assigned-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  border: 1px solid var(--panel-accent-hover, var(--color-border));
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.role-card-desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.role-permissions-section {
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 10px;
+}
+
+.role-perm-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.role-perm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.role-perm-chip {
+  font-size: 11px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+}
+
+/* Subview Table & Schema Cards */
+.config-table-card {
+  background: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-xs);
+}
+
+.config-table-card-header {
+  margin-bottom: 14px;
+}
+
+.table-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 2px 0;
+}
+
+.table-card-desc {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.config-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.config-data-table th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.config-data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.config-data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.schema-type-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  color: var(--color-text-muted);
+}
+
+.req-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.req-yes {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border: 1px solid var(--color-success-border);
+}
+
+.req-no {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+.scope-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  border: 1px solid var(--panel-accent-hover, var(--color-border));
+}
+
+.config-empty-readiness-card {
+  background: var(--color-surface-white);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.readiness-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.readiness-icon-box svg {
+  width: 20px;
+  height: 20px;
+}
+
+.readiness-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.readiness-desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  max-width: 500px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Plans & Entitlements Banner */
+.config-plan-banner {
+  background: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--panel-accent);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--shadow-xs);
+  flex-wrap: wrap;
+}
+
+.plan-banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-accent-light);
+  color: var(--panel-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.plan-banner-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.plan-banner-content {
+  flex: 1;
+  min-width: 240px;
+}
+
+.plan-banner-tier {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--panel-accent);
+}
+
+.plan-banner-desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 2px 0 0 0;
+}
+
+.quota-progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.quota-progress-bar {
+  height: 100%;
+  background: var(--panel-accent);
+  border-radius: var(--radius-full);
+  transition: width var(--transition-normal);
+}
+
+/* Responsive Breakpoints for Config Views */
+@media (max-width: 768px) {
+  .config-container,
+  .config-table-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .config-roles-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .config-role-card {
+    min-width: 0;
+  }
+
+  .config-subview-actions {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .config-subview-actions > .btn {
+    min-width: 0;
+    flex: 1 1 150px;
+  }
+
+  .config-data-table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .config-header-card {
+    padding: 16px;
+  }
+  .config-office-title {
+    font-size: 20px;
+  }
+  .config-header-actions {
+    width: 100%;
+  }
+  .config-header-actions .btn {
+    flex: 1;
+  }
+  .config-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .config-modules-grid {
+    grid-template-columns: 1fr;
+  }
+  .config-specs-table td {
+    padding: 8px 10px;
+  }
+  .spec-label {
+    width: 30%;
   }
 }

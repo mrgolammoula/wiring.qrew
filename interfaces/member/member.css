@@ -195,3 +195,21 @@
     gap: 14px;
   }
 }
+
+@media (max-width: 480px) {
+  .config-banner-card > div {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .config-banner-card > div:last-child {
+    width: 100%;
+  }
+
+  .config-banner-card > div:last-child .btn {
+    flex: 1 1 180px;
+    justify-content: center;
+    white-space: normal;
+  }
+}

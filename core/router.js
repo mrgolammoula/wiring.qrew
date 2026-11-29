@@ -228,6 +228,10 @@
     // Apply dashboard-specific color identity
     Qrew.applyPanelTheme(route.workspace);
 
+    if (QrewChatbot) {
+      QrewChatbot.sync(route);
+    }
+
     const iface = Qrew.interfaces[route.workspace] || Qrew.interfaces.platform;
 
     if (iface && iface.landingMode) {
