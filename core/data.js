@@ -1117,7 +1117,16 @@ class DataStore {
         if (!parsed.officeTransactions || parsed.officeTransactions.length === 0) parsed.officeTransactions = JSON.parse(JSON.stringify(DEFAULT_DATA.officeTransactions || []));
         if (!parsed.officeExpenses || parsed.officeExpenses.length === 0) parsed.officeExpenses = JSON.parse(JSON.stringify(DEFAULT_DATA.officeExpenses || []));
         if (!parsed.officeRequisitions || parsed.officeRequisitions.length === 0) parsed.officeRequisitions = JSON.parse(JSON.stringify(DEFAULT_DATA.officeRequisitions || []));
-        if (!parsed.officeWallets || parsed.officeWallets.length === 0) parsed.officeWallets = JSON.parse(JSON.stringify(DEFAULT_DATA.officeWallets || []));
+        if (!parsed.officeWallets || parsed.officeWallets.length === 0) {
+          parsed.officeWallets = JSON.parse(JSON.stringify(DEFAULT_DATA.officeWallets || []));
+        } else {
+          // Guarantee user wallets exist
+          (DEFAULT_DATA.officeWallets || []).forEach(dw => {
+            if (dw.userName && !parsed.officeWallets.some(w => w.userName === dw.userName || w.name === dw.name)) {
+              parsed.officeWallets.push(JSON.parse(JSON.stringify(dw)));
+            }
+          });
+        }
         return parsed;
       }
     } catch (e) {

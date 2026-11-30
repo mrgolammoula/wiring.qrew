@@ -120,11 +120,11 @@
                 <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; min-width: 980px;">
                   <thead>
                     <tr style="border-bottom: 1px solid var(--color-border, #E2E8F0); background: var(--color-surface, #F8FAFC); font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--color-text-muted);">
-                      <th style="padding: 12px 16px; width: 24%; text-align: center;">File / Project</th>
+                      <th style="padding: 12px 16px; width: 22%; text-align: center;">File</th>
                       <th style="padding: 12px 16px; width: 15%; text-align: center;">Spent By</th>
-                      <th style="padding: 12px 16px; width: 19%; text-align: center;">Category</th>
-                      <th style="padding: 12px 16px; width: 22%; text-align: center;">Description</th>
-                      <th style="padding: 12px 16px; width: 10%; text-align: center;">Date</th>
+                      <th style="padding: 12px 16px; width: 18%; text-align: center;">Category</th>
+                      <th style="padding: 12px 16px; width: 23%; text-align: center;">Description</th>
+                      <th style="padding: 12px 16px; width: 12%; text-align: center;">Date & Time</th>
                       <th style="padding: 12px 16px; width: 6%; text-align: center;">Amount</th>
                       <th style="padding: 12px 10px; width: 4%; text-align: center;"></th>
                     </tr>
@@ -208,7 +208,7 @@
                       <th style="padding: 12px 16px; width: 18%; text-align: center;">Requested By</th>
                       <th style="padding: 12px 16px; width: 11%; text-align: center;">Amount</th>
                       <th style="padding: 12px 16px; width: 10%; text-align: center;">Date</th>
-                      <th style="padding: 12px 16px; width: 26%; text-align: center;">File / Project</th>
+                      <th style="padding: 12px 16px; width: 26%; text-align: center;">File</th>
                       <th style="padding: 12px 16px; width: 11%; text-align: center;">Status</th>
                       <th style="padding: 12px 16px; width: 24%; text-align: center;">Actions</th>
                     </tr>
