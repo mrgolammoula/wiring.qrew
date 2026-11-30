@@ -663,9 +663,31 @@
    * Modal: Log Expense
    */
   const openLogExpenseModal = () => {
-    const operationalFiles = QrewStore.getOperationalFiles(state.currentOfficeId);
-    const officeStaff = QrewStore.getOfficeStaff(state.currentOfficeId);
-    const wallets = QrewStore.getOfficeWallets(state.currentOfficeId);
+    const operationalFiles = QrewStore.getOperationalFiles(state.currentOfficeId) || [];
+    const currentUser = QrewStore.getCurrentUser();
+    const autoSpentBy = (currentUser && currentUser.name) ? currentUser.name : 'Jack Rahman';
+
+    // Build files list: all project files first, General Operation last
+    const defaultProjects = [
+      'PRJ-CTG-0042 (MV Meghna Harmony)',
+      'PRJ-CTG-0041 (MV Northern Diamond)',
+      'PRJ-CTG-0039 (MV Ocean Voyager)',
+      'PRJ-CTG-0038 (MV Banglar Samriddhi)'
+    ];
+    const fileList = [];
+    operationalFiles.forEach(f => {
+      const label = `${f.fileCode} (${f.title})`;
+      if (!fileList.includes(label) && !label.toLowerCase().includes('general operation')) {
+        fileList.push(label);
+      }
+    });
+    defaultProjects.forEach(p => {
+      if (!fileList.includes(p) && !p.toLowerCase().includes('general operation')) {
+        fileList.push(p);
+      }
+    });
+    // General Operation MUST be last option
+    fileList.push('General Operation');
 
     const categories = [
       'Port Authority Tariffs',
@@ -675,76 +697,83 @@
       'Stevedoring & Heavy Lift',
       'Office & Facilities',
       'Fuel & Bunker',
-      'Meals & Operations Welfare'
+      'Meals & Operations Welfare',
+      'Others'
     ];
+
+    // Current date and time
+    const now = new Date();
+    const curDate = now.toISOString().split('T')[0];
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const curTime = `${hh}:${min}`;
 
     QrewUI.openModal({
       title: 'Log New Expense',
       bodyHtml: `
         <form id="log-expense-form" style="display: flex; flex-direction: column; gap: 14px;">
           
-          <!-- File / Project -->
+          <!-- 1. File (title: File, General Operation is last, click to select again) -->
+          <div class="form-group" id="exp-file-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label class="form-label" for="exp-file" style="margin: 0;">File *</label>
+              <button type="button" id="btn-reselect-file" style="display: none; background: none; border: none; color: var(--color-accent, #059669); font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;">
+                Click to select again
+              </button>
+            </div>
+            <select id="exp-file" class="form-input" required>
+              <option value="" disabled selected>Select file...</option>
+              ${fileList.map(f => `<option value="${f}">${f}</option>`).join('')}
+              <option value="__CUSTOM_NEW__">+ Enter New File / System...</option>
+            </select>
+            <div id="exp-custom-file-row" style="display: none; align-items: center; gap: 8px; margin-top: 8px;">
+              <input type="text" id="exp-custom-file-input" class="form-input" placeholder="Type new file name (e.g. PRJ-CTG-0045)..." style="flex: 1;">
+              <button type="button" id="btn-cancel-custom-file" class="btn btn-secondary btn-sm" style="padding: 6px 10px; font-size: 11px;">Back to list</button>
+            </div>
+          </div>
+
+          <!-- 2. Category (with Others dynamic one-line input) -->
           <div class="form-group">
-            <label class="form-label" for="exp-file-project">File / Project *</label>
-            <input list="projects-list" id="exp-file-project" class="form-input" placeholder="Select or type file / project (e.g. PRJ-CTG-0042)" required>
-            <datalist id="projects-list">
-              ${operationalFiles.map(f => `<option value="${f.fileCode} (${f.title})">`).join('')}
-              <option value="General Operations">
-              <option value="PRJ-CTG-0042 (MV Meghna Harmony)">
-              <option value="PRJ-CTG-0041 (MV Northern Diamond)">
-              <option value="PRJ-CTG-0039 (MV Ocean Voyager)">
-              <option value="PRJ-CTG-0038 (MV Banglar Samriddhi)">
-            </datalist>
+            <label class="form-label" for="exp-category">Category *</label>
+            <select id="exp-category" class="form-input" required>
+              <option value="" disabled selected>Select category...</option>
+              ${categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+            <!-- One line menu where it appears 'Others:' then adding category -->
+            <div id="exp-category-others-wrap" style="display: none; align-items: center; gap: 8px; margin-top: 8px;">
+              <label style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; margin: 0;">Others:</label>
+              <input type="text" id="exp-category-others-input" class="form-input" placeholder="Adding category..." style="flex: 1;">
+            </div>
           </div>
 
           <div class="form-row">
-            <!-- Spent By -->
-            <div class="form-group" style="flex: 1;">
-              <label class="form-label" for="exp-spent-by">Spent By *</label>
-              <input list="staff-list" id="exp-spent-by" class="form-input" placeholder="Person who spent" required>
-              <datalist id="staff-list">
-                ${officeStaff.map(s => `<option value="${s.user.name}">`).join('')}
-                <option value="Rafiqul Islam">
-                <option value="Jack Rahman">
-                <option value="Nusrat Jahan">
-              </datalist>
+            <!-- 3. Date & Time (auto appears, time can be modified or removed) -->
+            <div class="form-group" style="flex: 1.2;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <label class="form-label" style="margin: 0;">Date & Time *</label>
+                <button type="button" id="btn-toggle-time" style="background: none; border: none; color: var(--color-text-muted); font-size: 11px; font-weight: 500; cursor: pointer; text-decoration: underline; padding: 0;">
+                  ✕ Remove Time
+                </button>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <input type="date" id="exp-date" class="form-input" value="${curDate}" required style="flex: 1.2;">
+                <div id="exp-time-wrap" style="flex: 1; display: flex; align-items: center;">
+                  <input type="time" id="exp-time" class="form-input" value="${curTime}" style="width: 100%;">
+                </div>
+              </div>
             </div>
 
-            <!-- Category -->
-            <div class="form-group" style="flex: 1;">
-              <label class="form-label" for="exp-category">Category *</label>
-              <select id="exp-category" class="form-input" required>
-                ${categories.map(c => `<option value="${c}">${c}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-
-          <!-- Description -->
-          <div class="form-group">
-            <label class="form-label" for="exp-desc">Description *</label>
-            <input type="text" id="exp-desc" class="form-input" placeholder="What was the expenditure for?" required>
-          </div>
-
-          <div class="form-row">
-            <!-- Date -->
-            <div class="form-group" style="flex: 1;">
-              <label class="form-label" for="exp-date">Date *</label>
-              <input type="date" id="exp-date" class="form-input" value="${new Date().toISOString().split('T')[0]}" required>
-            </div>
-
-            <!-- Amount -->
-            <div class="form-group" style="flex: 1;">
+            <!-- 4. Amount -->
+            <div class="form-group" style="flex: 0.8;">
               <label class="form-label" for="exp-amount">Amount ($ USD) *</label>
               <input type="number" step="0.01" min="0.01" id="exp-amount" class="form-input" placeholder="0.00" required>
             </div>
           </div>
 
-          <!-- Wallet Source -->
+          <!-- 5. Description (MUST BE LAST) -->
           <div class="form-group">
-            <label class="form-label" for="exp-wallet">Deduct From Wallet</label>
-            <select id="exp-wallet" class="form-input">
-              ${wallets.map(w => `<option value="${w.name}">${w.name} (Balance: $${w.balance.toLocaleString()})</option>`).join('')}
-            </select>
+            <label class="form-label" for="exp-desc">Description *</label>
+            <input type="text" id="exp-desc" class="form-input" placeholder="What was the expenditure for?" required>
           </div>
         </form>
       `,
@@ -755,6 +784,72 @@
       onOpen: (modalEl) => {
         const form = modalEl.querySelector('#log-expense-form');
         const submitBtn = modalEl.querySelector('#btn-submit-log-expense');
+        const fileSelect = modalEl.querySelector('#exp-file');
+        const btnReselectFile = modalEl.querySelector('#btn-reselect-file');
+        const customFileRow = modalEl.querySelector('#exp-custom-file-row');
+        const customFileInput = modalEl.querySelector('#exp-custom-file-input');
+        const btnCancelCustomFile = modalEl.querySelector('#btn-cancel-custom-file');
+
+        const categorySelect = modalEl.querySelector('#exp-category');
+        const categoryOthersWrap = modalEl.querySelector('#exp-category-others-wrap');
+        const categoryOthersInput = modalEl.querySelector('#exp-category-others-input');
+
+        const expTimeWrap = modalEl.querySelector('#exp-time-wrap');
+        const btnToggleTime = modalEl.querySelector('#btn-toggle-time');
+        let isTimeActive = true;
+
+        // File interactions: click to select again / new file
+        fileSelect.onchange = () => {
+          if (fileSelect.value === '__CUSTOM_NEW__') {
+            customFileRow.style.display = 'flex';
+            customFileInput.focus();
+            btnReselectFile.style.display = 'inline-block';
+          } else if (fileSelect.value) {
+            customFileRow.style.display = 'none';
+            btnReselectFile.style.display = 'inline-block';
+          }
+        };
+
+        btnReselectFile.onclick = () => {
+          fileSelect.value = '';
+          customFileRow.style.display = 'none';
+          customFileInput.value = '';
+          btnReselectFile.style.display = 'none';
+          fileSelect.focus();
+        };
+
+        btnCancelCustomFile.onclick = () => {
+          fileSelect.value = '';
+          customFileRow.style.display = 'none';
+          customFileInput.value = '';
+          btnReselectFile.style.display = 'none';
+          fileSelect.focus();
+        };
+
+        // Category interactions: 'Others' shows dynamic one-line menu
+        categorySelect.onchange = () => {
+          if (categorySelect.value === 'Others') {
+            categoryOthersWrap.style.display = 'flex';
+            categoryOthersInput.focus();
+          } else {
+            categoryOthersWrap.style.display = 'none';
+            categoryOthersInput.value = '';
+          }
+        };
+
+        // Time interactions: removable / modify
+        btnToggleTime.onclick = () => {
+          isTimeActive = !isTimeActive;
+          if (isTimeActive) {
+            expTimeWrap.style.display = 'flex';
+            btnToggleTime.textContent = '✕ Remove Time';
+            btnToggleTime.style.color = 'var(--color-text-muted)';
+          } else {
+            expTimeWrap.style.display = 'none';
+            btnToggleTime.textContent = '+ Add Time';
+            btnToggleTime.style.color = 'var(--color-accent, #059669)';
+          }
+        };
 
         submitBtn.onclick = () => {
           if (!form.checkValidity()) {
@@ -762,26 +857,43 @@
             return;
           }
 
-          const fileProject = document.getElementById('exp-file-project').value.trim();
-          const spentBy = document.getElementById('exp-spent-by').value.trim();
-          const category = document.getElementById('exp-category').value;
-          const description = document.getElementById('exp-desc').value.trim();
-          const date = document.getElementById('exp-date').value;
-          const amount = parseFloat(document.getElementById('exp-amount').value);
-          const wallet = document.getElementById('exp-wallet').value;
+          let fileProject = fileSelect.value;
+          if (fileProject === '__CUSTOM_NEW__') {
+            fileProject = customFileInput.value.trim();
+            if (!fileProject) {
+              customFileInput.focus();
+              QrewUI.showToast('Please type a file name or select one.', 'warning');
+              return;
+            }
+          }
 
+          let category = categorySelect.value;
+          if (category === 'Others') {
+            const customCat = categoryOthersInput.value.trim();
+            category = customCat ? `Others: ${customCat}` : 'Others';
+          }
+
+          const description = document.getElementById('exp-desc').value.trim();
+          const datePart = document.getElementById('exp-date').value;
+          const timePart = isTimeActive ? document.getElementById('exp-time').value : '';
+          const date = (isTimeActive && timePart) ? `${datePart} ${timePart}` : datePart;
+          const amount = parseFloat(document.getElementById('exp-amount').value);
+
+          // Spent By is automatically fetched from current user login info
+          const spentBy = autoSpentBy;
+
+          // Wallet is automatically detected and deducted by createOfficeExpense
           QrewStore.createOfficeExpense(state.currentOfficeId, {
             fileProject,
             spentBy,
             category,
             description,
             date,
-            amount,
-            wallet
+            amount
           });
 
           QrewUI.closeModal();
-          QrewUI.showToast(`Expense of $${amount.toFixed(2)} recorded for "${fileProject}"`, 'success');
+          QrewUI.showToast(`Expense of $${amount.toFixed(2)} recorded for "${fileProject}" (Deducted from ${spentBy}'s wallet)`, 'success');
           state.activeTab = 'expenses';
           Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
         };

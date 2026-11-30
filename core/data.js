@@ -1045,6 +1045,42 @@ const DEFAULT_DATA = {
       spentThisMonth: 7800.00,
       color: '#8B5CF6',
       icon: 'activity'
+    },
+    {
+      id: 'wlt_user_jack',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      name: "Jack Rahman's Wallet",
+      userName: 'Jack Rahman',
+      balance: 2450.00,
+      monthlyLimit: 10000.00,
+      spentThisMonth: 1250.00,
+      color: '#059669',
+      icon: 'wallet'
+    },
+    {
+      id: 'wlt_user_sakib',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      name: "Sakib's Wallet",
+      userName: 'Sakib',
+      balance: 3500.00,
+      monthlyLimit: 15000.00,
+      spentThisMonth: 900.00,
+      color: '#0284C7',
+      icon: 'wallet'
+    },
+    {
+      id: 'wlt_user_rafiq',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      name: "Rafiqul Islam's Wallet",
+      userName: 'Rafiqul Islam',
+      balance: 5000.00,
+      monthlyLimit: 20000.00,
+      spentThisMonth: 1500.00,
+      color: '#D97706',
+      icon: 'wallet'
     }
   ]
 };
@@ -2543,21 +2579,32 @@ class DataStore {
     const tenantId = office ? office.tenantId : 'ten_sst';
     const id = 'exp_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 4);
 
+    const currentUser = this.getCurrentUser();
+    const spentBy = data.spentBy || (currentUser ? currentUser.name : 'Jack Rahman');
+    const userWallet = this.getUserWallet(officeId, spentBy);
+    const walletName = userWallet ? userWallet.name : (data.wallet || 'Operations Petty Cash');
+
     const newExpense = {
       id,
       officeId,
       tenantId,
       fileProject: data.fileProject || 'General Operations',
-      spentBy: data.spentBy || 'Office Staff',
+      spentBy,
       category: data.category || 'General Operational',
       description: data.description || 'Disbursement expense',
       date: data.date || new Date().toISOString().split('T')[0],
       amount: parseFloat(data.amount) || 0,
       currency: data.currency || 'USD',
-      wallet: data.wallet || 'Operations Petty Cash'
+      wallet: walletName
     };
 
     this.data.officeExpenses.unshift(newExpense);
+
+    // Auto-deduct from user's wallet
+    if (userWallet) {
+      userWallet.balance = Math.max(0, (parseFloat(userWallet.balance) || 0) - newExpense.amount);
+      userWallet.spentThisMonth = (parseFloat(userWallet.spentThisMonth) || 0) + newExpense.amount;
+    }
 
     // Also deduct or record in transactions ledger
     this.createOfficeTransaction(officeId, {
@@ -2664,6 +2711,14 @@ class DataStore {
       }
     }
 
+    // When money is approved/disbursed, credit/add funds directly to the requesting user's wallet
+    if (req.requestedBy) {
+      const userWallet = this.getUserWallet(req.officeId, req.requestedBy);
+      if (userWallet) {
+        userWallet.balance = (parseFloat(userWallet.balance) || 0) + finalAmount;
+      }
+    }
+
     // Record Debit in officeTransactions
     this.createOfficeTransaction(req.officeId, {
       type: 'Debit',
@@ -2723,6 +2778,38 @@ class DataStore {
       list = list.filter(w => w.officeId === officeId);
     }
     return JSON.parse(JSON.stringify(list));
+  }
+
+  getUserWallet(officeId, userName) {
+    if (!this.data.officeWallets) this.data.officeWallets = [];
+    const targetName = (userName || '').trim();
+    if (!targetName) return null;
+
+    let found = this.data.officeWallets.find(w => 
+      (w.officeId === officeId || !w.officeId) && 
+      (w.userName === targetName || w.name === `${targetName}'s Wallet` || (w.name && w.name.toLowerCase().includes(targetName.toLowerCase())))
+    );
+
+    if (!found) {
+      const office = this.getOfficeById(officeId);
+      const tenantId = office ? office.tenantId : 'ten_sst';
+      const id = 'wlt_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 3);
+      found = {
+        id,
+        officeId: officeId || 'off_ctg_port',
+        tenantId,
+        name: `${targetName}'s Wallet`,
+        userName: targetName,
+        balance: 1500.00,
+        monthlyLimit: 5000.00,
+        spentThisMonth: 0.00,
+        color: '#059669',
+        icon: 'wallet'
+      };
+      this.data.officeWallets.push(found);
+      this.save();
+    }
+    return found;
   }
 
   topUpOfficeWallet(id, amount) {
