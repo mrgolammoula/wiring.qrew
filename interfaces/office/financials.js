@@ -567,9 +567,10 @@
             <select id="exp-file" class="form-input" required>
               <option value="" disabled selected>Select file...</option>
               ${fileList.map(f => `<option value="${f}">${f}</option>`).join('')}
-              <option value="__CUSTOM_NEW__">New</option>
+              <option value="__CUSTOM_NEW__">+New</option>
             </select>
             <div id="exp-custom-file-row" style="display: none; align-items: center; gap: 8px; margin-top: 8px;">
+              <label for="exp-custom-file-input" style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; margin: 0;">New:</label>
               <input type="text" id="exp-custom-file-input" class="form-input" placeholder="Type new file name (e.g. PRJ-CTG-0045)..." style="flex: 1;">
             </div>
           </div>
