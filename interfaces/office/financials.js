@@ -567,11 +567,10 @@
             <select id="exp-file" class="form-input" required>
               <option value="" disabled selected>Select file...</option>
               ${fileList.map(f => `<option value="${f}">${f}</option>`).join('')}
-              <option value="__CUSTOM_NEW__">+ Enter New File / System...</option>
+              <option value="__CUSTOM_NEW__">New</option>
             </select>
             <div id="exp-custom-file-row" style="display: none; align-items: center; gap: 8px; margin-top: 8px;">
               <input type="text" id="exp-custom-file-input" class="form-input" placeholder="Type new file name (e.g. PRJ-CTG-0045)..." style="flex: 1;">
-              <button type="button" id="btn-cancel-custom-file" class="btn btn-secondary btn-sm" style="padding: 6px 10px; font-size: 11px;">Back to list</button>
             </div>
           </div>
 
@@ -630,7 +629,6 @@
         const fileSelect = modalEl.querySelector('#exp-file');
         const customFileRow = modalEl.querySelector('#exp-custom-file-row');
         const customFileInput = modalEl.querySelector('#exp-custom-file-input');
-        const btnCancelCustomFile = modalEl.querySelector('#btn-cancel-custom-file');
 
         const categorySelect = modalEl.querySelector('#exp-category');
         const categoryOthersWrap = modalEl.querySelector('#exp-category-others-wrap');
@@ -647,14 +645,8 @@
             customFileInput.focus();
           } else {
             customFileRow.style.display = 'none';
+            customFileInput.value = '';
           }
-        };
-
-        btnCancelCustomFile.onclick = () => {
-          fileSelect.value = '';
-          customFileRow.style.display = 'none';
-          customFileInput.value = '';
-          fileSelect.focus();
         };
 
         // Category interactions: 'Others' shows dynamic one-line menu
