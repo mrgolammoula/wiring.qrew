@@ -194,9 +194,9 @@ export function PlatformTenantsView() {
               className="tree-meta-badge"
               id="tenants-stats-badge"
               style={{
-                background: "var(--color-surface)",
-                color: "var(--color-text-muted)",
-                border: "1px solid var(--color-border)",
+                background: "var(--bg-subtle)",
+                color: "var(--text-muted)",
+                border: "1px solid var(--border-default)",
                 fontSize: "12px",
                 padding: "5px 10px",
               }}
@@ -212,13 +212,13 @@ export function PlatformTenantsView() {
             <div
               style={{
                 padding: "32px 24px",
-                background: "var(--color-surface-white)",
-                border: "1px dashed var(--color-border)",
+                background: "var(--bg-surface)",
+                border: "1px dashed var(--border-default)",
                 borderRadius: "var(--radius-md)",
                 textAlign: "center",
               }}
             >
-              <span style={{ color: "var(--color-text-muted)", fontSize: "13.5px" }}>
+              <span style={{ color: "var(--text-muted)", fontSize: "13.5px" }}>
                 {filter
                   ? `No organizations match "${filter}"`
                   : "No tenant organizations found."}
@@ -372,15 +372,15 @@ export function PlatformTenantsView() {
                         <div
                           style={{
                             padding: "14px 18px",
-                            background: "var(--color-surface-white)",
-                            border: "1px dashed var(--color-border)",
+                            background: "var(--bg-surface)",
+                            border: "1px dashed var(--border-default)",
                             borderRadius: "var(--radius-sm)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
                           }}
                         >
-                          <span style={{ color: "var(--color-text-muted)", fontSize: "12.5px" }}>
+                          <span style={{ color: "var(--text-muted)", fontSize: "12.5px" }}>
                             {filter
                               ? `No offices match "${filter}"`
                               : "No offices created yet under this organization."}

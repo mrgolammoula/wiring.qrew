@@ -331,7 +331,7 @@ export function SuperAdminPermissionCatalogView() {
                 left: "9px",
                 top: "50%",
                 transform: "translateY(-50%)",
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 display: "flex",
               }}
             >
@@ -382,7 +382,7 @@ export function SuperAdminPermissionCatalogView() {
             flexWrap: "wrap",
             gap: "12px",
             paddingTop: "14px",
-            borderTop: "1px solid var(--color-border)",
+            borderTop: "1px solid var(--border-default)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -442,7 +442,7 @@ export function SuperAdminPermissionCatalogView() {
                 <span
                   className="perm-category-status"
                   style={{
-                    color: selectedInCat > 0 ? "var(--color-accent)" : "var(--color-text-muted)",
+                    color: selectedInCat > 0 ? "var(--accent-default)" : "var(--text-muted)",
                     fontWeight: selectedInCat > 0 ? 600 : 500,
                   }}
                 >

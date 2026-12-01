@@ -27,7 +27,7 @@ const DEMO_PERSONAS: DemoPersona[] = [
     initial: "S",
     roleLabel: "Platform Owner",
     badgeClass: "persona-role-badge badge-role platform",
-    avatarBg: "var(--color-accent)",
+    avatarBg: "var(--accent-default)",
     description: "Global infrastructure, tenants CRUD, platform audit visibility.",
     buttonLabel: "Enter as Platform Owner",
     href: routes.platform("overview"),
@@ -38,7 +38,7 @@ const DEMO_PERSONAS: DemoPersona[] = [
     initial: "R",
     roleLabel: "Tenant Admin",
     badgeClass: "persona-role-badge badge-role tenant",
-    avatarBg: "var(--color-warning)",
+    avatarBg: "var(--status-warning)",
     description: "SST organization, branch offices CRUD, member pool.",
     buttonLabel: "Enter as Tenant Admin",
     href: routes.tenant("ten_sst", "overview"),
@@ -49,7 +49,7 @@ const DEMO_PERSONAS: DemoPersona[] = [
     initial: "J",
     roleLabel: "Office Supervisor",
     badgeClass: "persona-role-badge badge-role office",
-    avatarBg: "var(--color-info)",
+    avatarBg: "var(--status-info)",
     description: "Chittagong Port Office, departments, and on-site staff deployment.",
     buttonLabel: "Enter as Office Admin",
     href: routes.office("ten_sst", "off_ctg_port", "overview"),
@@ -60,7 +60,7 @@ const DEMO_PERSONAS: DemoPersona[] = [
     initial: "N",
     roleLabel: "Office Staff",
     badgeClass: "persona-role-badge",
-    avatarBg: "var(--color-text-muted)",
+    avatarBg: "var(--text-muted)",
     description: "Chittagong Port member, daily operational duties & personal tasks.",
     buttonLabel: "Enter as Member",
     href: routes.member("usr_nusrat", "overview"),
@@ -79,7 +79,7 @@ export function useOpenPersonaModal() {
       title: "1-Click Persona Login",
       body: (
         <>
-          <p style={{ fontSize: "13.5px", color: "var(--color-text-muted)", marginBottom: "20px" }}>
+          <p style={{ fontSize: "13.5px", color: "var(--text-muted)", marginBottom: "20px" }}>
             Select any persona to jump directly into their contextual workspace experience.
           </p>
           <div
@@ -94,8 +94,8 @@ export function useOpenPersonaModal() {
               <div
                 key={p.userId}
                 style={{
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-border)",
+                  background: "var(--bg-subtle)",
+                  border: "1px solid var(--border-default)",
                   borderRadius: "var(--radius-md)",
                   padding: "16px",
                   display: "flex",
@@ -116,7 +116,7 @@ export function useOpenPersonaModal() {
                     {p.initial}
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: "14px", color: "var(--color-text-primary)" }}>
+                    <div style={{ fontWeight: 700, fontSize: "14px", color: "var(--text-primary)" }}>
                       {p.name}
                     </div>
                     <span
@@ -124,9 +124,9 @@ export function useOpenPersonaModal() {
                       style={
                         p.badgeClass === "persona-role-badge"
                           ? {
-                              background: "var(--color-surface)",
-                              color: "var(--color-text-primary)",
-                              border: "1px solid var(--color-border)",
+                              background: "var(--bg-subtle)",
+                              color: "var(--text-primary)",
+                              border: "1px solid var(--border-default)",
                               fontSize: "10px",
                             }
                           : { fontSize: "10px" }
@@ -139,7 +139,7 @@ export function useOpenPersonaModal() {
                 <p
                   style={{
                     fontSize: "12px",
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                     margin: 0,
                     lineHeight: 1.4,
                   }}

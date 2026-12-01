@@ -110,7 +110,7 @@ export function CreateTemplateModalContent({
       <div className="modal-body">
         <div className="form-group">
           <label className="form-label" htmlFor="new-tpl-name">
-            Template Name <span className="required" style={{ color: "var(--color-danger)" }}>*</span>
+            Template Name <span className="required" style={{ color: "var(--status-danger)" }}>*</span>
           </label>
           <input
             type="text"
@@ -130,7 +130,7 @@ export function CreateTemplateModalContent({
         >
           <div className="form-group" style={{ flex: 1, minWidth: 140 }}>
             <label className="form-label" htmlFor="new-tpl-type">
-              Type <span className="required" style={{ color: "var(--color-danger)" }}>*</span>
+              Type <span className="required" style={{ color: "var(--status-danger)" }}>*</span>
             </label>
             <select
               id="new-tpl-type"
@@ -144,7 +144,7 @@ export function CreateTemplateModalContent({
           </div>
           <div className="form-group" style={{ flex: 1.5, minWidth: 180 }}>
             <label className="form-label" htmlFor="new-tpl-code">
-              Index (Document Indexing) <span className="required" style={{ color: "var(--color-danger)" }}>*</span>
+              Index (Document Indexing) <span className="required" style={{ color: "var(--status-danger)" }}>*</span>
             </label>
             <input
               type="text"
@@ -160,7 +160,7 @@ export function CreateTemplateModalContent({
 
         <div className="form-group" style={{ marginTop: 14 }}>
           <label className="form-label" htmlFor="new-tpl-currency">
-            Default Currency <span className="required" style={{ color: "var(--color-danger)" }}>*</span>
+            Default Currency <span className="required" style={{ color: "var(--status-danger)" }}>*</span>
           </label>
           <select
             id="new-tpl-currency"
@@ -360,7 +360,7 @@ export function AddRowModalContent({
         </div>
 
         {error ? (
-          <div style={{ marginTop: 10, color: "var(--color-danger)", fontSize: 12.5 }}>
+          <div style={{ marginTop: 10, color: "var(--status-danger)", fontSize: 12.5 }}>
             {error}
           </div>
         ) : null}
@@ -828,7 +828,7 @@ export function RenameTokenModalContent({
             Any section subtotal formulas referencing <code>{currentToken}</code> will update automatically.
           </span>
           {error ? (
-            <div style={{ marginTop: 8, color: "var(--color-danger)", fontSize: 12.5 }}>{error}</div>
+            <div style={{ marginTop: 8, color: "var(--status-danger)", fontSize: 12.5 }}>{error}</div>
           ) : null}
         </div>
       </div>
@@ -887,7 +887,7 @@ export function EditFormulaModalContent({
             autoFocus
           />
           {error ? (
-            <div style={{ marginTop: 8, color: "var(--color-danger)", fontSize: 12.5 }}>{error}</div>
+            <div style={{ marginTop: 8, color: "var(--status-danger)", fontSize: 12.5 }}>{error}</div>
           ) : null}
         </div>
       </div>
@@ -976,7 +976,7 @@ export function AddConstantModalContent({
           />
         </div>
         {error ? (
-          <div style={{ marginTop: 8, color: "var(--color-danger)", fontSize: 12.5 }}>{error}</div>
+          <div style={{ marginTop: 8, color: "var(--status-danger)", fontSize: 12.5 }}>{error}</div>
         ) : null}
       </div>
       <div className="modal-footer">
@@ -1076,7 +1076,7 @@ export function PreviewTemplateModalContent({ template, onClose }: PreviewTempla
               <h2 style={{ margin: 0, fontSize: 20, color: "#235F42", fontWeight: 600 }}>
                 SST SHIPPING &amp; LOGISTICS
               </h2>
-              <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                 Chittagong Port Marine Terminal
               </div>
             </div>
@@ -1086,7 +1086,7 @@ export function PreviewTemplateModalContent({ template, onClose }: PreviewTempla
                 style={{
                   fontFamily: "var(--font-mono)",
                   fontSize: 12,
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                 }}
               >
                 Ref: {template.code}
@@ -1122,7 +1122,7 @@ export function PreviewTemplateModalContent({ template, onClose }: PreviewTempla
                   </tr>
                   {(sec.rows || []).map((r) => (
                     <tr key={r.id}>
-                      <td style={{ color: "var(--color-text-muted)" }}>{r.sl || ""}</td>
+                      <td style={{ color: "var(--text-muted)" }}>{r.sl || ""}</td>
                       <td>{r.name}</td>
                       <td
                         style={{
@@ -1138,7 +1138,7 @@ export function PreviewTemplateModalContent({ template, onClose }: PreviewTempla
                   {(sec.charges || []).map((c) => (
                     <tr
                       key={c.id}
-                      style={{ color: "var(--color-text-muted)", fontStyle: "italic" }}
+                      style={{ color: "var(--text-muted)", fontStyle: "italic" }}
                     >
                       <td />
                       <td style={{ textAlign: "right", paddingRight: 16 }}>{c.name}</td>

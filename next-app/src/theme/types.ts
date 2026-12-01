@@ -219,6 +219,27 @@ export interface ContrastAuditItem {
   grade: 'AAA' | 'AA' | 'AA Large / UI' | 'Fail';
 }
 
+export interface WorkspaceMatchingConfig {
+  /**
+   * How `matchType: 'workspace'` extracts the active workspace slug from a URL path.
+   * - `'nested'` (default): `/workspace/<slug>/...`
+   * - `'first-segment'`: `/<slug>/...` (with optional `rootSlug` for `/`)
+   */
+  mode?: 'nested' | 'first-segment';
+  /** Workspace slug returned for `/` when `mode` is `'first-segment'` (e.g. `'landing'`). */
+  rootSlug?: string;
+  /** Shared routes (e.g. `['/profile']`) that resolve workspace context from query params or sessionStorage. */
+  sharedPaths?: string[];
+  /** Query parameter names inspected on `sharedPaths` (e.g. `['ws', 'workspace', 'from']`). */
+  queryParams?: string[];
+  /** Optional `sessionStorage` key inspected on `sharedPaths` when query params are absent. */
+  sessionStorageKey?: string;
+  /** Optional fallback workspace slug on `sharedPaths` when query params and sessionStorage are empty. */
+  sharedFallbackSlug?: string;
+  /** Optional lowercase alias map normalizing extracted slugs (e.g. `{ 'tenant-landing': 'tenant' }`). */
+  aliases?: Record<string, string>;
+}
+
 export interface ThemeSystemConfig {
   presets?: ThemePreset[];
   defaultPresetId?: string;
@@ -228,4 +249,6 @@ export interface ThemeSystemConfig {
   defaultProfileId?: string;
   /** Key prefix for localStorage and cookie mirrors (default: "tm"). */
   storagePrefix?: string;
+  /** Optional workspace slug extraction rules for `matchType: 'workspace'`. */
+  workspaceMatching?: WorkspaceMatchingConfig;
 }

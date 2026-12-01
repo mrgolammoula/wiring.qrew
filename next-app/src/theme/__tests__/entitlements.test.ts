@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createFullAccessEntitlement, deriveCapabilities, getUserProfileById } from '../entitlements.js';
-import { BUILT_IN_PRESETS } from '../presets.js';
-import { resolveThemeForPath } from '../resolver.js';
+import { createFullAccessEntitlement, deriveCapabilities, getUserProfileById } from '../entitlements';
+import { BUILT_IN_PRESETS } from '../presets';
+import { resolveThemeForPath } from '../resolver';
 import {
   getDefaultStoreForUser,
   loadThemeStore,
   saveThemeStore,
-} from '../storage.js';
-import type { ThemeSystemConfig, UserThemeEntitlement } from '../types.js';
+} from '../storage';
+import type { ThemeSystemConfig, UserThemeEntitlement } from '../types';
 
 const TEST_PROFILES: UserThemeEntitlement[] = [
   createFullAccessEntitlement({ userId: 'admin', displayName: 'Admin', presets: BUILT_IN_PRESETS }),

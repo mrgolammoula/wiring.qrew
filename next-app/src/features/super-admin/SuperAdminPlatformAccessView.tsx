@@ -73,7 +73,7 @@ export function SuperAdminPlatformAccessView() {
         <div className="metric-card">
           <div className="metric-header">
             <span className="metric-label">Super Admins</span>
-            <div className="metric-icon-wrap" style={{ color: "var(--panel-accent)" }}>
+            <div className="metric-icon-wrap" style={{ color: "var(--accent-default)" }}>
               <QrewIcon name="shield" />
             </div>
           </div>
@@ -136,7 +136,7 @@ export function SuperAdminPlatformAccessView() {
                   left: "9px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                   display: "flex",
                 }}
               >
@@ -181,7 +181,7 @@ export function SuperAdminPlatformAccessView() {
                           width: "30px",
                           height: "30px",
                           fontSize: "12px",
-                          background: "var(--panel-accent)",
+                          background: "var(--accent-default)",
                         }}
                       >
                         {u.name.charAt(0).toUpperCase()}
@@ -189,7 +189,7 @@ export function SuperAdminPlatformAccessView() {
                       <strong>{u.name}</strong>
                     </div>
                   </td>
-                  <td style={{ color: "var(--color-text-muted)", fontSize: "13px" }}>{u.email}</td>
+                  <td style={{ color: "var(--text-muted)", fontSize: "13px" }}>{u.email}</td>
                   <td>
                     <RoleBadge roleName={u.platformRole} level="platform" />
                   </td>
@@ -202,7 +202,7 @@ export function SuperAdminPlatformAccessView() {
                   <td>
                     <StatusBadge status={u.status} />
                   </td>
-                  <td style={{ color: "var(--color-text-muted)", fontSize: "13px" }}>
+                  <td style={{ color: "var(--text-muted)", fontSize: "13px" }}>
                     {u.createdAt}
                   </td>
                   <td>
@@ -250,7 +250,7 @@ export function SuperAdminPlatformAccessView() {
                 padding: "12px 20px",
                 borderBottom:
                   i < SAFETY_CONSTRAINTS.length - 1
-                    ? "1px solid var(--color-border-subtle)"
+                    ? "1px solid var(--border-subtle)"
                     : undefined,
               }}
             >
@@ -261,9 +261,9 @@ export function SuperAdminPlatformAccessView() {
                   fontWeight: 700,
                   padding: "2px 8px",
                   borderRadius: "3px",
-                  background: "var(--color-danger-bg)",
-                  color: "var(--color-danger)",
-                  border: "1px solid var(--color-danger-border)",
+                  background: "var(--status-danger-bg)",
+                  color: "var(--status-danger)",
+                  border: "1px solid var(--status-danger-border)",
                 }}
               >
                 {status}

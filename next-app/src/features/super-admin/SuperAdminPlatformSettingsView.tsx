@@ -83,8 +83,8 @@ export function SuperAdminPlatformSettingsView() {
 
       <div
         style={{
-          background: "var(--color-danger-bg)",
-          border: "1px solid var(--color-danger-border)",
+          background: "var(--status-danger-bg)",
+          border: "1px solid var(--status-danger-border)",
           borderRadius: "var(--radius-md)",
           padding: "12px 16px",
           marginBottom: "24px",
@@ -93,10 +93,10 @@ export function SuperAdminPlatformSettingsView() {
           gap: "10px",
         }}
       >
-        <span style={{ color: "var(--color-danger)", display: "flex" }}>
+        <span style={{ color: "var(--status-danger)", display: "flex" }}>
           <QrewIcon name="alert" />
         </span>
-        <span style={{ fontSize: "13px", color: "var(--color-danger)", fontWeight: 600 }}>
+        <span style={{ fontSize: "13px", color: "var(--status-danger)", fontWeight: 600 }}>
           Changes here affect all tenants and offices platform-wide. High-impact changes require
           re-authentication.
         </span>
@@ -118,13 +118,13 @@ export function SuperAdminPlatformSettingsView() {
                   padding: "14px 20px",
                   borderBottom:
                     i < section.fields.length - 1
-                      ? "1px solid var(--color-border-subtle)"
+                      ? "1px solid var(--border-subtle)"
                       : undefined,
                 }}
               >
                 <div>
                   <div style={{ fontSize: "14px", fontWeight: 600 }}>{f.label}</div>
-                  <div style={{ fontSize: "11px", color: "var(--color-text-muted)", marginTop: "2px" }}>
+                  <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "2px" }}>
                     {f.hint}
                   </div>
                 </div>
@@ -137,9 +137,9 @@ export function SuperAdminPlatformSettingsView() {
                         fontWeight: 700,
                         padding: "2px 6px",
                         borderRadius: "3px",
-                        background: "var(--color-danger-bg)",
-                        color: "var(--color-danger)",
-                        border: "1px solid var(--color-danger-border)",
+                        background: "var(--status-danger-bg)",
+                        color: "var(--status-danger)",
+                        border: "1px solid var(--status-danger-border)",
                       }}
                     >
                       LOCKED

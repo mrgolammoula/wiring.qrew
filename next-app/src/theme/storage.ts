@@ -1,6 +1,6 @@
-import { resolveThemeConfig } from './config.js';
-import { DEFAULT_PROFILE_ID, deriveCapabilities, getUserProfileById } from './entitlements.js';
-import { generatePresetTokens } from './generator.js';
+import { resolveThemeConfig } from './config';
+import { DEFAULT_PROFILE_ID, deriveCapabilities, getUserProfileById } from './entitlements';
+import { generatePresetTokens } from './generator';
 import type {
   BorderEmphasis,
   ColorModePreference,
@@ -12,7 +12,7 @@ import type {
   ThemeRule,
   ThemeStoreState,
   ThemeSystemConfig,
-} from './types.js';
+} from './types';
 
 export const STORAGE_KEY = 'tm_theme_store_v1';
 export const TOKENS_CACHE_KEY = 'tm_tokens_cache_v2';

@@ -50,13 +50,13 @@ function TenantSettingsForms({
         <div className="page-title-group">
           <h1
             className="page-title"
-            style={{ fontSize: "24px", fontWeight: 700, color: "var(--color-text-primary)", margin: 0 }}
+            style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}
           >
             Settings
           </h1>
           <p
             className="page-subtitle"
-            style={{ fontSize: "14px", color: "var(--color-text-muted)", marginTop: "4px" }}
+            style={{ fontSize: "14px", color: "var(--text-muted)", marginTop: "4px" }}
           >
             Manage organization profile, primary domain routing, and active subscription plan.
           </p>
@@ -67,8 +67,8 @@ function TenantSettingsForms({
         <div
           className="card"
           style={{
-            background: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-subtle)",
+            border: "1px solid var(--border-default)",
             borderRadius: "8px",
             padding: "24px",
           }}
@@ -77,7 +77,7 @@ function TenantSettingsForms({
             style={{
               fontSize: "16px",
               fontWeight: 600,
-              color: "var(--color-text-primary)",
+              color: "var(--text-primary)",
               margin: "0 0 16px 0",
             }}
           >
@@ -95,7 +95,7 @@ function TenantSettingsForms({
                   display: "block",
                   fontSize: "13px",
                   fontWeight: 500,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   marginBottom: "6px",
                 }}
               >
@@ -111,10 +111,10 @@ function TenantSettingsForms({
                 style={{
                   width: "100%",
                   padding: "8px 12px",
-                  border: "1px solid var(--color-border)",
+                  border: "1px solid var(--border-default)",
                   borderRadius: "6px",
-                  background: "var(--color-bg)",
-                  color: "var(--color-text-primary)",
+                  background: "var(--bg-canvas)",
+                  color: "var(--text-primary)",
                   fontSize: "14px",
                 }}
               />
@@ -126,7 +126,7 @@ function TenantSettingsForms({
                   display: "block",
                   fontSize: "13px",
                   fontWeight: 500,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   marginBottom: "6px",
                 }}
               >
@@ -141,10 +141,10 @@ function TenantSettingsForms({
                 style={{
                   width: "100%",
                   padding: "8px 12px",
-                  border: "1px solid var(--color-border)",
+                  border: "1px solid var(--border-default)",
                   borderRadius: "6px",
-                  background: "var(--color-surface)",
-                  color: "var(--color-text-muted)",
+                  background: "var(--bg-subtle)",
+                  color: "var(--text-muted)",
                   fontSize: "14px",
                   cursor: "not-allowed",
                 }}
@@ -157,7 +157,7 @@ function TenantSettingsForms({
                   display: "block",
                   fontSize: "13px",
                   fontWeight: 500,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   marginBottom: "6px",
                 }}
               >
@@ -172,10 +172,10 @@ function TenantSettingsForms({
                 style={{
                   width: "100%",
                   padding: "8px 12px",
-                  border: "1px solid var(--color-border)",
+                  border: "1px solid var(--border-default)",
                   borderRadius: "6px",
-                  background: "var(--color-surface)",
-                  color: "var(--color-text-muted)",
+                  background: "var(--bg-subtle)",
+                  color: "var(--text-muted)",
                   fontSize: "14px",
                   cursor: "not-allowed",
                 }}
@@ -186,7 +186,7 @@ function TenantSettingsForms({
                 type="submit"
                 className="btn btn-primary"
                 style={{
-                  background: "var(--color-accent)",
+                  background: "var(--accent-default)",
                   color: "#fff",
                   padding: "8px 16px",
                   borderRadius: "6px",
@@ -204,8 +204,8 @@ function TenantSettingsForms({
         <div
           className="card"
           style={{
-            background: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-subtle)",
+            border: "1px solid var(--border-default)",
             borderRadius: "8px",
             padding: "24px",
           }}
@@ -214,7 +214,7 @@ function TenantSettingsForms({
             style={{
               fontSize: "16px",
               fontWeight: 600,
-              color: "var(--color-text-primary)",
+              color: "var(--text-primary)",
               margin: "0 0 16px 0",
             }}
           >
@@ -232,7 +232,7 @@ function TenantSettingsForms({
                   display: "block",
                   fontSize: "13px",
                   fontWeight: 500,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   marginBottom: "6px",
                 }}
               >
@@ -252,10 +252,10 @@ function TenantSettingsForms({
                   style={{
                     flex: 1,
                     padding: "8px 12px",
-                    border: "1px solid var(--color-border)",
+                    border: "1px solid var(--border-default)",
                     borderRadius: "6px",
-                    background: "var(--color-bg)",
-                    color: "var(--color-text-primary)",
+                    background: "var(--bg-canvas)",
+                    color: "var(--text-primary)",
                     fontSize: "14px",
                   }}
                 />
@@ -274,7 +274,7 @@ function TenantSettingsForms({
                   SSL Active
                 </span>
               </div>
-              <p style={{ fontSize: "12px", color: "var(--color-text-muted)", marginTop: "4px" }}>
+              <p style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}>
                 Tenant landing and workspace traffic will resolve to this domain.
               </p>
             </div>
@@ -283,7 +283,7 @@ function TenantSettingsForms({
                 type="submit"
                 className="btn btn-primary"
                 style={{
-                  background: "var(--color-accent)",
+                  background: "var(--accent-default)",
                   color: "#fff",
                   padding: "8px 16px",
                   borderRadius: "6px",
@@ -301,8 +301,8 @@ function TenantSettingsForms({
         <div
           className="card"
           style={{
-            background: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-subtle)",
+            border: "1px solid var(--border-default)",
             borderRadius: "8px",
             padding: "24px",
           }}
@@ -320,13 +320,13 @@ function TenantSettingsForms({
                 style={{
                   fontSize: "16px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   margin: "0 0 4px 0",
                 }}
               >
                 Plan Brought
               </h2>
-              <p style={{ fontSize: "13px", color: "var(--color-text-muted)", margin: 0 }}>
+              <p style={{ fontSize: "13px", color: "var(--text-muted)", margin: 0 }}>
                 Subscription license and tier entitlement tier
               </p>
             </div>
@@ -348,8 +348,8 @@ function TenantSettingsForms({
 
           <div
             style={{
-              background: "var(--color-bg)",
-              border: "1px solid var(--color-border)",
+              background: "var(--bg-canvas)",
+              border: "1px solid var(--border-default)",
               borderRadius: "6px",
               padding: "16px",
               display: "grid",
@@ -359,41 +359,41 @@ function TenantSettingsForms({
             }}
           >
             <div>
-              <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginBottom: "2px" }}>
+              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "2px" }}>
                 Plan Name
               </div>
-              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
                 {planName}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginBottom: "2px" }}>
+              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "2px" }}>
                 Billing Frequency
               </div>
-              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
                 Annual ($1,200/mo)
               </div>
             </div>
             <div>
-              <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginBottom: "2px" }}>
+              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "2px" }}>
                 Provisioned On
               </div>
-              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
                 {planBroughtDate}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginBottom: "2px" }}>
+              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "2px" }}>
                 Offices Entitlement
               </div>
-              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+              <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
                 Unlimited Branches
               </div>
             </div>
           </div>
 
-          <div style={{ fontSize: "13px", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
-            <div style={{ fontWeight: 600, color: "var(--color-text-primary)", marginBottom: "4px" }}>
+          <div style={{ fontSize: "13px", color: "var(--text-muted)", lineHeight: 1.6 }}>
+            <div style={{ fontWeight: 600, color: "var(--text-primary)", marginBottom: "4px" }}>
               Included Entitlements:
             </div>
             <ul style={{ margin: 0, paddingLeft: "20px" }}>

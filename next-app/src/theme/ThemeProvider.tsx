@@ -10,9 +10,9 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { resolveThemeConfig, type ResolvedThemeSystemConfig } from './config.js';
-import { deriveCapabilities, getUserProfileById } from './entitlements.js';
-import { resolveThemeForPath } from './resolver.js';
+import { resolveThemeConfig, type ResolvedThemeSystemConfig } from './config';
+import { deriveCapabilities, getUserProfileById } from './entitlements';
+import { resolveThemeForPath } from './resolver';
 import {
   getDefaultStoreForUser,
   getUserStorageKey,
@@ -21,7 +21,7 @@ import {
   loadThemeStore,
   saveActiveProfileId,
   saveThemeStore,
-} from './storage.js';
+} from './storage';
 import type {
   ColorModePreference,
   ResolvedMode,
@@ -33,15 +33,17 @@ import type {
   ThemeStoreState,
   ThemeSystemConfig,
   UserThemeEntitlement,
-} from './types.js';
+} from './types';
 
 export interface ThemeContextValue {
   mounted: boolean;
   pathname: string;
+  resolvedWorkspace: string | null;
   entitlement: UserThemeEntitlement;
   capabilities: ThemeCapabilities;
   availableProfiles: UserThemeEntitlement[];
   state: ThemeStoreState;
+  defaultRules: ThemeRule[];
   allPresets: ThemePreset[];
   activePreset: ThemePreset;
   modePreference: ColorModePreference;
@@ -151,6 +153,19 @@ function getBrowserPathname(): string {
   return typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
 }
 
+function getBrowserSearch(): string {
+  return typeof window !== 'undefined' ? window.location.search || '' : '';
+}
+
+function readSessionWorkspace(key: string | null): string | null {
+  if (!key || typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(key)?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 function subscribeMediaQuery(query: string): (cb: () => void) => () => void {
   return (callback: () => void) => {
     if (typeof window === 'undefined' || !window.matchMedia) return () => {};
@@ -236,18 +251,31 @@ export interface ThemeProviderProps {
   children: React.ReactNode;
   /** Current route pathname for route/workspace rule matching (defaults to browser pathname). */
   pathname?: string;
+  /** Current query string (e.g. `?ws=tenant`) for shared route workspace matching. */
+  search?: string;
   /** Optional app-specific presets, default rules, profiles, and storage namespace. */
   config?: ThemeSystemConfig;
 }
 
-export function ThemeProvider({ children, pathname: pathnameProp, config }: ThemeProviderProps) {
+export function ThemeProvider({
+  children,
+  pathname: pathnameProp,
+  search: searchProp,
+  config,
+}: ThemeProviderProps) {
   const resolvedConfig = useMemo(() => resolveThemeConfig(config), [config]);
   const browserPathname = useSyncExternalStore(
     subscribeBrowserPathname,
     getBrowserPathname,
     () => '/'
   );
+  const browserSearch = useSyncExternalStore(
+    subscribeBrowserPathname,
+    getBrowserSearch,
+    () => ''
+  );
   const pathname = pathnameProp ?? browserPathname;
+  const search = searchProp ?? browserSearch;
 
   const mounted = useSyncExternalStore(
     subscribeMounted,
@@ -303,6 +331,10 @@ export function ThemeProvider({ children, pathname: pathnameProp, config }: Them
   );
   const capabilities = useMemo(() => deriveCapabilities(entitlement), [entitlement]);
 
+  const sessionWorkspace = mounted
+    ? readSessionWorkspace(resolvedConfig.workspaceMatching.sessionStorageKey)
+    : null;
+
   const resolved = useMemo(
     () =>
       resolveThemeForPath({
@@ -311,8 +343,20 @@ export function ThemeProvider({ children, pathname: pathnameProp, config }: Them
         systemPrefersDark,
         studioPreview,
         entitlement,
+        workspaceMatching: resolvedConfig.workspaceMatching,
+        search,
+        sessionWorkspace,
       }),
-    [pathname, state, systemPrefersDark, studioPreview, entitlement]
+    [
+      pathname,
+      state,
+      systemPrefersDark,
+      studioPreview,
+      entitlement,
+      resolvedConfig.workspaceMatching,
+      search,
+      sessionWorkspace,
+    ]
   );
 
   useEffect(() => {
@@ -533,10 +577,12 @@ export function ThemeProvider({ children, pathname: pathnameProp, config }: Them
     () => ({
       mounted,
       pathname,
+      resolvedWorkspace: resolved.resolvedWorkspace,
       entitlement,
       capabilities,
       availableProfiles: resolvedConfig.profiles,
       state,
+      defaultRules: resolvedConfig.defaultRules,
       allPresets: resolved.allPresets,
       activePreset: resolved.preset,
       modePreference: resolved.modePreference,
@@ -566,6 +612,7 @@ export function ThemeProvider({ children, pathname: pathnameProp, config }: Them
       entitlement,
       capabilities,
       resolvedConfig.profiles,
+      resolvedConfig.defaultRules,
       state,
       resolved,
       studioPreview,

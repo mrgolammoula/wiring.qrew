@@ -12,9 +12,9 @@
 2. **Isolate Framework Adapters**:
    - Keep `next/navigation` (`usePathname()`) strictly isolated to `./next.tsx` (`NextThemeProvider`).
    - All core logic (`./ThemeProvider.tsx`, `./head-script.ts`, `./generator.ts`, `./resolver.ts`, `./storage.ts`, `./color.ts`, `./presets.ts`) must remain framework-agnostic React + DOM/TypeScript so Vite/SPA projects can omit `./next.tsx` cleanly.
-3. **Preserve `.js` Extensions on Relative Imports**:
-   - Always include explicit `.js` extensions on relative TypeScript imports (e.g. `import { resolveThemeConfig } from './config.js';`).
-   - This satisfies `"moduleResolution": "bundler"` in the host repo's `tsconfig.json` AND keeps `tsc` package compilation lossless when syncing back to `@earatul/theme`.
+3. **Use Extensionless Relative Imports in Next.js App Hosts**:
+   - Omit `.js` extensions on relative TypeScript imports (e.g. `import { resolveThemeConfig } from './config';`).
+   - This satisfies `"moduleResolution": "bundler"` in `tsconfig.json`, Vitest, Webpack, and Next.js 16 Turbopack (which does not map `.js` relative specifiers to `.ts`/`.tsx` source files). If syncing back to a `NodeNext` `tsc`-compiled `@earatul/theme` package, restore `.js` extensions at publish/sync time or build with `tsup`/`bundler`.
 
 ---
 

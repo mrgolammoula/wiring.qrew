@@ -1,4 +1,4 @@
-import type { ThemePreset, ThemeRule, ThemeStoreState } from './types.js';
+import type { ThemePreset, ThemeRule, ThemeStoreState } from './types';
 
 export const BUILT_IN_PRESETS: ThemePreset[] = [
   {

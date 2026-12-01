@@ -72,19 +72,19 @@ export function DepartmentView({ deptId }: { deptId: string }) {
             <div className="dept-breadcrumb">
               <Link
                 href={routes.tenantLanding(tenant.id)}
-                style={{ color: "var(--color-text-muted)", textDecoration: "none" }}
+                style={{ color: "var(--text-muted)", textDecoration: "none" }}
               >
                 {tenant.name}
               </Link>
               <span>/</span>
               <Link
                 href={routes.office(tenant.id, office.id, "overview")}
-                style={{ color: "var(--color-text-muted)", textDecoration: "none" }}
+                style={{ color: "var(--text-muted)", textDecoration: "none" }}
               >
                 {office.name}
               </Link>
               <span>/</span>
-              <span style={{ color: "var(--color-text-primary)", fontWeight: 600 }}>
+              <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>
                 Department Hub
               </span>
             </div>
@@ -92,7 +92,7 @@ export function DepartmentView({ deptId }: { deptId: string }) {
             <div
               style={{
                 fontSize: "12.5px",
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 display: "flex",
                 alignItems: "center",
                 gap: "12px",
@@ -100,7 +100,7 @@ export function DepartmentView({ deptId }: { deptId: string }) {
               }}
             >
               <span>
-                Supervisor: <strong style={{ color: "var(--color-text-primary)" }}>{dept.leadName}</strong>
+                Supervisor: <strong style={{ color: "var(--text-primary)" }}>{dept.leadName}</strong>
               </span>
               <span>
                 Status: <StatusBadge status={dept.status} />
@@ -149,7 +149,7 @@ export function DepartmentView({ deptId }: { deptId: string }) {
         <div className="metric-card">
           <div className="metric-header">
             <span className="metric-label">Active On Duty</span>
-            <div className="metric-icon-wrap" style={{ color: "var(--color-success)" }}>
+            <div className="metric-icon-wrap" style={{ color: "var(--status-success)" }}>
               <QrewIcon name="check" />
             </div>
           </div>
@@ -162,7 +162,7 @@ export function DepartmentView({ deptId }: { deptId: string }) {
         <div className="metric-card">
           <div className="metric-header">
             <span className="metric-label">Queue Backlog</span>
-            <div className="metric-icon-wrap" style={{ color: "var(--color-accent)" }}>
+            <div className="metric-icon-wrap" style={{ color: "var(--accent-default)" }}>
               <QrewIcon name="audit" />
             </div>
           </div>
@@ -200,8 +200,8 @@ export function DepartmentView({ deptId }: { deptId: string }) {
           <span
             className="badge"
             style={{
-              background: "var(--color-surface)",
-              border: "1px solid var(--color-border)",
+              background: "var(--bg-subtle)",
+              border: "1px solid var(--border-default)",
               fontSize: "11.5px",
             }}
           >
@@ -306,7 +306,7 @@ export function DepartmentView({ deptId }: { deptId: string }) {
                 style={{
                   padding: "24px",
                   textAlign: "center",
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                   fontSize: "13px",
                 }}
               >
@@ -325,8 +325,8 @@ export function DepartmentView({ deptId }: { deptId: string }) {
                         style={
                           isDone
                             ? {
-                                background: "var(--color-accent)",
-                                borderColor: "var(--color-accent)",
+                                background: "var(--accent-default)",
+                                borderColor: "var(--accent-default)",
                                 color: "#fff",
                               }
                             : undefined

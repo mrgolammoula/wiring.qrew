@@ -1,20 +1,6 @@
 /* ==========================================================================
    Office Configuration: Invoice Templates & Token-Driven Spreadsheet Studio
-   Theme: Light, Warm Cream / Oatmeal / Espresso with Office-Config Purple Accent
-   Reference: Reusable Document Indexing, File Details Header, Docked Token Pool
    ========================================================================== */
-
-body[data-workspace="office-config"],
-body.ws-office-config {
-  --panel-accent: #78618A;
-  --panel-accent-light: #F0EBF4;
-}
-
-[data-theme="dark"] body[data-workspace="office-config"],
-[data-theme="dark"] body.ws-office-config {
-  --panel-accent: #A78BFA;
-  --panel-accent-light: rgba(167, 139, 250, 0.18);
-}
 
 /* --------------------------------------------------------------------------
    1. Template Directory View (Table Layout matching Reference Image 1)
@@ -41,8 +27,8 @@ body.ws-office-config {
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  background: var(--panel-accent-light);
-  color: var(--panel-accent);
+  background: var(--accent-subtle);
+  color: var(--accent-default);
   border: 1px solid rgba(120, 97, 138, 0.25);
   border-radius: var(--radius-full);
   font-size: 12px;
@@ -70,24 +56,24 @@ body.ws-office-config {
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   pointer-events: none;
 }
 
 .tpl-search-input {
   width: 100%;
   padding: 9px 12px 9px 36px;
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   font-size: 13.5px;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .tpl-search-input:focus {
   outline: none;
-  border-color: var(--panel-accent);
+  border-color: var(--accent-default);
   box-shadow: 0 0 0 3px rgba(120, 97, 138, 0.12);
 }
 
@@ -99,8 +85,8 @@ body.ws-office-config {
   position: relative;
   display: inline-flex;
   align-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 3px;
   isolation: isolate;
@@ -114,7 +100,7 @@ body.ws-office-config {
   bottom: 3px;
   left: 0;
   width: 0;
-  background: var(--color-surface-white);
+  background: var(--bg-surface);
   border-radius: calc(var(--radius-md) - 2px);
   box-shadow: 0 1px 3px rgba(31, 29, 26, 0.08), 0 1px 2px rgba(31, 29, 26, 0.04);
   z-index: 1;
@@ -135,7 +121,7 @@ body.ws-office-config {
   font-weight: 600;
   font-family: inherit;
   line-height: 1.25;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   white-space: nowrap;
   border-radius: calc(var(--radius-md) - 2px);
   transition: color 180ms ease;
@@ -143,11 +129,11 @@ body.ws-office-config {
 }
 
 .segmented-pill-btn:hover {
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .segmented-pill-btn.active {
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 /* Backward-compatible alias */
@@ -157,10 +143,10 @@ body.ws-office-config {
 
 .tpl-view-toggle {
   display: inline-flex;
-  background: var(--color-surface);
+  background: var(--bg-subtle);
   padding: 3px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border-default);
   gap: 2px;
 }
 
@@ -170,7 +156,7 @@ body.ws-office-config {
   padding: 5px 10px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   border-radius: var(--radius-sm);
   cursor: pointer;
   display: inline-flex;
@@ -180,12 +166,12 @@ body.ws-office-config {
 }
 
 .tpl-view-btn:hover {
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .tpl-view-btn.active {
-  background: var(--color-surface-white);
-  color: var(--panel-accent);
+  background: var(--bg-surface);
+  color: var(--accent-default);
   box-shadow: var(--shadow-xs);
 }
 
@@ -201,8 +187,8 @@ body.ws-office-config {
 }
 
 .tpl-card {
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 16px 18px;
   display: flex;
@@ -251,29 +237,29 @@ body.ws-office-config {
 }
 
 .tpl-status-pill.status-draft {
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border-default);
 }
 
 .tpl-status-pill.status-draft .status-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--color-text-muted);
+  background: var(--text-muted);
 }
 
 .tpl-card-title {
   font-size: 16px;
   font-weight: 800;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   margin: 0 0 4px 0;
   line-height: 1.3;
 }
 
 .tpl-card-desc {
   font-size: 12.5px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   margin: 0 0 14px 0;
   line-height: 1.4;
   min-height: 24px;
@@ -283,7 +269,7 @@ body.ws-office-config {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--border-subtle);
   padding-top: 12px;
   margin-top: auto;
   gap: 8px;
@@ -291,7 +277,7 @@ body.ws-office-config {
 
 .tpl-card-updated {
   font-size: 11px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -303,7 +289,7 @@ body.ws-office-config {
 
 /* Interactive Compact Create Card */
 .tpl-card-new {
-  border: 1.5px dashed var(--color-border);
+  border: 1.5px dashed var(--border-default);
   background: rgba(239, 236, 230, 0.35);
   cursor: pointer;
   align-items: center;
@@ -313,8 +299,8 @@ body.ws-office-config {
 }
 
 .tpl-card-new:hover {
-  border-color: var(--panel-accent);
-  background: var(--panel-accent-light);
+  border-color: var(--accent-default);
+  background: var(--accent-subtle);
   transform: translateY(-2px);
 }
 
@@ -330,12 +316,12 @@ body.ws-office-config {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--panel-accent);
+  color: var(--accent-default);
   font-size: 16px;
   margin-bottom: 2px;
 }
@@ -343,13 +329,13 @@ body.ws-office-config {
 .tpl-new-title {
   font-size: 14.5px;
   font-weight: 800;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   margin: 0;
 }
 
 .tpl-new-desc {
   font-size: 11.5px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   margin: 0;
   max-width: 220px;
   line-height: 1.35;
@@ -357,8 +343,8 @@ body.ws-office-config {
 
 /* Directory Table */
 .tpl-table-wrap {
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -374,24 +360,24 @@ body.ws-office-config {
 }
 
 .tpl-directory-table th {
-  background: var(--color-surface);
-  color: var(--color-text-muted);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
   font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 12px 18px;
-  border-bottom: 1.5px solid var(--color-border);
+  border-bottom: 1.5px solid var(--border-default);
   border-top: none;
   white-space: nowrap;
 }
 
 .tpl-directory-table td {
   padding: 14px 18px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
   font-size: 13.5px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   transition: background var(--transition-fast);
 }
 
@@ -412,13 +398,13 @@ body.ws-office-config {
 .tpl-name-title {
   font-weight: 700;
   font-size: 14px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 .tpl-name-title:hover {
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 /* Cell Elements: Clean typography, no extra background, borders, or rounded corners */
@@ -444,7 +430,7 @@ body.ws-office-config {
 
 .cell-type-text.type-custom,
 .badge-tpl-type.type-custom {
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 .cell-index-text,
@@ -459,7 +445,7 @@ body.ws-office-config {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .cell-currency-text,
@@ -474,7 +460,7 @@ body.ws-office-config {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .tpl-desc-cell {
@@ -491,7 +477,7 @@ body.ws-office-config {
   padding: 2px 7px;
   border-radius: var(--radius-xs);
   background: rgba(31, 29, 26, 0.06);
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -514,23 +500,23 @@ body.ws-office-config {
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-white);
-  color: var(--color-text-muted);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-muted);
   cursor: pointer;
   transition: all var(--transition-fast);
   padding: 0;
 }
 
 .icon-btn.btn-action-edit:hover {
-  color: var(--panel-accent);
-  border-color: var(--panel-accent);
-  background: var(--panel-accent-light);
+  color: var(--accent-default);
+  border-color: var(--accent-default);
+  background: var(--accent-subtle);
 }
 
 .icon-btn.btn-action-archive:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
+  color: var(--accent-default);
+  border-color: var(--accent-default);
   background: rgba(158, 83, 52, 0.08);
 }
 
@@ -541,8 +527,8 @@ body.ws-office-config {
 }
 
 .icon-btn.btn-action-delete:hover {
-  color: var(--color-danger);
-  border-color: var(--color-danger);
+  color: var(--status-danger);
+  border-color: var(--status-danger);
   background: rgba(184, 50, 50, 0.08);
 }
 
@@ -567,9 +553,9 @@ body.ws-office-config {
 }
 
 .btn-tpl-builder {
-  background: var(--color-surface-white);
-  color: var(--panel-accent);
-  border: 1.5px solid var(--panel-accent);
+  background: var(--bg-surface);
+  color: var(--accent-default);
+  border: 1.5px solid var(--accent-default);
   border-radius: var(--radius-sm);
   padding: 6px 14px;
   font-size: 12.5px;
@@ -579,7 +565,7 @@ body.ws-office-config {
 }
 
 .btn-tpl-builder:hover {
-  background: var(--panel-accent-light);
+  background: var(--accent-subtle);
 }
 
 /* --------------------------------------------------------------------------
@@ -602,7 +588,7 @@ body.ws-office-config {
   height: 100%;
   width: 100%;
   overflow: hidden;
-  background: var(--color-bg);
+  background: var(--bg-canvas);
 }
 
 /* Row 1: Compact Single-Line Header (~48px) */
@@ -610,8 +596,8 @@ body.ws-office-config {
   height: 48px;
   min-height: 48px;
   max-height: 48px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-default);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -634,7 +620,7 @@ body.ws-office-config {
   cursor: pointer;
   font-size: 16px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   background: transparent;
   border: none;
   border-radius: 0;
@@ -652,8 +638,8 @@ body.ws-office-config {
 }
 
 .designer-back-arrow:hover {
-  background-color: var(--color-surface-hover);
-  color: var(--color-text-primary);
+  background-color: var(--bg-surface-hover);
+  color: var(--text-primary);
 }
 
 .designer-back-arrow:active {
@@ -661,14 +647,14 @@ body.ws-office-config {
 }
 
 .designer-back-arrow:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
 .designer-title-input {
   font-size: 15px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   border: 1px solid transparent;
   background: transparent;
   padding: 4px 8px;
@@ -681,14 +667,14 @@ body.ws-office-config {
 
 .designer-title-input:hover,
 .designer-title-input:focus {
-  background: var(--color-surface-white);
-  border-color: var(--color-border);
+  background: var(--bg-surface);
+  border-color: var(--border-default);
   outline: none;
 }
 
 .designer-title-input:focus-visible {
-  border-color: var(--color-accent);
-  outline: 2px solid var(--color-accent);
+  border-color: var(--accent-default);
+  outline: 2px solid var(--accent-default);
   outline-offset: 1px;
 }
 
@@ -712,30 +698,30 @@ body.ws-office-config {
 
 #btn-toggle-sidebar {
   cursor: pointer;
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
   transition: all var(--transition-fast);
 }
 
 #btn-toggle-sidebar:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-border-strong);
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
 }
 
 #btn-toggle-sidebar .sidebar-toggle-icon {
   font-weight: 600;
-  color: var(--panel-accent, var(--color-accent));
+  color: var(--accent-default);
 }
 
 #btn-toggle-sidebar.active {
-  background: var(--color-surface-hover);
-  border-color: var(--color-border-strong);
-  color: var(--color-text-primary);
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 #btn-toggle-sidebar:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: 2px;
 }
 
@@ -767,8 +753,8 @@ body.ws-office-config {
    -------------------------------------------------------------------------- */
 
 .file-details-card {
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 0 !important;
   padding: 0;
   overflow: visible;
@@ -783,8 +769,8 @@ body.ws-office-config {
   padding: 0 0 0 16px;
   height: 40px;
   min-height: 40px;
-  background: var(--color-surface-white);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
   border-radius: 0 !important;
   margin-bottom: 0;
 }
@@ -793,7 +779,7 @@ body.ws-office-config {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -811,7 +797,7 @@ body.ws-office-config {
   background: transparent;
   border: none !important;
   border-radius: 0 !important;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -825,12 +811,12 @@ body.ws-office-config {
 }
 
 .btn-file-auto-balance:hover {
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   background: rgba(31, 29, 26, 0.035);
 }
 
 .btn-file-auto-balance:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
@@ -846,7 +832,7 @@ body.ws-office-config {
   background: transparent;
   border: none !important;
   border-radius: 0 !important;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -863,24 +849,24 @@ body.ws-office-config {
 }
 
 .btn-file-toggle-mode:hover {
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   background: rgba(31, 29, 26, 0.035);
 }
 
 .btn-file-toggle-mode.active,
 .btn-file-toggle-mode.is-edit-mode {
   color: #FFFFFF;
-  background: var(--panel-accent, var(--color-accent));
+  background: var(--accent-default);
   font-weight: 600;
 }
 
 .btn-file-toggle-mode.active:hover {
-  background: var(--color-accent-hover, #854327);
+  background: var(--accent-hover);
   color: #FFFFFF;
 }
 
 .btn-file-toggle-mode:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
@@ -888,7 +874,7 @@ body.ws-office-config {
   background: transparent;
   border: none !important;
   border-radius: 0 !important;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -902,12 +888,12 @@ body.ws-office-config {
 }
 
 .btn-file-add-field:hover {
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   background: rgba(31, 29, 26, 0.035);
 }
 
 .btn-file-add-field:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
@@ -916,7 +902,7 @@ body.ws-office-config {
   border-radius: 0 !important;
   overflow: visible;
   position: relative;
-  background: var(--color-surface-white);
+  background: var(--bg-surface);
   padding: 0;
   margin: 0;
   box-sizing: border-box;
@@ -928,7 +914,7 @@ body.ws-office-config {
   table-layout: fixed;
   border: none;
   border-radius: 0 !important;
-  background: var(--color-surface-white);
+  background: var(--bg-surface);
 }
 
 .file-details-table col {
@@ -937,7 +923,7 @@ body.ws-office-config {
 
 .file-details-table tr {
   height: 38px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--border-default);
   border-radius: 0 !important;
   transition: height 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -959,13 +945,13 @@ body.ws-office-config {
 
 .file-details-table td.td-cell {
   padding: 0 !important;
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
   border-radius: 0 !important;
   vertical-align: stretch;
   position: relative;
   transition: width 260ms cubic-bezier(0.16, 1, 0.3, 1), background var(--transition-fast), border-color var(--transition-fast);
-  background: var(--color-surface-white);
+  background: var(--bg-surface);
   box-sizing: border-box;
 }
 
@@ -1183,7 +1169,7 @@ body.ws-office-config {
   gap: 6px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   cursor: pointer;
   opacity: 0;
   transition: opacity var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
@@ -1193,7 +1179,7 @@ body.ws-office-config {
 .btn-slot-add-field:focus-visible {
   opacity: 1;
   background: rgba(31, 29, 26, 0.035);
-  color: var(--panel-accent, var(--color-accent));
+  color: var(--accent-default);
 }
 
 .btn-slot-add-field svg {
@@ -1212,7 +1198,7 @@ body.ws-office-config {
   width: 100%;
   height: 100%;
   min-height: 38px;
-  background: var(--color-surface-white);
+  background: var(--bg-surface);
   position: relative;
   border-radius: 0 !important;
   transition: background var(--transition-fast), opacity var(--transition-fast);
@@ -1222,14 +1208,14 @@ body.ws-office-config {
 
 .file-combo-cell.is-dragging {
   opacity: 0.35;
-  background: var(--color-surface-hover) !important;
+  background: var(--bg-surface-hover) !important;
   filter: grayscale(0.4);
 }
 
 /* Dynamic Live Drag Placeholder Slot (The vacancy that moves in real-time) */
 .file-details-table td.td-cell.is-drag-placeholder,
 .file-details-table td.td-cell.grid-drop-target {
-  background: var(--color-accent-light, #F5EAE4) !important;
+  background: var(--accent-subtle) !important;
   position: relative;
   z-index: 15;
 }
@@ -1239,7 +1225,7 @@ body.ws-office-config {
   content: "";
   position: absolute;
   inset: 0px;
-  border: 2px dashed var(--panel-accent, #9E5334);
+  border: 2px dashed var(--accent-default);
   pointer-events: none;
   z-index: 20;
   border-radius: 0 !important;
@@ -1268,7 +1254,7 @@ body.ws-office-config {
   display: flex;
   align-items: center;
   background: rgba(31, 29, 26, 0.03);
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
   box-sizing: border-box;
   flex-shrink: 0;
   border-radius: 0 !important;
@@ -1286,7 +1272,7 @@ body.ws-office-config {
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   text-transform: uppercase;
   outline: none;
   box-sizing: border-box;
@@ -1322,7 +1308,7 @@ body.ws-office-config {
   padding: 6px 10px;
   font-family: var(--font-mono);
   font-size: 13px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   outline: none;
   box-sizing: border-box;
   user-select: text;
@@ -1336,7 +1322,7 @@ body.ws-office-config {
 
 .combo-val-input::placeholder,
 .combo-key-input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   opacity: 0.7;
   transition: opacity var(--transition-fast);
 }
@@ -1375,7 +1361,7 @@ body.ws-office-config {
   aspect-ratio: 1 / 1;
   border: none;
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1396,18 +1382,18 @@ body.ws-office-config {
 .btn-cell-options:focus-visible {
   opacity: 0.75;
   pointer-events: auto;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .btn-cell-options:focus-visible {
-  outline: 2px solid var(--panel-accent, var(--color-accent));
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
 .btn-cell-options:hover {
   opacity: 1;
   background: rgba(31, 29, 26, 0.06);
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 /* Normal Mode: Cell Hover, Selection, and Input Guard (Subtle, Refined Aesthetics) */
@@ -1475,7 +1461,7 @@ body.ws-office-config {
   content: "";
   position: absolute;
   inset: -1px;
-  border: 1.5px solid var(--panel-accent, #9E5334);
+  border: 1.5px solid var(--accent-default);
   pointer-events: none;
   z-index: 10;
   border-radius: 0 !important;
@@ -1504,16 +1490,16 @@ body.ws-office-config {
 .file-details-table.mode-edit td.td-cell:focus-within {
   position: relative;
   z-index: 5;
-  background: var(--color-surface-white);
-  border-top-color: var(--panel-accent, #9E5334);
-  border-bottom-color: var(--panel-accent, #9E5334);
+  background: var(--bg-surface);
+  border-top-color: var(--accent-default);
+  border-bottom-color: var(--accent-default);
 }
 
 .file-details-table.mode-edit .file-combo-cell:focus-within::after {
   content: "";
   position: absolute;
   inset: -1px;
-  border: 1.5px solid var(--panel-accent, #9E5334);
+  border: 1.5px solid var(--accent-default);
   pointer-events: none;
   z-index: 10;
   border-radius: 0 !important;
@@ -1535,13 +1521,13 @@ body.ws-office-config {
 
 .grid-divider-line.h-line {
   height: 1px;
-  background: var(--panel-accent, #9E5334);
+  background: var(--accent-default);
   margin-top: -0.5px;
 }
 
 .grid-divider-line.v-line {
   width: 1px;
-  background: var(--panel-accent, #9E5334);
+  background: var(--accent-default);
   margin-left: -0.5px;
 }
 
@@ -1550,9 +1536,9 @@ body.ws-office-config {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--panel-accent, #9E5334);
+  background: var(--accent-default);
   color: #FFFFFF;
-  border: 2px solid var(--color-surface-white);
+  border: 2px solid var(--bg-surface);
   box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
@@ -1584,8 +1570,8 @@ body.ws-office-config {
 }
 
 .grid-insert-btn:hover {
-  background: var(--panel-accent, #9E5334);
-  box-shadow: 0 0 0 2px var(--color-surface-white), 0 0 0 4px var(--panel-accent, #9E5334);
+  background: var(--accent-default);
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent-default);
 }
 
 /* Horizontal line: (+) button at the left head */
@@ -1624,8 +1610,8 @@ body.ws-office-config {
   box-sizing: border-box;
   border-radius: 0 !important;
   background: linear-gradient(to right, rgba(150, 47, 47, 0.16), rgba(150, 47, 47, 0.02));
-  border: 1.5px dashed var(--color-danger, #962F2F);
-  color: var(--color-danger, #962F2F);
+  border: 1.5px dashed var(--status-danger);
+  color: var(--status-danger);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1647,7 +1633,7 @@ body.ws-office-config {
   padding: 0;
   line-height: 1;
   flex-shrink: 0;
-  stroke: var(--color-danger, #962F2F);
+  stroke: var(--status-danger);
   transition: transform var(--transition-fast);
 }
 
@@ -1666,8 +1652,8 @@ body.ws-office-config {
   box-sizing: border-box;
   border-radius: 0 !important;
   background: linear-gradient(to bottom, rgba(150, 47, 47, 0.16), rgba(150, 47, 47, 0.02));
-  border: 1.5px dashed var(--color-danger, #962F2F);
-  color: var(--color-danger, #962F2F);
+  border: 1.5px dashed var(--status-danger);
+  color: var(--status-danger);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1702,12 +1688,12 @@ body.ws-office-config {
 /* Button hover & active states */
 .grid-delete-row-btn:hover {
   background: linear-gradient(to right, rgba(150, 47, 47, 0.30), rgba(150, 47, 47, 0.08));
-  border-color: var(--color-danger, #962F2F);
+  border-color: var(--status-danger);
 }
 
 .grid-delete-col-btn:hover {
   background: linear-gradient(to bottom, rgba(150, 47, 47, 0.30), rgba(150, 47, 47, 0.08));
-  border-color: var(--color-danger, #962F2F);
+  border-color: var(--status-danger);
 }
 
 .grid-delete-row-btn:active {
@@ -1720,7 +1706,7 @@ body.ws-office-config {
 
 .grid-delete-row-btn:focus-visible,
 .grid-delete-col-btn:focus-visible {
-  outline: 2px solid var(--color-danger, #962F2F);
+  outline: 2px solid var(--status-danger);
   outline-offset: 1px;
 }
 
@@ -1814,8 +1800,8 @@ body.ws-office-config {
   position: absolute;
   inset: 0 -0.5px;
   background: rgba(150, 47, 47, 0.035);
-  border-top: 1.5px solid var(--color-danger, #962F2F);
-  border-bottom: 1.5px solid var(--color-danger, #962F2F);
+  border-top: 1.5px solid var(--status-danger);
+  border-bottom: 1.5px solid var(--status-danger);
   border-left: none !important;
   border-right: none !important;
   pointer-events: none;
@@ -1825,14 +1811,14 @@ body.ws-office-config {
 .file-details-table tr.is-row-delete-hover td.td-cell:first-child::before,
 .file-details-table tr.is-delete-hover td.td-cell:first-child::before,
 .file-details-table tr:has(.grid-delete-row-btn:hover) td.td-cell:first-child::before {
-  border-left: 1.5px solid var(--color-danger, #962F2F) !important;
+  border-left: 1.5px solid var(--status-danger) !important;
   left: 0;
 }
 
 .file-details-table tr.is-row-delete-hover td.td-cell:last-child::before,
 .file-details-table tr.is-delete-hover td.td-cell:last-child::before,
 .file-details-table tr:has(.grid-delete-row-btn:hover) td.td-cell:last-child::before {
-  border-right: 1.5px solid var(--color-danger, #962F2F) !important;
+  border-right: 1.5px solid var(--status-danger) !important;
   right: 0;
 }
 
@@ -1847,8 +1833,8 @@ body.ws-office-config {
   position: absolute;
   inset: -0.5px 0;
   background: rgba(150, 47, 47, 0.035);
-  border-left: 1.5px solid var(--color-danger, #962F2F);
-  border-right: 1.5px solid var(--color-danger, #962F2F);
+  border-left: 1.5px solid var(--status-danger);
+  border-right: 1.5px solid var(--status-danger);
   border-top: none !important;
   border-bottom: none !important;
   pointer-events: none;
@@ -1861,7 +1847,7 @@ body.ws-office-config {
 .file-details-table:has(.grid-delete-col-btn[data-col="2"]:hover) tbody tr:first-child td[data-col="2"]::before,
 .file-details-table:has(.grid-delete-col-btn[data-col="3"]:hover) tbody tr:first-child td[data-col="3"]::before,
 .file-details-table:has(.grid-delete-col-btn[data-col="4"]:hover) tbody tr:first-child td[data-col="4"]::before {
-  border-top: 1.5px solid var(--color-danger, #962F2F) !important;
+  border-top: 1.5px solid var(--status-danger) !important;
   top: 0;
 }
 
@@ -1871,7 +1857,7 @@ body.ws-office-config {
 .file-details-table:has(.grid-delete-col-btn[data-col="2"]:hover) tbody tr:last-child td[data-col="2"]::before,
 .file-details-table:has(.grid-delete-col-btn[data-col="3"]:hover) tbody tr:last-child td[data-col="3"]::before,
 .file-details-table:has(.grid-delete-col-btn[data-col="4"]:hover) tbody tr:last-child td[data-col="4"]::before {
-  border-bottom: 1.5px solid var(--color-danger, #962F2F) !important;
+  border-bottom: 1.5px solid var(--status-danger) !important;
   bottom: 0;
 }
 
@@ -1897,8 +1883,8 @@ body.is-dragging-active .grid-delete-col-btn,
 .cell-context-menu {
   position: absolute;
   z-index: 100;
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   width: 236px;
@@ -1927,7 +1913,7 @@ body.is-dragging-active .grid-delete-col-btn,
 .cell-menu-label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   user-select: none;
   white-space: nowrap;
 }
@@ -1936,10 +1922,10 @@ body.is-dragging-active .grid-delete-col-btn,
   display: inline-flex;
   align-items: center;
   gap: 0;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-xs);
   overflow: hidden;
-  background: var(--color-surface-white);
+  background: var(--bg-surface);
 }
 
 .cell-menu-action {
@@ -1957,13 +1943,13 @@ body.is-dragging-active .grid-delete-col-btn,
   border: none;
   border-radius: 0;
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .cell-menu-action + .cell-menu-action {
-  border-left: 1px solid var(--color-border-subtle);
+  border-left: 1px solid var(--border-subtle);
 }
 
 .cell-menu-actions > .cell-menu-action:only-child {
@@ -1972,7 +1958,7 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .cell-menu-action:hover {
   background: rgba(31, 29, 26, 0.05);
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .cell-menu-action:active {
@@ -1980,17 +1966,17 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .cell-menu-action:focus-visible {
-  outline: 2px solid var(--panel-accent, var(--color-accent));
+  outline: 2px solid var(--accent-default);
   outline-offset: -1px;
 }
 
 .cell-menu-action.danger {
-  color: var(--color-danger);
+  color: var(--status-danger);
 }
 
 .cell-menu-action.danger:hover {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
 }
 
 .cell-menu-action:disabled,
@@ -2002,7 +1988,7 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .cell-menu-divider {
   height: 1px;
-  background: var(--color-border-subtle);
+  background: var(--border-subtle);
   margin: 3px 0;
 }
 
@@ -2011,7 +1997,7 @@ body.is-dragging-active .grid-delete-col-btn,
   padding: 4px 8px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   cursor: pointer;
   border-radius: var(--radius-xs);
   display: flex;
@@ -2028,12 +2014,12 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .cell-menu-item.danger {
-  color: var(--color-danger);
+  color: var(--status-danger);
 }
 
 .cell-menu-item.danger:hover {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
 }
 
 /* --------------------------------------------------------------------------
@@ -2049,8 +2035,8 @@ body.is-dragging-active .grid-delete-col-btn,
 .formula-bar {
   width: calc(100% - 155px);
   margin-left: 155px;
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: stretch;
@@ -2062,7 +2048,7 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .formula-bar:focus-within {
-  border-color: var(--panel-accent);
+  border-color: var(--accent-default);
   box-shadow: 0 0 0 2px rgba(120, 97, 138, 0.15);
 }
 
@@ -2072,7 +2058,7 @@ body.is-dragging-active .grid-delete-col-btn,
   gap: 12px;
   padding: 0 16px;
   background: rgba(239, 236, 230, 0.5);
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
   flex-shrink: 0;
   user-select: none;
 }
@@ -2082,14 +2068,14 @@ body.is-dragging-active .grid-delete-col-btn,
   font-style: italic;
   font-weight: 700;
   font-size: 15px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   line-height: 1;
 }
 
 .formula-target-token {
   font-family: var(--font-mono);
   font-size: 12.5px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-style: italic;
   white-space: nowrap;
 }
@@ -2097,7 +2083,7 @@ body.is-dragging-active .grid-delete-col-btn,
 .formula-target-token.active-token {
   font-weight: 700;
   font-style: normal;
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 .formula-input {
@@ -2106,7 +2092,7 @@ body.is-dragging-active .grid-delete-col-btn,
   border: none;
   font-family: var(--font-mono);
   font-size: 13px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   padding: 0 14px;
   height: 100%;
   box-sizing: border-box;
@@ -2161,80 +2147,80 @@ body.is-dragging-active .grid-delete-col-btn,
 /* Table Headers */
 .sheet-table-integrated th.col-sl {
   width: 44px;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1.5px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1.5px solid var(--border-default);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   border-top-left-radius: var(--radius-sm);
   font-size: 11px;
   font-weight: 700;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   text-align: center;
   padding: 10px 6px;
 }
 
 .sheet-table-integrated th.col-item {
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1.5px solid var(--color-border);
-  border-right: 1px solid var(--color-border) !important;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1.5px solid var(--border-default);
+  border-right: 1px solid var(--border-default) !important;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   padding: 10px 14px;
   text-align: left;
 }
 
 .sheet-table-integrated th.col-type {
   width: 115px;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1.5px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1.5px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   padding: 10px 8px;
   text-align: center;
 }
 
 .sheet-table-integrated th.col-value {
   width: 145px;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1.5px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1.5px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   padding: 10px 14px;
   text-align: right;
 }
 
 .sheet-table-integrated th.col-actions {
   width: 40px;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1.5px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-default);
+  border-bottom: 1.5px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   border-top-right-radius: var(--radius-sm);
   padding: 10px 6px;
 }
 
 /* Section Header Rail */
 .sheet-table-integrated tr.section-row-header td.col-section-title {
-  background: var(--color-surface);
-  border-top: 1.5px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-top: 1.5px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   padding: 0 14px 0 0 !important;
   vertical-align: stretch;
   height: 100%;
@@ -2289,7 +2275,7 @@ body.is-dragging-active .grid-delete-col-btn,
   padding: 8px 12px;
   border-radius: 0;
   transition: all var(--transition-fast);
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   flex: 1;
   width: 100%;
   height: 100%;
@@ -2316,13 +2302,13 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .section-title-input:hover {
   background: rgba(247, 244, 240, 0.7);
-  border-color: var(--color-border);
+  border-color: var(--border-default);
 }
 
 .section-title-input:focus {
-  background: var(--color-surface-white);
-  border-color: var(--panel-accent);
-  box-shadow: inset 0 0 0 1px var(--panel-accent);
+  background: var(--bg-surface);
+  border-color: var(--accent-default);
+  box-shadow: inset 0 0 0 1px var(--accent-default);
   outline: none;
 }
 
@@ -2333,9 +2319,9 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .btn-inline-section-action {
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
   font-size: 11px;
   font-weight: 600;
   padding: 3px 8px;
@@ -2345,9 +2331,9 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .btn-inline-section-action:hover {
-  border-color: var(--panel-accent);
-  color: var(--panel-accent);
-  background: var(--panel-accent-light);
+  border-color: var(--accent-default);
+  color: var(--accent-default);
+  background: var(--accent-subtle);
 }
 
 /* Line Item Rows */
@@ -2357,24 +2343,24 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .sheet-row td {
   padding: 8px 12px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: 13px;
   vertical-align: middle;
 }
 
 .sheet-row td.col-sl {
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 12px;
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface-white);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
+  background: var(--bg-surface);
 }
 
 .sheet-row td.col-item {
-  border-right: 1px solid var(--color-border) !important;
-  background: var(--color-surface-white);
+  border-right: 1px solid var(--border-default) !important;
+  background: var(--bg-surface);
   padding: 0 !important;
   vertical-align: stretch;
   height: 100%;
@@ -2396,7 +2382,7 @@ body.is-dragging-active .grid-delete-col-btn,
   width: 28px;
   min-width: 28px;
   cursor: grab;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   user-select: none;
   font-size: 14px;
   padding: 0;
@@ -2405,8 +2391,8 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .row-drag-handle:hover {
-  color: var(--panel-accent);
-  background: var(--panel-accent-light);
+  color: var(--accent-default);
+  background: var(--accent-subtle);
 }
 
 .row-drag-handle:active {
@@ -2424,7 +2410,7 @@ body.is-dragging-active .grid-delete-col-btn,
   padding: 10px 12px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   border-radius: 0;
   display: block;
   transition: all var(--transition-fast);
@@ -2432,19 +2418,19 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .row-name-input:hover {
   background: rgba(247, 244, 240, 0.7);
-  border-color: var(--color-border);
+  border-color: var(--border-default);
 }
 
 .row-name-input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   opacity: 0.7;
   transition: opacity var(--transition-fast);
 }
 
 .row-name-input:focus {
-  background: var(--color-surface-white);
-  border-color: var(--panel-accent);
-  box-shadow: inset 0 0 0 1px var(--panel-accent);
+  background: var(--bg-surface);
+  border-color: var(--accent-default);
+  box-shadow: inset 0 0 0 1px var(--accent-default);
   outline: none;
 }
 
@@ -2457,8 +2443,8 @@ body.is-dragging-active .grid-delete-col-btn,
 .sheet-row td.col-type,
 .section-charge-row td.col-type {
   text-align: center;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface-white);
+  border-right: 1px solid var(--border-default);
+  background: var(--bg-surface);
   padding: 0 !important;
   vertical-align: stretch;
   height: 100%;
@@ -2499,13 +2485,13 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .btn-type-toggle.type-fixed {
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   border: none;
 }
 
 .btn-type-toggle.type-fixed:hover {
   background: rgba(239, 236, 230, 0.6);
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   box-shadow: none;
 }
 
@@ -2514,8 +2500,8 @@ body.is-dragging-active .grid-delete-col-btn,
   text-align: right;
   font-family: var(--font-mono);
   font-weight: 700;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface-white);
+  border-right: 1px solid var(--border-default);
+  background: var(--bg-surface);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
@@ -2533,13 +2519,13 @@ body.is-dragging-active .grid-delete-col-btn,
 .sheet-row.row-selected td.col-type,
 .sheet-row.row-selected td.col-value,
 .sheet-row.row-selected td.col-actions {
-  background: var(--panel-accent-light) !important;
+  background: var(--accent-subtle) !important;
 }
 
 .sheet-row td.col-value.cell-selected {
-  outline: 2px solid var(--panel-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
-  background: var(--panel-accent-light) !important;
+  background: var(--accent-subtle) !important;
 }
 
 .val-cell-content {
@@ -2552,9 +2538,9 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .val-eq {
   font-size: 11px;
-  color: var(--panel-accent);
+  color: var(--accent-default);
   font-weight: normal;
-  background: var(--panel-accent-light);
+  background: var(--accent-subtle);
   padding: 1px 5px;
   border-radius: 2px;
 }
@@ -2562,9 +2548,9 @@ body.is-dragging-active .grid-delete-col-btn,
 /* Actions Cell */
 .sheet-row td.col-actions {
   text-align: center;
-  background: var(--color-surface-white);
+  background: var(--bg-surface);
   padding: 4px;
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
 }
 
 .row-delete-btn,
@@ -2573,7 +2559,7 @@ body.is-dragging-active .grid-delete-col-btn,
   border: none;
   font-size: 16px;
   line-height: 1;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 4px;
   border-radius: var(--radius-xs);
@@ -2582,7 +2568,7 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .row-delete-btn:hover,
 .charge-delete-btn:hover {
-  color: var(--color-danger);
+  color: var(--status-danger);
   background: rgba(184, 50, 50, 0.1);
 }
 
@@ -2634,90 +2620,90 @@ body.is-dragging-active .grid-delete-col-btn,
   background: rgba(239, 236, 230, 0.3);
   padding: 7px 12px;
   font-size: 12.5px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .section-charge-row td.col-sl {
   background: rgba(239, 236, 230, 0.3);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
 }
 
 .section-charge-row td.col-item {
-  border-right: 1px solid var(--color-border) !important;
+  border-right: 1px solid var(--border-default) !important;
 }
 
 .section-charge-row td.col-type {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
   text-align: center;
 }
 
 .section-charge-row td.col-value {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
   text-align: right;
   font-family: var(--font-mono);
 }
 
 .section-charge-row td.col-value.cell-selected {
-  outline: 2px solid var(--panel-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
 .section-charge-row td.col-actions {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
 }
 
 /* Subtotal Row */
 .subtotal-row td {
-  background: var(--color-surface);
+  background: var(--bg-subtle);
   padding: 9px 12px;
   font-size: 13px;
-  border-bottom: 1.5px solid var(--color-border);
-  border-top: 1px solid var(--color-border);
+  border-bottom: 1.5px solid var(--border-default);
+  border-top: 1px solid var(--border-default);
 }
 
 .subtotal-row td.col-subtotal-label {
-  background: var(--color-surface);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   padding: 9px 18px;
   font-size: 13px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   font-weight: 700;
   text-align: left;
 }
 
 .subtotal-row td.col-sl {
-  background: var(--color-surface);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
 }
 
 .subtotal-row td.col-item {
-  border-right: 1px solid var(--color-border) !important;
-  color: var(--color-text-primary);
+  border-right: 1px solid var(--border-default) !important;
+  color: var(--text-primary);
 }
 
 .subtotal-row td.col-type {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
 }
 
 .subtotal-row td.col-value {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
   text-align: right;
   font-family: var(--font-mono);
   font-weight: 800;
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 .subtotal-row td.col-value.cell-selected {
-  outline: 2px solid var(--panel-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
 .subtotal-row td.col-actions {
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-right: 1px solid var(--border-default);
+  background: var(--bg-subtle);
   padding: 0;
 }
 
@@ -2730,11 +2716,11 @@ body.is-dragging-active .grid-delete-col-btn,
 .section-divider-row td.col-divider-cell {
   padding: 8px 0;
   text-align: center;
-  background: var(--color-surface-white);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
-  border-top: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .btn-add-section-here,
@@ -2747,9 +2733,9 @@ body.is-dragging-active .grid-delete-col-btn,
   font-size: 11px;
   font-family: var(--font-mono);
   font-weight: 500;
-  color: var(--color-text-muted);
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border);
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-default);
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -2759,20 +2745,20 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .btn-add-section-here:hover,
 .btn-action-add:hover {
-  border-color: var(--panel-accent);
-  color: var(--panel-accent);
-  background: var(--panel-accent-light);
+  border-color: var(--accent-default);
+  color: var(--accent-default);
+  background: var(--accent-subtle);
   box-shadow: 0 1px 4px rgba(120, 97, 138, 0.12);
 }
 
 /* Section Actions Row (2 Columns: SL+Name on left, Type+Value+Actions on right with border in between) */
 .section-actions-row td.col-add-row-cell {
   padding: 6px 12px;
-  background: var(--color-surface-white);
-  border-top: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-default);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   text-align: center;
   vertical-align: middle;
   height: 40px;
@@ -2781,10 +2767,10 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .section-actions-row td.col-add-charge-cell {
   padding: 6px 12px;
-  background: var(--color-surface-white);
-  border-top: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   text-align: center;
   vertical-align: middle;
   height: 40px;
@@ -2793,11 +2779,11 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .section-actions-row td.col-actions-bar {
   padding: 0;
-  background: var(--color-surface-white);
-  border-top: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-default);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
 }
 
 .section-bottom-actions-wrap {
@@ -2811,51 +2797,51 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .section-drop-target.drop-target-active td {
-  background: var(--panel-accent-light) !important;
-  border: 1.5px dashed var(--panel-accent) !important;
+  background: var(--accent-subtle) !important;
+  border: 1.5px dashed var(--accent-default) !important;
 }
 
 /* Grand Total Row */
 .grandtotal-row td {
   padding: 12px 14px;
-  background: var(--color-surface);
-  border-top: 2.5px solid var(--color-border);
-  border-bottom: 2px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-top: 2.5px solid var(--border-default);
+  border-bottom: 2px solid var(--border-default);
 }
 
 .grandtotal-row td.col-sl {
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  border-left: 1px solid var(--border-default);
+  border-right: 1px solid var(--border-default);
   border-bottom-left-radius: var(--radius-sm);
 }
 
 .grandtotal-row td.col-item {
-  border-right: 1px solid var(--color-border) !important;
+  border-right: 1px solid var(--border-default) !important;
   font-size: 14px;
   letter-spacing: 0.05em;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .grandtotal-row td.col-type {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
 }
 
 .grandtotal-row td.col-value {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
   text-align: right;
   font-family: var(--font-mono);
   font-size: 16px;
   font-weight: 800;
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 .grandtotal-row td.col-actions {
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--border-default);
   border-bottom-right-radius: var(--radius-sm);
 }
 
 .grandtotal-row td.col-value.cell-selected {
-  outline: 2px solid var(--panel-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: -2px;
 }
 
@@ -2881,8 +2867,8 @@ body.is-dragging-active .grid-delete-col-btn,
   width: 320px;
   min-width: 320px;
   max-width: 320px;
-  background: var(--color-surface-white);
-  border-left: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-default);
   border-top: none;
   border-right: none;
   border-bottom: none;
@@ -2920,8 +2906,8 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .token-pool-header {
   padding: 10px 14px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2930,7 +2916,7 @@ body.is-dragging-active .grid-delete-col-btn,
 .token-pool-title {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2946,7 +2932,7 @@ body.is-dragging-active .grid-delete-col-btn,
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -2954,22 +2940,22 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .sidebar-close-btn:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-primary);
-  border-color: var(--color-border);
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-default);
 }
 
 .sidebar-close-btn:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-default);
   outline-offset: 1px;
 }
 
 .token-pool-tabs {
   display: flex;
-  background: var(--color-bg);
+  background: var(--bg-canvas);
   padding: 2px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border-default);
 }
 
 .token-tab-btn {
@@ -2978,7 +2964,7 @@ body.is-dragging-active .grid-delete-col-btn,
   border: none;
   font-size: 11px;
   font-weight: 600;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   padding: 4px 6px;
   border-radius: var(--radius-xs);
   cursor: pointer;
@@ -2987,8 +2973,8 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .token-tab-btn.active {
-  background: var(--color-surface-white);
-  color: var(--panel-accent);
+  background: var(--bg-surface);
+  color: var(--accent-default);
   box-shadow: var(--shadow-xs);
 }
 
@@ -3000,7 +2986,7 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .token-group-card {
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: 12px;
 }
 
@@ -3021,7 +3007,7 @@ body.is-dragging-active .grid-delete-col-btn,
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -3031,7 +3017,7 @@ body.is-dragging-active .grid-delete-col-btn,
   font-size: 10px;
   font-weight: 700;
   background: rgba(158, 83, 52, 0.1);
-  color: var(--color-accent);
+  color: var(--accent-default);
   padding: 1px 6px;
   border-radius: var(--radius-xs);
 }
@@ -3050,20 +3036,20 @@ body.is-dragging-active .grid-delete-col-btn,
   border-radius: var(--radius-xs);
   font-size: 12px;
   font-family: var(--font-mono);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border-subtle);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .token-pill-item:hover {
-  background: var(--panel-accent-light);
+  background: var(--accent-subtle);
   border-color: rgba(120, 97, 138, 0.3);
 }
 
 .token-pill-name {
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -3073,21 +3059,21 @@ body.is-dragging-active .grid-delete-col-btn,
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--panel-accent);
+  background: var(--accent-default);
 }
 
 .token-pill-val {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 11.5px;
 }
 
 /* Sections Live Tree in Token Pool */
 .pool-section-block {
   margin-bottom: 8px;
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 6px 8px;
-  background: var(--color-bg);
+  background: var(--bg-canvas);
 }
 
 .pool-sec-header {
@@ -3101,7 +3087,7 @@ body.is-dragging-active .grid-delete-col-btn,
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 11.5px;
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 .pool-sec-subtoggles {
@@ -3112,21 +3098,21 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .pool-toggle-pill {
   flex: 1;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   font-size: 10px;
   padding: 2px 4px;
   border-radius: var(--radius-xs);
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   cursor: pointer;
   font-weight: 600;
   transition: all var(--transition-fast);
 }
 
 .pool-toggle-pill.active {
-  background: var(--color-surface-white);
-  color: var(--panel-accent);
-  border-color: var(--panel-accent);
+  background: var(--bg-surface);
+  color: var(--accent-default);
+  border-color: var(--accent-default);
 }
 
 .pool-tokens-sublist {
@@ -3153,8 +3139,8 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .catalog-draggable-card {
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   cursor: grab;
@@ -3162,8 +3148,8 @@ body.is-dragging-active .grid-delete-col-btn,
 }
 
 .catalog-draggable-card:hover {
-  background: var(--panel-accent-light);
-  border-color: var(--panel-accent);
+  background: var(--accent-subtle);
+  border-color: var(--accent-default);
   box-shadow: var(--shadow-xs);
 }
 
@@ -3182,18 +3168,18 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .catalog-card-token {
   font-weight: 700;
-  color: var(--panel-accent);
+  color: var(--accent-default);
 }
 
 .catalog-card-price {
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .catalog-card-title {
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   margin-bottom: 6px;
   line-height: 1.3;
 }
@@ -3203,24 +3189,24 @@ body.is-dragging-active .grid-delete-col-btn,
   justify-content: space-between;
   align-items: center;
   font-size: 10px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 
 .catalog-card-cat {
-  background: var(--color-surface);
+  background: var(--bg-subtle);
   padding: 1px 6px;
   border-radius: var(--radius-xs);
 }
 
 .catalog-card-drag-hint {
-  color: var(--panel-accent);
+  color: var(--accent-default);
   font-weight: 600;
 }
 
 /* File Select Card */
 .file-select-card {
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
   padding: 10px;
   font-size: 12px;
@@ -3228,24 +3214,24 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .file-card-title {
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   margin-bottom: 4px;
 }
 
 .file-card-meta {
   display: flex;
   justify-content: space-between;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 11px;
   margin-bottom: 4px;
 }
 
 .file-card-vessel {
-  background: var(--color-surface);
+  background: var(--bg-subtle);
   padding: 4px 6px;
   border-radius: var(--radius-xs);
   font-size: 11px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
@@ -3257,10 +3243,10 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .printable-invoice-canvas {
   background: #FFFFFF;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 24px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   font-family: system-ui, -apple-system, sans-serif;
 }
 
@@ -3278,10 +3264,10 @@ body.is-dragging-active .grid-delete-col-btn,
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 16px;
-  background: var(--color-bg);
+  background: var(--bg-canvas);
   padding: 12px;
   border-radius: 4px;
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .invoice-modal-table {
@@ -3293,20 +3279,20 @@ body.is-dragging-active .grid-delete-col-btn,
 
 .invoice-modal-table th {
   padding: 8px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-default);
   font-weight: 700;
   text-align: left;
 }
 
 .invoice-modal-table td {
   padding: 8px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .invoice-sec-header-row td {
-  background: var(--color-bg);
-  border-top: 1px solid var(--color-border);
+  background: var(--bg-canvas);
+  border-top: 1px solid var(--border-default);
 }
 
 .invoice-modal-total-banner {

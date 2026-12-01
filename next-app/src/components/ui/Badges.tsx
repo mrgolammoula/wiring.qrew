@@ -59,7 +59,7 @@ export function BlankTitledPage({ title }: { title: string }) {
       <div className="page-title-group">
         <h1
           className="page-title"
-          style={{ fontSize: "24px", fontWeight: 700, color: "var(--color-text-primary)", margin: 0 }}
+          style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}
         >
           {title}
         </h1>

@@ -90,9 +90,9 @@ export function PlatformArchiveView() {
               className="tree-meta-badge"
               id="archive-stats-badge"
               style={{
-                background: "var(--color-surface)",
-                color: "var(--color-text-muted)",
-                border: "1px solid var(--color-border)",
+                background: "var(--bg-subtle)",
+                color: "var(--text-muted)",
+                border: "1px solid var(--border-default)",
                 fontSize: "12px",
                 padding: "5px 10px",
               }}
@@ -107,8 +107,8 @@ export function PlatformArchiveView() {
             <div
               style={{
                 padding: "48px 24px",
-                background: "var(--color-surface-white)",
-                border: "1px dashed var(--color-border)",
+                background: "var(--bg-surface)",
+                border: "1px dashed var(--border-default)",
                 borderRadius: "var(--radius-md)",
                 textAlign: "center",
               }}
@@ -119,11 +119,11 @@ export function PlatformArchiveView() {
                   height: "48px",
                   margin: "0 auto 14px",
                   borderRadius: "50%",
-                  background: "var(--color-surface)",
+                  background: "var(--bg-subtle)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                 }}
               >
                 <QrewIcon name="archive" />
@@ -132,7 +132,7 @@ export function PlatformArchiveView() {
                 style={{
                   fontSize: "16px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   marginBottom: "6px",
                 }}
               >
@@ -142,7 +142,7 @@ export function PlatformArchiveView() {
               </h3>
               <p
                 style={{
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                   fontSize: "13px",
                   maxWidth: "440px",
                   margin: "0 auto 16px",
@@ -173,8 +173,8 @@ export function PlatformArchiveView() {
                     key={t.id}
                     className="archive-tenant-card"
                     style={{
-                      background: "var(--color-surface-white)",
-                      border: "1px solid var(--color-border)",
+                      background: "var(--bg-surface)",
+                      border: "1px solid var(--border-default)",
                       borderRadius: "var(--radius-md)",
                       padding: "16px 20px",
                       display: "flex",
@@ -194,7 +194,7 @@ export function PlatformArchiveView() {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          color: "var(--color-danger)",
+                          color: "var(--status-danger)",
                           flexShrink: 0,
                         }}
                       >
@@ -214,7 +214,7 @@ export function PlatformArchiveView() {
                             style={{
                               fontSize: "15px",
                               fontWeight: 600,
-                              color: "var(--color-text-primary)",
+                              color: "var(--text-primary)",
                             }}
                           >
                             {t.name}
@@ -227,9 +227,9 @@ export function PlatformArchiveView() {
                           <span
                             className="badge"
                             style={{
-                              background: "var(--color-surface)",
-                              color: "var(--color-text-muted)",
-                              border: "1px solid var(--color-border)",
+                              background: "var(--bg-subtle)",
+                              color: "var(--text-muted)",
+                              border: "1px solid var(--border-default)",
                               fontSize: "11px",
                             }}
                           >
@@ -242,13 +242,13 @@ export function PlatformArchiveView() {
                             alignItems: "center",
                             gap: "14px",
                             fontSize: "12.5px",
-                            color: "var(--color-text-muted)",
+                            color: "var(--text-muted)",
                             flexWrap: "wrap",
                           }}
                         >
                           <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
                             <QrewIcon name="users" /> Owner:{" "}
-                            <strong style={{ color: "var(--color-text-primary)" }}>{ownerName}</strong>{" "}
+                            <strong style={{ color: "var(--text-primary)" }}>{ownerName}</strong>{" "}
                             ({ownerEmail})
                           </span>
                           <span>•</span>

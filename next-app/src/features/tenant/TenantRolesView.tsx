@@ -52,7 +52,7 @@ export function TenantRolesView({ tenantId }: { tenantId: string }) {
                   style={{
                     fontSize: "11px",
                     fontWeight: 600,
-                    color: "var(--panel-accent, var(--color-accent))",
+                    color: "var(--accent-default)",
                   }}
                 >
                   {role.permissions.length} perms
@@ -74,15 +74,15 @@ export function TenantRolesView({ tenantId }: { tenantId: string }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderBottom: "1px solid var(--color-border-subtle)",
+            borderBottom: "1px solid var(--border-subtle)",
             paddingBottom: "16px",
           }}
         >
           <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
               Permissions for &quot;{currentRole.name}&quot;
             </h3>
-            <p style={{ fontSize: "12.5px", color: "var(--color-text-muted)" }}>
+            <p style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
               Granular capabilities authorized for this tenant role.
             </p>
           </div>

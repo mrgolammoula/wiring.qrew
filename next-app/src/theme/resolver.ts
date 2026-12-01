@@ -1,6 +1,7 @@
-import { deriveCapabilities } from './entitlements.js';
-import { generateModeTokens } from './generator.js';
-import { BUILT_IN_PRESETS } from './presets.js';
+import type { ResolvedWorkspaceMatchingConfig } from './config';
+import { deriveCapabilities } from './entitlements';
+import { generateModeTokens } from './generator';
+import { BUILT_IN_PRESETS } from './presets';
 import type {
   ColorModePreference,
   ResolvedMode,
@@ -11,7 +12,8 @@ import type {
   ThemeRule,
   ThemeStoreState,
   UserThemeEntitlement,
-} from './types.js';
+  WorkspaceMatchingConfig,
+} from './types';
 
 export interface ResolvedThemeResult {
   preset: ThemePreset;
@@ -21,6 +23,7 @@ export interface ResolvedThemeResult {
   resolvedMode: ResolvedMode;
   tokens: SemanticTokens;
   matchedRule: ThemeRule | null;
+  resolvedWorkspace: string | null;
   source: 'studio-preview' | 'rule' | 'global' | 'fallback';
 }
 
@@ -40,13 +43,65 @@ export function normalizePathname(pathname: string): string {
   return withSlash.length > 1 && withSlash.endsWith('/') ? withSlash.slice(0, -1) : withSlash;
 }
 
-export function extractWorkspaceSlug(pathname: string): string | null {
+export function extractWorkspaceSlug(
+  pathname: string,
+  workspaceMatching?: WorkspaceMatchingConfig | ResolvedWorkspaceMatchingConfig | null,
+  search?: string | null,
+  sessionWorkspace?: string | null
+): string | null {
   const norm = normalizePathname(pathname);
-  const match = norm.match(/^\/workspace\/([^/]+)(?:\/|$)/i);
-  return match ? decodeURIComponent(match[1]) : null;
+  let slug: string | null = null;
+
+  if (workspaceMatching?.mode === 'first-segment') {
+    const sharedPaths = workspaceMatching.sharedPaths ?? [];
+    const isShared = sharedPaths.some((p) => normalizePathname(p) === norm);
+    if (isShared) {
+      if (search && workspaceMatching.queryParams?.length) {
+        const sp = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+        for (const param of workspaceMatching.queryParams) {
+          const val = sp.get(param)?.trim();
+          if (val) {
+            slug = val;
+            break;
+          }
+        }
+      }
+      if (!slug && sessionWorkspace?.trim()) {
+        slug = sessionWorkspace.trim();
+      }
+      if (!slug && workspaceMatching.sharedFallbackSlug?.trim()) {
+        slug = workspaceMatching.sharedFallbackSlug.trim();
+      }
+    }
+
+    if (!slug) {
+      if (norm === '/') {
+        slug = workspaceMatching.rootSlug?.trim() || null;
+      } else {
+        const seg = norm.slice(1).split('/')[0] || '';
+        slug = seg ? decodeURIComponent(seg) : null;
+      }
+    }
+  } else {
+    const match = norm.match(/^\/workspace\/([^/]+)(?:\/|$)/i);
+    slug = match ? decodeURIComponent(match[1]) : null;
+  }
+
+  if (slug && workspaceMatching?.aliases) {
+    const alias = workspaceMatching.aliases[slug.toLowerCase()];
+    if (alias) slug = alias;
+  }
+
+  return slug || null;
 }
 
-export function getRuleMatchScore(rule: ThemeRule, pathname: string): number {
+export function getRuleMatchScore(
+  rule: ThemeRule,
+  pathname: string,
+  workspaceMatching?: WorkspaceMatchingConfig | ResolvedWorkspaceMatchingConfig | null,
+  search?: string | null,
+  sessionWorkspace?: string | null
+): number {
   if (!rule.enabled) return -1;
   const normPath = normalizePathname(pathname);
   const rawPattern = rule.pattern.trim();
@@ -58,7 +113,7 @@ export function getRuleMatchScore(rule: ThemeRule, pathname: string): number {
   }
 
   if (rule.matchType === 'workspace') {
-    const activeSlug = extractWorkspaceSlug(normPath);
+    const activeSlug = extractWorkspaceSlug(normPath, workspaceMatching, search, sessionWorkspace);
     if (!activeSlug) return -1;
     const targetSlug = rawPattern.replace(/^\/?workspace\//i, '').replace(/^\/+|\/+$/g, '');
     if (!targetSlug) return -1;
@@ -81,12 +136,18 @@ export function getRuleMatchScore(rule: ThemeRule, pathname: string): number {
   return -1;
 }
 
-export function findMatchingRule(rules: ThemeRule[], pathname: string): ThemeRule | null {
+export function findMatchingRule(
+  rules: ThemeRule[],
+  pathname: string,
+  workspaceMatching?: WorkspaceMatchingConfig | ResolvedWorkspaceMatchingConfig | null,
+  search?: string | null,
+  sessionWorkspace?: string | null
+): ThemeRule | null {
   let bestRule: ThemeRule | null = null;
   let bestScore = -1;
 
   for (const rule of rules) {
-    const score = getRuleMatchScore(rule, pathname);
+    const score = getRuleMatchScore(rule, pathname, workspaceMatching, search, sessionWorkspace);
     if (score > bestScore) {
       bestScore = score;
       bestRule = rule;
@@ -112,8 +173,27 @@ export function resolveThemeForPath(params: {
   systemPrefersDark: boolean;
   studioPreview?: StudioPreviewState | null;
   entitlement?: UserThemeEntitlement | null;
+  workspaceMatching?: WorkspaceMatchingConfig | ResolvedWorkspaceMatchingConfig | null;
+  search?: string | null;
+  sessionWorkspace?: string | null;
 }): ResolvedThemeResult {
-  const { pathname, state, systemPrefersDark, studioPreview, entitlement } = params;
+  const {
+    pathname,
+    state,
+    systemPrefersDark,
+    studioPreview,
+    entitlement,
+    workspaceMatching,
+    search,
+    sessionWorkspace,
+  } = params;
+
+  const resolvedWorkspace = extractWorkspaceSlug(
+    pathname,
+    workspaceMatching,
+    search,
+    sessionWorkspace
+  );
 
   const capabilities = entitlement
     ? deriveCapabilities(entitlement)
@@ -159,12 +239,13 @@ export function resolveThemeForPath(params: {
       resolvedMode,
       tokens: generateModeTokens(previewPreset, resolvedMode),
       matchedRule: null,
+      resolvedWorkspace,
       source: 'studio-preview',
     };
   }
 
   const matchedRule = capabilities.canManageRules
-    ? findMatchingRule(state.rules, pathname)
+    ? findMatchingRule(state.rules, pathname, workspaceMatching, search, sessionWorkspace)
     : null;
 
   if (matchedRule) {
@@ -185,6 +266,7 @@ export function resolveThemeForPath(params: {
       resolvedMode,
       tokens: generateModeTokens(preset, resolvedMode),
       matchedRule,
+      resolvedWorkspace,
       source: found ? 'rule' : 'fallback',
     };
   }
@@ -203,6 +285,7 @@ export function resolveThemeForPath(params: {
     resolvedMode,
     tokens: generateModeTokens(preset, resolvedMode),
     matchedRule: null,
+    resolvedWorkspace,
     source: found ? 'global' : 'fallback',
   };
 }

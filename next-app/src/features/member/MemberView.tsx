@@ -84,7 +84,7 @@ export function MemberView({ userId }: { userId: string }) {
             <div
               style={{
                 fontSize: "12px",
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 marginBottom: "3px",
                 display: "flex",
                 alignItems: "center",
@@ -93,21 +93,21 @@ export function MemberView({ userId }: { userId: string }) {
             >
               <Link
                 href={routes.tenantLanding(tenant.id)}
-                style={{ color: "var(--color-text-muted)", textDecoration: "none" }}
+                style={{ color: "var(--text-muted)", textDecoration: "none" }}
               >
                 {tenant.name}
               </Link>
               <span>/</span>
               <Link
                 href={routes.office(tenant.id, office.id, "overview")}
-                style={{ color: "var(--color-text-muted)", textDecoration: "none" }}
+                style={{ color: "var(--text-muted)", textDecoration: "none" }}
               >
                 {office.name}
               </Link>
               <span>/</span>
               <Link
                 href={routes.department(resolvedDept.id, "overview")}
-                style={{ color: "var(--color-text-muted)", textDecoration: "none" }}
+                style={{ color: "var(--text-muted)", textDecoration: "none" }}
               >
                 {resolvedDept.name}
               </Link>
@@ -120,16 +120,16 @@ export function MemberView({ userId }: { userId: string }) {
               <span
                 className="badge"
                 style={{
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-border)",
+                  background: "var(--bg-subtle)",
+                  border: "1px solid var(--border-default)",
                   fontSize: "11.5px",
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   fontFamily: "var(--font-mono)",
                 }}
               >
                 {resolvedDept.code} Division
               </span>
-              <span style={{ fontSize: "12.5px", color: "var(--color-text-muted)" }}>
+              <span style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
                 {user.email}
               </span>
             </div>
@@ -142,19 +142,19 @@ export function MemberView({ userId }: { userId: string }) {
                 fontSize: "11px",
                 textTransform: "uppercase",
                 letterSpacing: "0.04em",
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 fontWeight: 600,
               }}
             >
               Today&apos;s Assigned Shift
             </span>
-            <strong style={{ fontSize: "13.5px", color: "var(--color-text-primary)" }}>
+            <strong style={{ fontSize: "13.5px", color: "var(--text-primary)" }}>
               {deptMemberEntry ? deptMemberEntry.shift : "Morning (08:00 - 16:00)"}
             </strong>
           </div>
           <div
             style={{
-              borderLeft: "1px solid var(--color-border)",
+              borderLeft: "1px solid var(--border-default)",
               paddingLeft: "12px",
               marginLeft: "6px",
             }}
@@ -180,7 +180,7 @@ export function MemberView({ userId }: { userId: string }) {
               style={{
                 fontSize: "11.5px",
                 fontWeight: 700,
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.04em",
                 marginRight: "4px",
@@ -250,7 +250,7 @@ export function MemberView({ userId }: { userId: string }) {
                   style={{
                     padding: "24px",
                     textAlign: "center",
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                     fontSize: "13px",
                   }}
                 >
@@ -317,12 +317,12 @@ export function MemberView({ userId }: { userId: string }) {
                       style={{
                         fontSize: "13px",
                         fontWeight: 600,
-                        color: "var(--color-text-primary)",
+                        color: "var(--text-primary)",
                       }}
                     >
                       {resolvedDept.leadName}
                     </div>
-                    <div style={{ fontSize: "11px", color: "var(--color-text-muted)" }}>
+                    <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
                       Department Supervisor
                     </div>
                   </div>
@@ -334,12 +334,12 @@ export function MemberView({ userId }: { userId: string }) {
                       style={{
                         fontSize: "13px",
                         fontWeight: 600,
-                        color: "var(--color-text-primary)",
+                        color: "var(--text-primary)",
                       }}
                     >
                       {office.name}
                     </div>
-                    <div style={{ fontSize: "11px", color: "var(--color-text-muted)" }}>
+                    <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
                       Dispatch Desk ({officeStaffEntry.officeRole})
                     </div>
                   </div>
@@ -361,7 +361,7 @@ export function MemberView({ userId }: { userId: string }) {
                   <div
                     style={{
                       fontSize: "12.5px",
-                      color: "var(--color-text-muted)",
+                      color: "var(--text-muted)",
                       textAlign: "center",
                       padding: "12px",
                     }}
@@ -376,22 +376,22 @@ export function MemberView({ userId }: { userId: string }) {
                           width: "6px",
                           height: "6px",
                           borderRadius: "50%",
-                          background: "var(--color-accent)",
+                          background: "var(--accent-default)",
                           marginTop: "6px",
                           flexShrink: 0,
                         }}
                       />
                       <div>
-                        <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
+                        <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                           {a.title}
                         </div>
-                        <div style={{ color: "var(--color-text-muted)", fontSize: "11.5px" }}>
+                        <div style={{ color: "var(--text-muted)", fontSize: "11.5px" }}>
                           {a.description}
                         </div>
                         <div
                           style={{
                             fontSize: "10.5px",
-                            color: "var(--color-text-muted)",
+                            color: "var(--text-muted)",
                             marginTop: "2px",
                           }}
                         >

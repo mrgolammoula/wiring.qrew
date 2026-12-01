@@ -96,7 +96,7 @@ export function TemplateDirectory({ officeId, onOpenStudio }: TemplateDirectoryP
           </h1>
           <p
             className="page-subtitle"
-            style={{ margin: "4px 0 0 0", fontSize: "13.5px", color: "var(--color-text-muted)" }}
+            style={{ margin: "4px 0 0 0", fontSize: "13.5px", color: "var(--text-muted)" }}
           >
             Build and manage reusable invoice structures, variable tokens, and formulas.
           </p>
@@ -167,7 +167,7 @@ export function TemplateDirectory({ officeId, onOpenStudio }: TemplateDirectoryP
                   style={{
                     padding: "36px",
                     textAlign: "center",
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                   }}
                 >
                   {statusFilter === "archived"
@@ -220,7 +220,7 @@ export function TemplateDirectory({ officeId, onOpenStudio }: TemplateDirectoryP
                     <td className="tpl-desc-cell" title={tpl.description || "—"}>
                       {tpl.description || "—"}
                     </td>
-                    <td style={{ whiteSpace: "nowrap", color: "var(--color-text-muted)" }}>
+                    <td style={{ whiteSpace: "nowrap", color: "var(--text-muted)" }}>
                       {tpl.updatedAt || "—"}
                     </td>
                     <td>

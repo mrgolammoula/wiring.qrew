@@ -1,9 +1,9 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
-import { BUILT_IN_PRESETS } from '../presets.js';
-import { ThemeProvider, useTheme } from '../ThemeProvider.js';
-import type { ThemeSystemConfig } from '../types.js';
+import { BUILT_IN_PRESETS } from '../presets';
+import { ThemeProvider, useTheme } from '../ThemeProvider';
+import type { ThemeSystemConfig } from '../types';
 
 const TEST_CONFIG: ThemeSystemConfig = {
   presets: BUILT_IN_PRESETS,

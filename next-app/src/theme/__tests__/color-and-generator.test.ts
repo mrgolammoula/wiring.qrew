@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, formatOklch, oklchToRgb, parseCssColor } from '../color';
+import {
+  colorToAccentSeed,
+  contrastRatio,
+  cssColorToOklch,
+  formatOklch,
+  oklchToRgb,
+  parseCssColor,
+  seedToHex,
+} from '../color';
 import { auditPresetContrast, generateModeTokens, generatePresetTokens } from '../generator';
 import { BUILT_IN_PRESETS } from '../presets';
 import type { ThemePreset } from '../types';
@@ -82,5 +90,19 @@ describe('OKLCH color math and WCAG contrast solver', () => {
     expect(darkTokens['--radius-md']).toBe('20px');
     expect(darkTokens['--accent-default']).toBe('#ff5500');
     expect(lightTokens['--radius-md']).toBe('10px');
+  });
+
+  it('converts CSS colors to OKLCH accent seeds and back to hex', () => {
+    const oklch = cssColorToOklch('oklch(0.62 0.19 255)');
+    expect(oklch).toEqual({ l: 0.62, c: 0.19, h: 255, alpha: 1 });
+
+    const seed = colorToAccentSeed('#2563EB');
+    expect(seed).not.toBeNull();
+    expect(seed!.hue).toBeGreaterThan(240);
+    expect(seed!.hue).toBeLessThan(280);
+    expect(seed!.chroma).toBeGreaterThanOrEqual(0.02);
+
+    const hex = seedToHex(seed!.hue, seed!.chroma);
+    expect(hex).toMatch(/^#[0-9a-f]{6}$/i);
   });
 });

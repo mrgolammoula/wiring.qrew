@@ -146,6 +146,54 @@ export function rgbToOklch(rgb: RgbColor): OklchColor {
   return { l: clamp(okL, 0, 1), c, h, alpha: rgb.alpha };
 }
 
+/**
+ * Parses a hex, rgb(a), or oklch CSS color directly into OKLCH.
+ * Preserves exact hue/chroma for valid `oklch(...)` strings.
+ */
+export function cssColorToOklch(input: string): OklchColor | null {
+  const trimmed = input.trim().toLowerCase();
+  const oklchMatch = trimmed.match(
+    /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+([0-9.-]+(?:deg)?)(?:\s*\/\s*([0-9.]+%?))?\s*\)$/
+  );
+  if (oklchMatch) {
+    const rawL = oklchMatch[1];
+    const l = rawL.endsWith('%') ? parseFloat(rawL) / 100 : parseFloat(rawL);
+    const c = parseFloat(oklchMatch[2]);
+    const h = parseFloat(oklchMatch[3]);
+    let alpha = 1;
+    if (oklchMatch[4]) {
+      alpha = oklchMatch[4].endsWith('%')
+        ? parseFloat(oklchMatch[4]) / 100
+        : parseFloat(oklchMatch[4]);
+    }
+    if (![l, c, h, alpha].some(Number.isNaN)) {
+      return { l: clamp(l, 0, 1), c: Math.max(0, c), h: normalizeHue(h), alpha: clamp(alpha, 0, 1) };
+    }
+  }
+
+  const rgb = parseCssColor(input);
+  return rgb ? rgbToOklch(rgb) : null;
+}
+
+/**
+ * Converts any valid CSS color (e.g. `#2563EB`) into clamped accent seed parameters.
+ */
+export function colorToAccentSeed(cssColor: string): { hue: number; chroma: number } | null {
+  const oklch = cssColorToOklch(cssColor);
+  if (!oklch) return null;
+  return {
+    hue: Math.round(normalizeHue(oklch.h)),
+    chroma: Math.round(clamp(oklch.c, 0.02, 0.28) * 1000) / 1000,
+  };
+}
+
+/**
+ * Converts accent seed hue/chroma into an sRGB hex string for swatch displays & `<input type="color">`.
+ */
+export function seedToHex(hue: number, chroma: number, lightness = 0.55): string {
+  return oklchToHex(clamp(lightness, 0.1, 0.95), clamp(chroma, 0, 0.3), normalizeHue(hue));
+}
+
 export function parseCssColor(input: string): RgbColor | null {
   const trimmed = input.trim().toLowerCase();
 

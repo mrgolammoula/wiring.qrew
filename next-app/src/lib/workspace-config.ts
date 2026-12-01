@@ -9,154 +9,6 @@ import type {
   WorkspaceId,
 } from "./types";
 
-export interface PanelThemeDefinition {
-  name: string;
-  primaryAccent: string;
-  darkAccent: string;
-  lightAccent: string;
-  hoverAccent: string;
-  darkLightAccent: string;
-  darkHoverAccent: string;
-}
-
-export const PANEL_THEMES: Record<string, PanelThemeDefinition> = {
-  platform: {
-    name: "Platform Admin Panel",
-    primaryAccent: "#2563EB",
-    darkAccent: "#60A5FA",
-    lightAccent: "#EFF6FF",
-    hoverAccent: "#DBEAFE",
-    darkLightAccent: "rgba(96, 165, 250, 0.18)",
-    darkHoverAccent: "rgba(96, 165, 250, 0.30)",
-  },
-  "super-admin": {
-    name: "Super Admin",
-    primaryAccent: "#2563EB",
-    darkAccent: "#60A5FA",
-    lightAccent: "#EFF6FF",
-    hoverAccent: "#DBEAFE",
-    darkLightAccent: "rgba(96, 165, 250, 0.18)",
-    darkHoverAccent: "rgba(96, 165, 250, 0.30)",
-  },
-  tenant: {
-    name: "Tenant Workspace",
-    primaryAccent: "#7C3AED",
-    darkAccent: "#A78BFA",
-    lightAccent: "#F5F3FF",
-    hoverAccent: "#EDE9FE",
-    darkLightAccent: "rgba(167, 139, 250, 0.18)",
-    darkHoverAccent: "rgba(167, 139, 250, 0.30)",
-  },
-  "tenant-landing": {
-    name: "Tenant Portal",
-    primaryAccent: "#7C3AED",
-    darkAccent: "#A78BFA",
-    lightAccent: "#F5F3FF",
-    hoverAccent: "#EDE9FE",
-    darkLightAccent: "rgba(167, 139, 250, 0.18)",
-    darkHoverAccent: "rgba(167, 139, 250, 0.30)",
-  },
-  "tenant-super-admin": {
-    name: "Tenant Super Admin",
-    primaryAccent: "#7C3AED",
-    darkAccent: "#A78BFA",
-    lightAccent: "#F5F3FF",
-    hoverAccent: "#EDE9FE",
-    darkLightAccent: "rgba(167, 139, 250, 0.18)",
-    darkHoverAccent: "rgba(167, 139, 250, 0.30)",
-  },
-  office: {
-    name: "Office Workspace",
-    primaryAccent: "#0F766E",
-    darkAccent: "#2DD4BF",
-    lightAccent: "#F0FDFA",
-    hoverAccent: "#CCFBF1",
-    darkLightAccent: "rgba(45, 212, 191, 0.18)",
-    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
-  },
-  "office-admin": {
-    name: "Office Admin Panel",
-    primaryAccent: "#EA580C",
-    darkAccent: "#FB923C",
-    lightAccent: "#FFF7ED",
-    hoverAccent: "#FFEDD5",
-    darkLightAccent: "rgba(251, 146, 60, 0.18)",
-    darkHoverAccent: "rgba(251, 146, 60, 0.30)",
-  },
-  "office-config": {
-    name: "Office Config",
-    primaryAccent: "#EA580C",
-    darkAccent: "#FB923C",
-    lightAccent: "#FFF7ED",
-    hoverAccent: "#FFEDD5",
-    darkLightAccent: "rgba(251, 146, 60, 0.18)",
-    darkHoverAccent: "rgba(251, 146, 60, 0.30)",
-  },
-  department: {
-    name: "Department Workspace",
-    primaryAccent: "#0F766E",
-    darkAccent: "#2DD4BF",
-    lightAccent: "#F0FDFA",
-    hoverAccent: "#CCFBF1",
-    darkLightAccent: "rgba(45, 212, 191, 0.18)",
-    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
-  },
-  member: {
-    name: "Member Workspace",
-    primaryAccent: "#0F766E",
-    darkAccent: "#2DD4BF",
-    lightAccent: "#F0FDFA",
-    hoverAccent: "#CCFBF1",
-    darkLightAccent: "rgba(45, 212, 191, 0.18)",
-    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
-  },
-};
-
-export function hexToRgb(hex: string): string {
-  if (!hex || typeof hex !== "string") return "37, 99, 235";
-  let c = hex.replace("#", "");
-  if (c.length === 3) c = c.split("").map((x) => x + x).join("");
-  const num = parseInt(c, 16);
-  if (Number.isNaN(num)) return "37, 99, 235";
-  const r = (num >> 16) & 255;
-  const g = (num >> 8) & 255;
-  const b = num & 255;
-  return `${r}, ${g}, ${b}`;
-}
-
-const ACCENT_HOVER_MAP: Record<string, { light: string; dark: string }> = {
-  "#2563EB": { light: "#1D4ED8", dark: "#3B82F6" },
-  "#60A5FA": { light: "#2563EB", dark: "#93C5FD" },
-  "#7C3AED": { light: "#6D28D9", dark: "#8B5CF6" },
-  "#A78BFA": { light: "#7C3AED", dark: "#C4B5FD" },
-  "#0F766E": { light: "#115E59", dark: "#14B8A6" },
-  "#0D9488": { light: "#0F766E", dark: "#14B8A6" },
-  "#2DD4BF": { light: "#0F766E", dark: "#5EEAD4" },
-  "#EA580C": { light: "#C2410C", dark: "#FB923C" },
-  "#F97316": { light: "#EA580C", dark: "#FB923C" },
-  "#FB923C": { light: "#EA580C", dark: "#FDBA74" },
-  "#059669": { light: "#047857", dark: "#10B981" },
-};
-
-export function getAccentHover(hex: string, isDark: boolean): string {
-  if (!hex || typeof hex !== "string") return isDark ? "#3B82F6" : "#1D4ED8";
-  const upper = hex.toUpperCase();
-  for (const [key, val] of Object.entries(ACCENT_HOVER_MAP)) {
-    if (key.toUpperCase() === upper) {
-      return isDark ? val.dark : val.light;
-    }
-  }
-  let c = hex.replace("#", "");
-  if (c.length === 3) c = c.split("").map((x) => x + x).join("");
-  const num = parseInt(c, 16);
-  if (Number.isNaN(num)) return isDark ? "#3B82F6" : "#1D4ED8";
-  const factor = isDark ? 28 : -28;
-  const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + factor));
-  const g = Math.min(255, Math.max(0, ((num >> 8) & 255) + factor));
-  const b = Math.min(255, Math.max(0, (num & 255) + factor));
-  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
-}
-
 export function getTenantDomain(store: DataStore, tenantId?: string | null): string {
   const targetId = !tenantId || tenantId === "ten_ctg" ? DEFAULT_CONTEXT_IDS.tenantId : tenantId;
   const tenant = store.getTenantById(targetId) || store.getTenants()[0];
@@ -278,7 +130,7 @@ export function getPanelUserInfo(
       email: "sakib@qrew.io",
       address: "Gulshan-2, Dhaka",
       avatar: "S",
-      avatarBg: "var(--panel-accent)",
+      avatarBg: "var(--accent-default)",
     };
   } else if (workspace === "super-admin") {
     defaultInfo = {
@@ -287,7 +139,7 @@ export function getPanelUserInfo(
       email: "sakib@qrew.io",
       address: "Gulshan-2, Dhaka",
       avatar: "S",
-      avatarBg: "var(--panel-accent)",
+      avatarBg: "var(--accent-default)",
     };
   } else if (workspace === "tenant" || workspace === "tenant-super-admin") {
     const ownerName = tenant?.ownerName || "Rafiqul Islam";
@@ -298,7 +150,7 @@ export function getPanelUserInfo(
       email: ownerEmail,
       address: tenant?.address || "Port Access Road, Agrabad C/A, Chittagong",
       avatar: ownerName.charAt(0).toUpperCase(),
-      avatarBg: "var(--panel-accent)",
+      avatarBg: "var(--accent-default)",
     };
   } else if (workspace === "office-admin") {
     defaultInfo = {
@@ -307,7 +159,7 @@ export function getPanelUserInfo(
       email: "jack@sst.com",
       address: "Port Access Road, Chittagong",
       avatar: "J",
-      avatarBg: "var(--panel-accent)",
+      avatarBg: "var(--accent-default)",
     };
   } else if (workspace === "office") {
     defaultInfo = {
@@ -316,7 +168,7 @@ export function getPanelUserInfo(
       email: "jack@sst.com",
       address: "Port Access Road, Chittagong",
       avatar: "J",
-      avatarBg: "var(--panel-accent)",
+      avatarBg: "var(--accent-default)",
     };
   } else if (workspace === "office-config") {
     defaultInfo = {
@@ -325,7 +177,7 @@ export function getPanelUserInfo(
       email: "jack@sst.com",
       address: "Port Access Road, Chittagong",
       avatar: "J",
-      avatarBg: "var(--panel-accent)",
+      avatarBg: "var(--accent-default)",
     };
   } else if (workspace === "department") {
     const leadName = dept?.leadName || "Jack Rahman";
@@ -335,7 +187,7 @@ export function getPanelUserInfo(
       email: "lead@sst.com",
       address: "Port Access Road, Chittagong",
       avatar: leadName.charAt(0).toUpperCase(),
-      avatarBg: "var(--color-accent)",
+      avatarBg: "var(--accent-default)",
     };
   } else if (workspace === "member") {
     const member = store.getUserById(userId);
@@ -347,7 +199,7 @@ export function getPanelUserInfo(
       email: memEmail,
       address: "Port Access Road, Chittagong",
       avatar: memName.charAt(0).toUpperCase(),
-      avatarBg: "var(--color-text-muted)",
+      avatarBg: "var(--text-muted)",
     };
   } else {
     defaultInfo = {
@@ -356,7 +208,7 @@ export function getPanelUserInfo(
       email: "sakib@qrew.io",
       address: "Gulshan-2, Dhaka",
       avatar: "S",
-      avatarBg: "var(--color-dark)",
+      avatarBg: "var(--brand-dark)",
     };
   }
 
@@ -390,7 +242,7 @@ export function getDomainBadge(
     } else if (workspace === "member") {
       domainText = `${officeDomain}/member/setting/${activeTab}`;
     }
-    return { text: `url: ${domainText}`, dotColor: "var(--panel-accent, #0D9488)" };
+    return { text: `url: ${domainText}`, dotColor: "var(--accent-default)" };
   }
 
   let badgePath = "app.qrew.com/admin";
@@ -423,7 +275,7 @@ export function getDomainBadge(
     badgePath = `${officeDomain}/member${subPath}`;
   }
 
-  return { text: `url: ${badgePath}`, dotColor: "var(--panel-accent)" };
+  return { text: `url: ${badgePath}`, dotColor: "var(--accent-default)" };
 }
 
 export interface SidebarNavItem {
@@ -516,7 +368,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       brandHref: routes.tenantLanding(tenantId),
       logoImg: null,
       logoText: tenantInitial,
-      logoBg: "var(--panel-accent, var(--color-warning))",
+      logoBg: "var(--accent-default)",
       brandName: tenant ? tenant.name : "Tenant",
       brandBadge: "Tenant Workspace",
       brandTitle: `Go to ${tenant ? tenant.name : "Tenant"} Landing Page (${tenantDomain})`,
@@ -556,7 +408,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       brandHref: routes.tenantLanding(tenantId),
       logoImg: null,
       logoText: tenantInitial,
-      logoBg: "var(--panel-accent, var(--color-warning))",
+      logoBg: "var(--accent-default)",
       brandName: tenant ? tenant.name : "Tenant",
       brandBadge: "Tenant Super Admin",
       brandTitle: `Go to ${tenant ? tenant.name : "Tenant"} Landing Page (${tenantDomain})`,
@@ -623,7 +475,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       brandHref: routes.landing(),
       logoImg: null,
       logoText: "⚙",
-      logoBg: "var(--panel-accent, var(--color-accent))",
+      logoBg: "var(--accent-default)",
       brandName: office ? office.name : "Office Config",
       brandBadge: "Configuration Centre",
       brandTitle: "Go to Platform Landing Page (qrew.com)",
@@ -683,7 +535,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       brandHref: routes.tenantLanding(tenantId),
       logoImg: null,
       logoText: tenant ? tenant.name.charAt(0).toUpperCase() : "S",
-      logoBg: "var(--panel-accent, var(--color-info))",
+      logoBg: "var(--accent-default)",
       brandName: tenant ? tenant.name : "SST",
       brandBadge: office ? office.name : "Chittagong Port Office",
       brandTitle: `Go to ${tenant ? tenant.name : "Tenant"} Landing Page (${tenantDomain})`,
@@ -746,7 +598,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       brandHref: routes.tenantLanding(tenantId),
       logoImg: null,
       logoText: tenant ? tenant.name.charAt(0).toUpperCase() : "S",
-      logoBg: "var(--panel-accent, var(--color-accent))",
+      logoBg: "var(--accent-default)",
       brandName: tenant ? tenant.name : "SST",
       brandBadge: `${officeName} Admin`,
       brandTitle: `Go to ${tenant ? tenant.name : "Tenant"} Landing Page (${tenantDomain})`,
@@ -796,7 +648,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       brandHref: routes.tenantLanding(tenantId),
       logoImg: null,
       logoText: activeDept.code || "D",
-      logoBg: "var(--color-accent)",
+      logoBg: "var(--accent-default)",
       brandName: activeDept.name,
       brandBadge: "Department Workspace",
       brandTitle: `Go to ${tenant ? tenant.name : "Tenant"} Landing Page (${tenantDomain})`,
@@ -838,7 +690,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       brandHref: routes.tenantLanding(tenantId),
       logoImg: null,
       logoText: memberUser.name ? memberUser.name.charAt(0).toUpperCase() : "M",
-      logoBg: "var(--color-accent)",
+      logoBg: "var(--accent-default)",
       brandName: memberUser.name,
       brandBadge: "Member Workspace",
       brandTitle: `Go to ${tenant ? tenant.name : "Tenant"} Landing Page (${tenantDomain})`,

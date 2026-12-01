@@ -8,7 +8,7 @@ import {
   parseImportedPresetJson,
   saveThemeStore,
 } from '../storage';
-import type { ThemeStoreState } from '../types';
+import type { ThemeStoreState, WorkspaceMatchingConfig } from '../types';
 
 describe('Route & workspace rule resolver', () => {
   const baseState: ThemeStoreState = {
@@ -104,6 +104,72 @@ describe('Route & workspace rule resolver', () => {
     expect(previewed.source).toBe('studio-preview');
     expect(previewed.preset.id).toBe('warm-paper');
     expect(previewed.resolvedMode).toBe('light');
+  });
+
+  it('supports first-segment and sharedPaths workspace matching with query/session fallback', () => {
+    const wsCfg: WorkspaceMatchingConfig = {
+      mode: 'first-segment',
+      rootSlug: 'landing',
+      sharedPaths: ['/profile'],
+      queryParams: ['ws', 'workspace'],
+      sessionStorageKey: 'qrew_active_workspace',
+      sharedFallbackSlug: 'platform',
+      aliases: { 'super-admin': 'platform' },
+    };
+
+    const state: ThemeStoreState = {
+      ...DEFAULT_THEME_STORE_STATE,
+      rules: [
+        {
+          id: 'ws-platform',
+          label: 'Platform',
+          matchType: 'workspace',
+          pattern: 'platform',
+          presetId: 'nordic-slate',
+          mode: 'inherit',
+          enabled: true,
+        },
+        {
+          id: 'ws-tenant',
+          label: 'Tenant',
+          matchType: 'workspace',
+          pattern: 'tenant',
+          presetId: 'midnight-violet',
+          mode: 'inherit',
+          enabled: true,
+        },
+      ],
+    };
+
+    const aliased = resolveThemeForPath({
+      pathname: '/super-admin/overview',
+      state,
+      systemPrefersDark: false,
+      workspaceMatching: wsCfg,
+    });
+    expect(aliased.resolvedWorkspace).toBe('platform');
+    expect(aliased.preset.id).toBe('nordic-slate');
+
+    const profileFromQuery = resolveThemeForPath({
+      pathname: '/profile',
+      search: '?ws=tenant&tab=appearance',
+      state,
+      systemPrefersDark: false,
+      workspaceMatching: wsCfg,
+    });
+    expect(profileFromQuery.resolvedWorkspace).toBe('tenant');
+    expect(profileFromQuery.preset.id).toBe('midnight-violet');
+
+    const profileFromSession = resolveThemeForPath({
+      pathname: '/profile',
+      search: '?tab=appearance',
+      sessionWorkspace: 'tenant',
+      state,
+      systemPrefersDark: false,
+      workspaceMatching: wsCfg,
+    });
+    expect(profileFromSession.resolvedWorkspace).toBe('tenant');
+    expect(profileFromSession.preset.id).toBe('midnight-violet');
   });
 });
 

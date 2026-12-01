@@ -133,7 +133,7 @@ export function TenantOverviewView({ tenantId }: { tenantId: string }) {
         <div className="metric-card">
           <div className="metric-header">
             <span className="metric-label">Tenant Admin</span>
-            <div className="metric-icon-wrap" style={{ color: "var(--color-warning)" }}>
+            <div className="metric-icon-wrap" style={{ color: "var(--status-warning)" }}>
               <QrewIcon name="roles" />
             </div>
           </div>
@@ -200,14 +200,14 @@ export function TenantOverviewView({ tenantId }: { tenantId: string }) {
                     alignItems: "center",
                     justifyContent: "space-between",
                     padding: "8px 10px",
-                    background: "var(--color-surface)",
+                    background: "var(--bg-subtle)",
                     borderRadius: "var(--radius-sm)",
-                    border: "1px solid var(--color-border-subtle)",
+                    border: "1px solid var(--border-subtle)",
                   }}
                 >
                   <div>
                     <strong>{m.user.name}</strong>
-                    <div style={{ fontSize: "11px", color: "var(--color-text-muted)" }}>
+                    <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
                       {m.user.email}
                     </div>
                   </div>

@@ -1,5 +1,5 @@
-import { BUILT_IN_PRESETS } from './presets.js';
-import type { ColorModePreference, ThemeCapabilities, ThemePreset, UserThemeEntitlement } from './types.js';
+import { BUILT_IN_PRESETS } from './presets';
+import type { ColorModePreference, ThemeCapabilities, ThemePreset, UserThemeEntitlement } from './types';
 
 export const DEFAULT_PROFILE_ID = 'default';
 

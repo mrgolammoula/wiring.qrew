@@ -66,9 +66,9 @@ export function CreateTenantModalContent({
         {errorMsg ? (
           <div
             style={{
-              background: "var(--color-danger-bg)",
-              border: "1px solid var(--color-danger-border)",
-              color: "var(--color-danger)",
+              background: "var(--status-danger-bg)",
+              border: "1px solid var(--status-danger-border)",
+              color: "var(--status-danger)",
               borderRadius: "var(--radius-sm)",
               padding: "10px 12px",
               fontSize: "12.5px",
@@ -221,8 +221,8 @@ export function EditTenantModalContent({
               readOnly
               disabled
               style={{
-                backgroundColor: "var(--color-surface)",
-                color: "var(--color-text-muted)",
+                backgroundColor: "var(--bg-subtle)",
+                color: "var(--text-muted)",
                 cursor: "not-allowed",
                 opacity: 0.9,
               }}
@@ -321,8 +321,8 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
           display: "flex",
           alignItems: "center",
           gap: "16px",
-          background: "var(--color-surface)",
-          border: "1px solid var(--color-border)",
+          background: "var(--bg-subtle)",
+          border: "1px solid var(--border-default)",
           borderRadius: "var(--radius-md)",
           padding: "16px 18px",
         }}
@@ -332,7 +332,7 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
             width: "52px",
             height: "52px",
             borderRadius: "var(--radius-md)",
-            background: "var(--panel-accent, var(--color-accent))",
+            background: "var(--accent-default)",
             color: "#FFFFFF",
             display: "flex",
             alignItems: "center",
@@ -351,7 +351,7 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
               style={{
                 fontSize: "17px",
                 fontWeight: 700,
-                color: "var(--color-text-primary)",
+                color: "var(--text-primary)",
                 margin: 0,
               }}
             >
@@ -361,7 +361,7 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
               {user.status || "Active"}
             </span>
           </div>
-          <div style={{ fontSize: "13px", color: "var(--color-text-muted)", marginTop: "3px" }}>
+          <div style={{ fontSize: "13px", color: "var(--text-muted)", marginTop: "3px" }}>
             {user.email || "rafiq@sst.com"} &bull;{" "}
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px" }}>{user.id}</span>
           </div>
@@ -371,8 +371,8 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
         <div
           style={{
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-sm)",
             padding: "12px 14px",
           }}
@@ -383,22 +383,22 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
               fontWeight: 600,
               textTransform: "uppercase",
               letterSpacing: "0.4px",
-              color: "var(--color-text-muted)",
+              color: "var(--text-muted)",
               marginBottom: "4px",
             }}
           >
             Organization
           </div>
-          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--text-primary)" }}>
             {tenant.name}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>Organization Owner</div>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>Organization Owner</div>
         </div>
 
         <div
           style={{
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-sm)",
             padding: "12px 14px",
           }}
@@ -409,24 +409,24 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
               fontWeight: 600,
               textTransform: "uppercase",
               letterSpacing: "0.4px",
-              color: "var(--color-text-muted)",
+              color: "var(--text-muted)",
               marginBottom: "4px",
             }}
           >
             Tenant Role
           </div>
-          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--color-accent)" }}>
+          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--accent-default)" }}>
             {tenantRole}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
             Full Tenant Administration
           </div>
         </div>
 
         <div
           style={{
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-sm)",
             padding: "12px 14px",
           }}
@@ -437,22 +437,22 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
               fontWeight: 600,
               textTransform: "uppercase",
               letterSpacing: "0.4px",
-              color: "var(--color-text-muted)",
+              color: "var(--text-muted)",
               marginBottom: "4px",
             }}
           >
             Phone
           </div>
-          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--text-primary)" }}>
             {phone}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>Primary Contact</div>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>Primary Contact</div>
         </div>
 
         <div
           style={{
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-sm)",
             padding: "12px 14px",
           }}
@@ -463,16 +463,16 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
               fontWeight: 600,
               textTransform: "uppercase",
               letterSpacing: "0.4px",
-              color: "var(--color-text-muted)",
+              color: "var(--text-muted)",
               marginBottom: "4px",
             }}
           >
             Address
           </div>
-          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--text-primary)" }}>
             {address}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
             Headquarters / Facility
           </div>
         </div>
@@ -480,8 +480,8 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
         <div
           style={{
             gridColumn: "1 / -1",
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-sm)",
             padding: "12px 14px",
           }}
@@ -492,16 +492,16 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
               fontWeight: 600,
               textTransform: "uppercase",
               letterSpacing: "0.4px",
-              color: "var(--color-text-muted)",
+              color: "var(--text-muted)",
               marginBottom: "4px",
             }}
           >
             Subscription Plan
           </div>
-          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+          <div style={{ fontSize: "13.5px", fontWeight: 600, color: "var(--text-primary)" }}>
             {plan}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>{planSubtext}</div>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>{planSubtext}</div>
         </div>
       </div>
     </div>
@@ -560,11 +560,11 @@ export function GithubDeleteModalContent({
               alignItems: "flex-start",
             }}
           >
-            <div style={{ color: "var(--color-danger)", flexShrink: 0, marginTop: "2px" }}>
+            <div style={{ color: "var(--status-danger)", flexShrink: 0, marginTop: "2px" }}>
               <QrewIcon name="alert" />
             </div>
-            <div style={{ fontSize: "13px", lineHeight: 1.5, color: "var(--color-text-primary)" }}>
-              <div style={{ fontWeight: 600, color: "var(--color-danger)", marginBottom: "4px" }}>
+            <div style={{ fontSize: "13px", lineHeight: 1.5, color: "var(--text-primary)" }}>
+              <div style={{ fontWeight: 600, color: "var(--status-danger)", marginBottom: "4px" }}>
                 Warning: This action cannot be undone
               </div>
               This will permanently delete <strong>{tenant.name}</strong> ({tenant.id}), including{" "}
@@ -579,19 +579,19 @@ export function GithubDeleteModalContent({
             </div>
           </div>
 
-          <div style={{ fontSize: "13.5px", color: "var(--color-text-primary)", lineHeight: 1.5 }}>
+          <div style={{ fontSize: "13.5px", color: "var(--text-primary)", lineHeight: 1.5 }}>
             To confirm deletion, please enter the owner email address below:
             <div
               style={{
                 marginTop: "8px",
                 padding: "8px 12px",
-                background: "var(--color-surface)",
-                border: "1px solid var(--color-border)",
+                background: "var(--bg-subtle)",
+                border: "1px solid var(--border-default)",
                 borderRadius: "var(--radius-sm)",
                 fontFamily: "monospace",
                 fontSize: "13px",
                 fontWeight: 600,
-                color: "var(--color-text-primary)",
+                color: "var(--text-primary)",
                 userSelect: "all",
                 display: "inline-block",
               }}
@@ -626,10 +626,10 @@ export function GithubDeleteModalContent({
                 marginTop: "6px",
                 minHeight: "16px",
                 color: isMatched
-                  ? "var(--color-accent)"
+                  ? "var(--accent-default)"
                   : typedEmail.trim().length > 0
-                    ? "var(--color-danger)"
-                    : "var(--color-text-muted)",
+                    ? "var(--status-danger)"
+                    : "var(--text-muted)",
               }}
             >
               {isMatched
@@ -714,9 +714,9 @@ export function CreateOfficeModalContent({
         {errorMsg ? (
           <div
             style={{
-              background: "var(--color-danger-bg)",
-              border: "1px solid var(--color-danger-border)",
-              color: "var(--color-danger)",
+              background: "var(--status-danger-bg)",
+              border: "1px solid var(--status-danger-border)",
+              color: "var(--status-danger)",
               borderRadius: "var(--radius-sm)",
               padding: "10px 12px",
               fontSize: "12.5px",

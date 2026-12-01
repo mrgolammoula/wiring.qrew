@@ -3,21 +3,25 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useTheme } from "@/components/providers/ThemeProvider";
+import { useShellLayout } from "@/components/providers/ShellLayoutProvider";
 import { HashRedirectShim } from "@/components/shell/HashRedirectShim";
 import { DEMO_PERSONAS_ENABLED, useOpenPersonaModal } from "@/components/shell/PersonaModal";
 import { QrewIcon } from "@/components/ui/Icons";
 import { DEFAULT_CONTEXT_IDS, routes } from "@/lib/routes";
+import { useTheme } from "@/theme/next";
 
 export function PlatformLandingView() {
-  const { setShellFlags, toggleTheme, resolvedDark } = useTheme();
+  const { setShellFlags } = useShellLayout();
+  const { resolvedMode, setGlobalMode, capabilities } = useTheme();
   const openPersonaModal = useOpenPersonaModal();
 
   useEffect(() => {
     setShellFlags({ workspace: "landing", isLandingMode: true, isProfileMode: false });
   }, [setShellFlags]);
 
+  const resolvedDark = resolvedMode === "dark";
   const themeLabel = resolvedDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+  const toggleTheme = () => setGlobalMode(resolvedDark ? "light" : "dark");
 
   return (
     <>
@@ -95,21 +99,23 @@ export function PlatformLandingView() {
               </div>
 
               <div className="landing-auth-buttons">
-                <button
-                  type="button"
-                  className="landing-theme-toggle"
-                  id="landing-theme-toggle"
-                  title={themeLabel}
-                  aria-label={themeLabel}
-                  onClick={toggleTheme}
-                >
-                  <span className="theme-toggle-icon-sun" aria-hidden="true">
-                    <QrewIcon name="sun" />
-                  </span>
-                  <span className="theme-toggle-icon-moon" aria-hidden="true">
-                    <QrewIcon name="moon" />
-                  </span>
-                </button>
+                {capabilities.canSwitchMode ? (
+                  <button
+                    type="button"
+                    className="landing-theme-toggle"
+                    id="landing-theme-toggle"
+                    title={themeLabel}
+                    aria-label={themeLabel}
+                    onClick={toggleTheme}
+                  >
+                    <span className="theme-toggle-icon-sun" aria-hidden="true">
+                      <QrewIcon name="sun" />
+                    </span>
+                    <span className="theme-toggle-icon-moon" aria-hidden="true">
+                      <QrewIcon name="moon" />
+                    </span>
+                  </button>
+                ) : null}
                 <button type="button" className="btn btn-secondary landing-auth-btn landing-signin-btn">
                   Sign In
                 </button>

@@ -2,15 +2,17 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
+import { useShellLayout } from "@/components/providers/ShellLayoutProvider";
 import { useQrewStore } from "@/components/providers/StoreProvider";
-import { useTheme } from "@/components/providers/ThemeProvider";
 import { QrewIcon } from "@/components/ui/Icons";
 import { DEFAULT_CONTEXT_IDS, routes } from "@/lib/routes";
 import { getTenantDomain } from "@/lib/workspace-config";
+import { useTheme } from "@/theme/next";
 
 export function TenantLandingView({ tenantId }: { tenantId: string }) {
   const { store } = useQrewStore();
-  const { setShellFlags, toggleTheme, resolvedDark } = useTheme();
+  const { setShellFlags } = useShellLayout();
+  const { resolvedMode, setGlobalMode, capabilities } = useTheme();
 
   useEffect(() => {
     setShellFlags({ workspace: "tenant-landing", isLandingMode: true, isProfileMode: false });
@@ -21,7 +23,9 @@ export function TenantLandingView({ tenantId }: { tenantId: string }) {
   const domain = getTenantDomain(store, resolvedTenantId);
   const offices = store.getOfficesByTenant(resolvedTenantId);
   const members = store.getTenantMembers(resolvedTenantId);
+  const resolvedDark = resolvedMode === "dark";
   const themeLabel = resolvedDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+  const toggleTheme = () => setGlobalMode(resolvedDark ? "light" : "dark");
 
   return (
     <div className="landing-page">
@@ -31,7 +35,7 @@ export function TenantLandingView({ tenantId }: { tenantId: string }) {
             <Link href={routes.tenantLanding(resolvedTenantId)} className="landing-brand">
               <div
                 className="landing-brand-logo"
-                style={{ backgroundColor: "var(--panel-accent, var(--color-supporting-purple))" }}
+                style={{ backgroundColor: "var(--accent-default)" }}
               >
                 {tenant ? tenant.name.charAt(0) : "T"}
               </div>
@@ -58,7 +62,7 @@ export function TenantLandingView({ tenantId }: { tenantId: string }) {
           <div className="landing-domain-badge">
             <span
               className="landing-domain-dot"
-              style={{ backgroundColor: "var(--panel-accent, var(--color-supporting-purple))" }}
+              style={{ backgroundColor: "var(--accent-default)" }}
             />
             <span>url: {domain}</span>
           </div>
@@ -81,21 +85,23 @@ export function TenantLandingView({ tenantId }: { tenantId: string }) {
             </div>
 
             <div className="landing-auth-buttons">
-              <button
-                type="button"
-                className="landing-theme-toggle"
-                id="landing-theme-toggle"
-                title={themeLabel}
-                aria-label={themeLabel}
-                onClick={toggleTheme}
-              >
-                <span className="theme-toggle-icon-sun" aria-hidden="true">
-                  <QrewIcon name="sun" />
-                </span>
-                <span className="theme-toggle-icon-moon" aria-hidden="true">
-                  <QrewIcon name="moon" />
-                </span>
-              </button>
+              {capabilities.canSwitchMode ? (
+                <button
+                  type="button"
+                  className="landing-theme-toggle"
+                  id="landing-theme-toggle"
+                  title={themeLabel}
+                  aria-label={themeLabel}
+                  onClick={toggleTheme}
+                >
+                  <span className="theme-toggle-icon-sun" aria-hidden="true">
+                    <QrewIcon name="sun" />
+                  </span>
+                  <span className="theme-toggle-icon-moon" aria-hidden="true">
+                    <QrewIcon name="moon" />
+                  </span>
+                </button>
+              ) : null}
               <button type="button" className="btn btn-secondary landing-auth-btn landing-signin-btn">
                 Sign In
               </button>

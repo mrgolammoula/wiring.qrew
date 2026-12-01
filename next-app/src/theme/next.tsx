@@ -1,20 +1,36 @@
 'use client';
 
-import React from 'react';
-import { usePathname } from 'next/navigation';
-import { ThemeProvider, useTheme } from './ThemeProvider.js';
-import type { ThemeSystemConfig } from './types.js';
+import React, { Suspense, useEffect, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { ThemeProvider, useTheme } from './ThemeProvider';
+import type { ThemeSystemConfig } from './types';
 
 export interface NextThemeProviderProps {
   children: React.ReactNode;
   config?: ThemeSystemConfig;
 }
 
-/** Next.js App Router wrapper that keeps route rules synced with `usePathname()`. */
+function SearchParamsSync({ onSearch }: { onSearch: (search: string) => void }) {
+  const searchParams = useSearchParams();
+  const qs = searchParams.toString();
+
+  useEffect(() => {
+    onSearch(qs ? `?${qs}` : '');
+  }, [qs, onSearch]);
+
+  return null;
+}
+
+/** Next.js App Router wrapper that keeps route & query rules synced with `usePathname()` and `useSearchParams()`. */
 export function NextThemeProvider({ children, config }: NextThemeProviderProps) {
   const pathname = usePathname() || '/';
+  const [search, setSearch] = useState('');
+
   return (
-    <ThemeProvider pathname={pathname} config={config}>
+    <ThemeProvider pathname={pathname} search={search} config={config}>
+      <Suspense fallback={null}>
+        <SearchParamsSync onSearch={setSearch} />
+      </Suspense>
       {children}
     </ThemeProvider>
   );

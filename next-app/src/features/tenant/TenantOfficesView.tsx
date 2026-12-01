@@ -119,7 +119,7 @@ export function TenantOfficesView({ tenantId }: { tenantId: string }) {
       confirmText: "Continue",
       confirmClass: "btn-primary",
       icon: "settings",
-      iconColor: "var(--color-primary, #0D9488)",
+      iconColor: "var(--brand-teal)",
       showDoNotAskAgain: true,
       doNotAskAgainKey: "qrew_skip_confirm_switch_office_admin",
       onConfirm: () => {
@@ -167,9 +167,9 @@ export function TenantOfficesView({ tenantId }: { tenantId: string }) {
               className="tree-meta-badge"
               id="offices-count-badge"
               style={{
-                background: "var(--color-surface)",
-                color: "var(--color-text-muted)",
-                border: "1px solid var(--color-border)",
+                background: "var(--bg-subtle)",
+                color: "var(--text-muted)",
+                border: "1px solid var(--border-default)",
                 fontSize: "12px",
                 padding: "5px 10px",
               }}
@@ -185,12 +185,12 @@ export function TenantOfficesView({ tenantId }: { tenantId: string }) {
               style={{
                 padding: "40px 24px",
                 textAlign: "center",
-                background: "var(--color-surface-white)",
-                border: "1px dashed var(--color-border)",
+                background: "var(--bg-surface)",
+                border: "1px dashed var(--border-default)",
                 borderRadius: "var(--radius-md)",
               }}
             >
-              <p style={{ color: "var(--color-text-muted)", fontSize: "13.5px", margin: "0 0 14px" }}>
+              <p style={{ color: "var(--text-muted)", fontSize: "13.5px", margin: "0 0 14px" }}>
                 {filter
                   ? `No offices match "${filter}"`
                   : "No offices created yet under this organization."}

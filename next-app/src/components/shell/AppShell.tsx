@@ -11,8 +11,8 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useShellLayout } from "@/components/providers/ShellLayoutProvider";
 import { useQrewStore } from "@/components/providers/StoreProvider";
-import { useTheme } from "@/components/providers/ThemeProvider";
 import { parseRouteFromPathname, type ProfileRouteContext } from "@/lib/routes";
 import type { WorkspaceId } from "@/lib/types";
 import { buildWorkspaceContext, getSidebarConfig } from "@/lib/workspace-config";
@@ -93,7 +93,7 @@ function ProfileQueryReader({
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const { store, version } = useQrewStore();
-  const { setShellFlags } = useTheme();
+  const { setShellFlags } = useShellLayout();
 
   const [mobileOpenedPath, setMobileOpenedPath] = useState<string | null>(null);
   const [studioMode, setStudioMode] = useState(false);

@@ -4,11 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useShellLayout } from "@/components/providers/ShellLayoutProvider";
 import { useQrewStore } from "@/components/providers/StoreProvider";
-import { useTheme } from "@/components/providers/ThemeProvider";
 import { useUiFeedback } from "@/components/providers/UiFeedbackProvider";
 import { QrewIcon } from "@/components/ui/Icons";
 import { routes } from "@/lib/routes";
+import { useTheme } from "@/theme/next";
 import {
   getDomainBadge,
   getPanelUserInfo,
@@ -33,7 +34,8 @@ export function Topbar({
   const router = useRouter();
   const pathname = usePathname() || "/";
   const { store, panelOverrides } = useQrewStore();
-  const { resolvedDark, toggleTheme } = useTheme();
+  const { resolvedMode, setGlobalMode, capabilities, source } = useTheme();
+  const { openStudio } = useShellLayout();
   const { confirmDialog, showToast } = useUiFeedback();
 
   const [openMenu, setOpenMenu] = useState<{
@@ -77,7 +79,12 @@ export function Topbar({
   const user = getPanelUserInfo(ctx.workspace, ctx, panelOverrides);
   const domainBadge = getDomainBadge(ctx, { isProfile, profileTab });
   const recentLogs = notificationsOpen ? store.getAuditLogs().slice(0, 5) : [];
+  const resolvedDark = resolvedMode === "dark";
   const themeToggleLabel = resolvedDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+  const toggleTheme = () => {
+    if (!capabilities.canSwitchMode) return;
+    setGlobalMode(resolvedDark ? "light" : "dark");
+  };
 
   const handleLogout = () => {
     setOpenMenu(null);
@@ -154,7 +161,7 @@ export function Topbar({
                   height: "28px",
                   fontSize: "13px",
                   borderRadius: "6px",
-                  background: sidebarConfig.logoBg || "var(--panel-accent, var(--color-accent))",
+                  background: sidebarConfig.logoBg || "var(--accent-default)",
                   color: "#fff",
                   display: "flex",
                   alignItems: "center",
@@ -170,7 +177,7 @@ export function Topbar({
               className="brand-info"
               style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}
             >
-              <span style={{ fontWeight: 700, fontSize: "14px", color: "var(--color-text-primary)" }}>
+              <span style={{ fontWeight: 700, fontSize: "14px", color: "var(--text-primary)" }}>
                 {sidebarConfig.brandName}
               </span>
               {sidebarConfig.brandBadge ? (
@@ -178,7 +185,7 @@ export function Topbar({
                   style={{
                     fontSize: "10px",
                     fontWeight: 600,
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                     textTransform: "uppercase",
                     letterSpacing: "0.5px",
                   }}
@@ -228,22 +235,54 @@ export function Topbar({
         <div className="topbar-actions">
           <button
             type="button"
-            className="topbar-theme-toggle"
-            id="topbar-theme-toggle"
-            title={themeToggleLabel}
-            aria-label={themeToggleLabel}
+            className={`icon-btn topbar-studio-btn${source === "studio-preview" ? " is-previewing" : ""}`}
+            id="topbar-theme-studio-btn"
+            title="Open Theme Studio (Live Customization)"
+            aria-label="Open Theme Studio"
             onClick={(e) => {
               e.stopPropagation();
-              toggleTheme();
+              openStudio();
             }}
           >
-            <span className="theme-toggle-icon-sun" aria-hidden="true">
-              <QrewIcon name="sun" />
-            </span>
-            <span className="theme-toggle-icon-moon" aria-hidden="true">
-              <QrewIcon name="moon" />
-            </span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+            </svg>
           </button>
+
+          {capabilities.canSwitchMode ? (
+            <button
+              type="button"
+              className="topbar-theme-toggle"
+              id="topbar-theme-toggle"
+              title={themeToggleLabel}
+              aria-label={themeToggleLabel}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTheme();
+              }}
+            >
+              <span className="theme-toggle-icon-sun" aria-hidden="true">
+                <QrewIcon name="sun" />
+              </span>
+              <span className="theme-toggle-icon-moon" aria-hidden="true">
+                <QrewIcon name="moon" />
+              </span>
+            </button>
+          ) : null}
 
           <button
             ref={notificationsTriggerRef}
@@ -272,7 +311,7 @@ export function Topbar({
           >
             <div className="notifications-header">
               <span className="notifications-title">System Activities</span>
-              <span style={{ fontSize: "11px", color: "var(--color-text-muted)" }}>Recent Events</span>
+              <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Recent Events</span>
             </div>
             <div className="notifications-list" id="notifications-list">
               {recentLogs.map((l) => (
@@ -306,7 +345,7 @@ export function Topbar({
               className="user-avatar"
               id="topbar-user-avatar"
               style={{
-                backgroundColor: user.photo ? "transparent" : user.avatarBg || "var(--color-dark)",
+                backgroundColor: user.photo ? "transparent" : user.avatarBg || "var(--brand-dark)",
               }}
             >
               {user.photo ? (
@@ -369,7 +408,7 @@ export function Topbar({
                 id="dropdown-user-role"
                 style={{
                   fontSize: "11px",
-                  color: "var(--panel-accent, var(--color-accent))",
+                  color: "var(--accent-default)",
                   fontWeight: 600,
                   marginTop: "2px",
                 }}

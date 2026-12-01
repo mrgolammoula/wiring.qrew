@@ -154,9 +154,9 @@ export function AddTenantMemberModalContent({
         {errorMsg ? (
           <div
             style={{
-              background: "var(--color-danger-bg)",
-              border: "1px solid var(--color-danger-border)",
-              color: "var(--color-danger)",
+              background: "var(--status-danger-bg)",
+              border: "1px solid var(--status-danger-border)",
+              color: "var(--status-danger)",
               borderRadius: "var(--radius-sm)",
               padding: "10px 12px",
               fontSize: "12.5px",
@@ -187,7 +187,7 @@ export function AddTenantMemberModalContent({
           style={{
             textAlign: "center",
             fontSize: "11px",
-            color: "var(--color-text-muted)",
+            color: "var(--text-muted)",
             margin: "8px 0",
           }}
         >
@@ -238,7 +238,7 @@ export function AddTenantMemberModalContent({
             </option>
           </select>
           {isPlatformOwner ? (
-            <span className="form-hint" style={{ color: "var(--color-warning)" }}>
+            <span className="form-hint" style={{ color: "var(--status-warning)" }}>
               Platform Owners cannot be assigned the Tenant Admin role.
             </span>
           ) : null}
@@ -302,9 +302,9 @@ export function ChangeTenantRoleModalContent({
         {errorMsg ? (
           <div
             style={{
-              background: "var(--color-danger-bg)",
-              border: "1px solid var(--color-danger-border)",
-              color: "var(--color-danger)",
+              background: "var(--status-danger-bg)",
+              border: "1px solid var(--status-danger-border)",
+              color: "var(--status-danger)",
               borderRadius: "var(--radius-sm)",
               padding: "10px 12px",
               fontSize: "12.5px",

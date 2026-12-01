@@ -673,7 +673,7 @@ export function InvoiceTemplatesView({ officeId, tenantId }: InvoiceTemplatesVie
                                   title="Delete Section"
                                   aria-label={`Delete ${sec.title}`}
                                   style={{
-                                    color: "var(--color-danger)",
+                                    color: "var(--status-danger)",
                                     padding: 2,
                                     opacity: 0.7,
                                   }}
@@ -927,7 +927,7 @@ export function InvoiceTemplatesView({ officeId, tenantId }: InvoiceTemplatesVie
                                 textAlign: "right",
                                 paddingRight: 24,
                                 fontStyle: "italic",
-                                color: "var(--color-text-muted)",
+                                color: "var(--text-muted)",
                               }}
                             >
                               {charge.name}

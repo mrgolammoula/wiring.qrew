@@ -4,7 +4,7 @@ import {
   normalizeHue,
   solveAccentPair,
   solveContrastLightness,
-} from './color.js';
+} from './color';
 import type {
   BorderEmphasis,
   ContrastAuditItem,
@@ -14,7 +14,7 @@ import type {
   SemanticTokens,
   ShadowStyle,
   ThemePreset,
-} from './types.js';
+} from './types';
 
 function getRadiusTokens(style: RadiusStyle): Pick<SemanticTokens, '--radius-sm' | '--radius-md' | '--radius-lg'> {
   switch (style) {

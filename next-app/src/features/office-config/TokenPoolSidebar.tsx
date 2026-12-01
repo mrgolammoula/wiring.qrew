@@ -131,7 +131,7 @@ export function TokenPoolSidebar({
               <div className="token-group-header">
                 <span className="token-group-title">
                   <span>GLOBAL CONSTANTS</span>
-                  <span style={{ fontSize: 10, color: "var(--color-text-muted)" }}>&#x24D8;</span>
+                  <span style={{ fontSize: 10, color: "var(--text-muted)" }}>&#x24D8;</span>
                 </span>
                 <button
                   type="button"
@@ -168,7 +168,7 @@ export function TokenPoolSidebar({
               <div className="token-group-header">
                 <span className="token-group-title">
                   <span>TEMPLATE CONSTANTS</span>
-                  <span style={{ fontSize: 10, color: "var(--color-text-muted)" }}>&#x24D8;</span>
+                  <span style={{ fontSize: 10, color: "var(--text-muted)" }}>&#x24D8;</span>
                 </span>
                 <button
                   type="button"
@@ -185,7 +185,7 @@ export function TokenPoolSidebar({
                   <div
                     style={{
                       fontSize: 11,
-                      color: "var(--color-text-muted)",
+                      color: "var(--text-muted)",
                       fontStyle: "italic",
                       padding: 4,
                     }}
@@ -218,7 +218,7 @@ export function TokenPoolSidebar({
               <div className="token-group-header">
                 <span className="token-group-title">
                   <span>FILE DETAILS</span>
-                  <span style={{ fontSize: 10, color: "var(--color-text-muted)" }}>&#x24D8;</span>
+                  <span style={{ fontSize: 10, color: "var(--text-muted)" }}>&#x24D8;</span>
                 </span>
               </div>
               <div className="token-items-list">
@@ -246,7 +246,7 @@ export function TokenPoolSidebar({
               <div className="token-group-header">
                 <span className="token-group-title">
                   <span>EXPENSE CATEGORIES</span>
-                  <span style={{ fontSize: 10, color: "var(--color-text-muted)" }}>&#x24D8;</span>
+                  <span style={{ fontSize: 10, color: "var(--text-muted)" }}>&#x24D8;</span>
                 </span>
                 <span className="token-cat-pill">EXP_TOTAL &#x25BE;</span>
               </div>
@@ -267,10 +267,10 @@ export function TokenPoolSidebar({
                   </button>
                 ))}
               </div>
-              <div style={{ marginTop: 6, fontSize: 11, color: "var(--color-text-muted)" }}>
+              <div style={{ marginTop: 6, fontSize: 11, color: "var(--text-muted)" }}>
                 <Link
                   href={routes.officeConfig(tenantId, officeId, "customize-fields")}
-                  style={{ color: "var(--panel-accent)", textDecoration: "none" }}
+                  style={{ color: "var(--accent-default)", textDecoration: "none" }}
                 >
                   Manage categories in Customize Fields &nearr;
                 </Link>
@@ -282,7 +282,7 @@ export function TokenPoolSidebar({
               <div className="token-group-header">
                 <span className="token-group-title">
                   <span>SECTIONS</span>
-                  <span style={{ fontSize: 10, color: "var(--color-text-muted)" }}>&#x24D8;</span>
+                  <span style={{ fontSize: 10, color: "var(--text-muted)" }}>&#x24D8;</span>
                 </span>
               </div>
               <div className="token-items-list">
@@ -342,7 +342,7 @@ export function TokenPoolSidebar({
                               onClick={() => onInsertToken(r.token)}
                             >
                               <span>&bull; {r.token} &rsaquo;</span>
-                              <span style={{ color: "var(--color-text-muted)" }}>
+                              <span style={{ color: "var(--text-muted)" }}>
                                 {formatCurrency(
                                   evaluatedTokens.get(r.token.toUpperCase())?.value || 0
                                 )}
@@ -366,7 +366,7 @@ export function TokenPoolSidebar({
                                 onClick={() => onInsertToken(subToken)}
                               >
                                 <span>&Sigma; {subToken}</span>
-                                <span style={{ fontWeight: 600, color: "var(--panel-accent)" }}>
+                                <span style={{ fontWeight: 600, color: "var(--accent-default)" }}>
                                   {formatCurrency(subVal)}
                                 </span>
                               </button>
@@ -387,7 +387,7 @@ export function TokenPoolSidebar({
                                 onClick={() => onInsertToken(c.token)}
                               >
                                 <span>% {c.token}</span>
-                                <span style={{ color: "var(--color-text-muted)" }}>
+                                <span style={{ color: "var(--text-muted)" }}>
                                   {formatCurrency(
                                     evaluatedTokens.get(c.token.toUpperCase())?.value || 0
                                   )}
@@ -405,7 +405,7 @@ export function TokenPoolSidebar({
           </>
         ) : activeTab === "catalog" ? (
           <div className="catalog-shelf-wrap">
-            <div style={{ fontSize: 11.5, color: "var(--color-text-muted)", marginBottom: 10 }}>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 10 }}>
               Drag and drop any premade deliverable row directly into a section on the canvas.
             </div>
             <div className="catalog-items-list">
@@ -434,7 +434,7 @@ export function TokenPoolSidebar({
           </div>
         ) : (
           <div className="files-shelf-wrap">
-            <div style={{ fontSize: 11.5, color: "var(--color-text-muted)", marginBottom: 10 }}>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 10 }}>
               Select an operational project to prepopulate header fields and live values into this
               invoice template.
             </div>

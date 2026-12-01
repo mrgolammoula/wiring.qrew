@@ -1,7 +1,7 @@
-import { resolveThemeConfig, type ResolvedThemeSystemConfig } from './config.js';
-import { deriveCapabilities } from './entitlements.js';
-import { generatePresetTokens } from './generator.js';
-import type { SemanticTokens, ThemeSystemConfig } from './types.js';
+import { resolveThemeConfig, type ResolvedThemeSystemConfig } from './config';
+import { deriveCapabilities } from './entitlements';
+import { generatePresetTokens } from './generator';
+import type { SemanticTokens, ThemeSystemConfig } from './types';
 
 function buildStaticTokenMap(
   resolved: ResolvedThemeSystemConfig
@@ -64,12 +64,17 @@ export function getBlockingThemeInitScript(config?: ThemeSystemConfig): string {
     globalMode: resolved.defaultMode,
     rules: resolved.defaultRules,
   }).replace(/</g, '\\u003c');
+  const serializedWorkspaceCfg = JSON.stringify(resolved.workspaceMatching).replace(
+    /</g,
+    '\\u003c'
+  );
 
   return `(function(){
   try {
     var BUILTINS = ${serializedBuiltins};
     var PROFILES = ${serializedProfiles};
     var DEFAULTS = ${serializedDefaults};
+    var WORKSPACE_CFG = ${serializedWorkspaceCfg};
     var STORAGE_BASE = ${JSON.stringify(resolved.storageKeyBase)};
     var TOKENS_BASE = ${JSON.stringify(resolved.tokensCacheKeyBase)};
     var PROFILE_KEY = ${JSON.stringify(resolved.activeProfileKey)};
@@ -83,8 +88,52 @@ export function getBlockingThemeInitScript(config?: ThemeSystemConfig): string {
     }
 
     function wsSlug(p) {
-      var m = normPath(p).match(/^\\/workspace\\/([^/]+)(?:\\/|$)/i);
-      return m ? decodeURIComponent(m[1]) : null;
+      var np = normPath(p);
+      var slug = null;
+      if (WORKSPACE_CFG && WORKSPACE_CFG.mode === 'first-segment') {
+        var sharedPaths = WORKSPACE_CFG.sharedPaths || [];
+        var isShared = false;
+        for (var i = 0; i < sharedPaths.length; i++) {
+          if (normPath(sharedPaths[i]) === np) { isShared = true; break; }
+        }
+        if (isShared) {
+          var qps = WORKSPACE_CFG.queryParams || [];
+          if (qps.length) {
+            try {
+              var sp = new URLSearchParams(window.location.search || '');
+              for (var q = 0; q < qps.length; q++) {
+                var qv = sp.get(qps[q]);
+                if (qv && qv.trim()) { slug = qv.trim(); break; }
+              }
+            } catch (_) {}
+          }
+          if (!slug && WORKSPACE_CFG.sessionStorageKey) {
+            try {
+              var sv = window.sessionStorage.getItem(WORKSPACE_CFG.sessionStorageKey);
+              if (sv && sv.trim()) slug = sv.trim();
+            } catch (_) {}
+          }
+          if (!slug && WORKSPACE_CFG.sharedFallbackSlug) {
+            slug = WORKSPACE_CFG.sharedFallbackSlug;
+          }
+        }
+        if (!slug) {
+          if (np === '/') {
+            slug = WORKSPACE_CFG.rootSlug || null;
+          } else {
+            var seg = np.slice(1).split('/')[0] || '';
+            slug = seg ? decodeURIComponent(seg) : null;
+          }
+        }
+      } else {
+        var m = np.match(/^\\/workspace\\/([^/]+)(?:\\/|$)/i);
+        slug = m ? decodeURIComponent(m[1]) : null;
+      }
+      if (slug && WORKSPACE_CFG && WORKSPACE_CFG.aliases) {
+        var alias = WORKSPACE_CFG.aliases[String(slug).toLowerCase()];
+        if (alias) slug = alias;
+      }
+      return slug || null;
     }
 
     function ruleScore(rule, path) {

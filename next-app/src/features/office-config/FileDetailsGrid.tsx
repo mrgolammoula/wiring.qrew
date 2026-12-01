@@ -958,8 +958,8 @@ export function FileDetailsGrid({
   };
 
   const handleMouseLeaveWrap = (e: React.MouseEvent<HTMLDivElement>) => {
-    const related = e.relatedTarget as HTMLElement | null;
-    if (related?.closest("#grid-divider-hline, #grid-divider-vline")) {
+    const related = e.relatedTarget;
+    if (related instanceof Element && related.closest("#grid-divider-hline, #grid-divider-vline")) {
       return;
     }
     if (!isHoveringRowInsertRef.current && !isHoveringColInsertRef.current) {
@@ -1005,8 +1005,8 @@ export function FileDetailsGrid({
   const handleWrapDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
     const live = liveDragRef.current;
     if (!live || !wrapRef.current) return;
-    const related = e.relatedTarget as Node | null;
-    if (!related || !wrapRef.current.contains(related)) {
+    const related = e.relatedTarget;
+    if (!(related instanceof Node) || !wrapRef.current.contains(related)) {
       live.currentRow = live.sourceRow;
       live.currentCol = live.sourceCol;
       updateLiveDragDisplacements(

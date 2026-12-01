@@ -42,9 +42,9 @@ export function CreateDeptTaskModalContent({
         {errorMsg ? (
           <div
             style={{
-              background: "var(--color-danger-bg)",
-              border: "1px solid var(--color-danger-border)",
-              color: "var(--color-danger)",
+              background: "var(--status-danger-bg)",
+              border: "1px solid var(--status-danger-border)",
+              color: "var(--status-danger)",
               borderRadius: "var(--radius-sm)",
               padding: "10px 12px",
               fontSize: "12.5px",

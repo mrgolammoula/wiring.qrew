@@ -4,11 +4,11 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQrewStore } from "@/components/providers/StoreProvider";
-import { useTheme } from "@/components/providers/ThemeProvider";
 import { useUiFeedback } from "@/components/providers/UiFeedbackProvider";
+import { ThemeCustomizer } from "@/components/theme/ThemeCustomizer";
 import { QrewIcon } from "@/components/ui/Icons";
 import { DEFAULT_CONTEXT_IDS, routes, type ProfileRouteContext } from "@/lib/routes";
-import type { PanelUserInfo, ThemeMode, WorkspaceId } from "@/lib/types";
+import type { PanelUserInfo, WorkspaceId } from "@/lib/types";
 import { buildWorkspaceContext, getPanelUserInfo } from "@/lib/workspace-config";
 import { BackupCodesModalContent, TwoFactorSetupModalContent } from "./TwoFactorModals";
 
@@ -18,15 +18,6 @@ const AVATAR_SWATCHES = [
   { color: "#7C3AED", title: "Purple (Tenant)", match: ["#7C3AED"] },
   { color: "#EA580C", title: "Orange (Config)", match: ["#EA580C", "#F97316"] },
   { color: "#1E293B", title: "Dark Slate", match: ["#1E293B"] },
-];
-
-const SECONDARY_SWATCHES = [
-  { value: "default", label: "Default (Panel Preset)", title: "Default (Panel Preset)", isDefault: true },
-  { value: "#2563EB", label: "Blue", title: "Blue (Platform)" },
-  { value: "#7C3AED", label: "Purple", title: "Purple (Tenant)" },
-  { value: "#0F766E", label: "Teal", title: "Teal (Office)", legacy: "#0D9488" },
-  { value: "#EA580C", label: "Orange", title: "Orange (Config)", legacy: "#F97316" },
-  { value: "#059669", label: "Emerald", title: "Emerald Green" },
 ];
 
 function subscribeNoop() {
@@ -74,7 +65,7 @@ function ProfileTabForm({
   const [bio, setBio] = useState(
     user.bio || "Managing platform infrastructure, multi-tenant organizations, and system permissions."
   );
-  const [avatarBg, setAvatarBg] = useState(user.avatarBg || "var(--panel-accent, #0D9488)");
+  const [avatarBg, setAvatarBg] = useState(user.avatarBg || "var(--accent-default)");
   const [avatarPhoto, setAvatarPhoto] = useState(user.photo || "");
   const [popoverOpen, setPopoverOpen] = useState(false);
 
@@ -150,7 +141,7 @@ function ProfileTabForm({
       confirmText: "Delete Account",
       confirmClass: "btn-danger",
       icon: "trash",
-      iconColor: "var(--color-danger)",
+      iconColor: "var(--status-danger)",
       onConfirm: () => {
         try {
           const overrides = JSON.parse(
@@ -315,16 +306,16 @@ function ProfileTabForm({
           </div>
 
           <div>
-            <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--color-text-primary)", margin: 0 }}>
+            <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>
               {user.name}
             </h3>
             <div style={{ marginTop: "4px", display: "flex", alignItems: "center", gap: "8px" }}>
               <span
                 className="badge"
                 style={{
-                  background: "var(--color-surface)",
-                  color: "var(--panel-accent)",
-                  border: "1px solid var(--color-border)",
+                  background: "var(--bg-subtle)",
+                  color: "var(--accent-default)",
+                  border: "1px solid var(--border-default)",
                   fontSize: "11px",
                   fontWeight: 600,
                   padding: "2px 8px",
@@ -333,7 +324,7 @@ function ProfileTabForm({
               >
                 {user.role}
               </span>
-              <span style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>
+              <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                 {user.email}
               </span>
             </div>
@@ -432,8 +423,8 @@ function ProfileTabForm({
                 value={user.role}
                 disabled
                 style={{
-                  background: "var(--color-surface)",
-                  color: "var(--color-text-muted)",
+                  background: "var(--bg-subtle)",
+                  color: "var(--text-muted)",
                   cursor: "not-allowed",
                 }}
               />
@@ -446,8 +437,8 @@ function ProfileTabForm({
                 value="Active • Operational"
                 disabled
                 style={{
-                  background: "var(--color-surface)",
-                  color: "var(--color-success)",
+                  background: "var(--bg-subtle)",
+                  color: "var(--status-success)",
                   fontWeight: 600,
                   cursor: "not-allowed",
                 }}
@@ -465,7 +456,7 @@ function ProfileTabForm({
               gap: "12px",
               marginTop: "20px",
               paddingTop: "16px",
-              borderTop: "1px solid var(--color-border-subtle)",
+              borderTop: "1px solid var(--border-subtle)",
             }}
           >
             <button
@@ -488,154 +479,13 @@ function ProfileTabForm({
 }
 
 function AppearanceTab() {
-  const { theme, secondaryColor, setTheme, setSecondaryColor } = useTheme();
-  const { showToast } = useUiFeedback();
-
-  const handleThemeSelect = (nextTheme: ThemeMode, label: string) => {
-    setTheme(nextTheme);
-    showToast(`Theme switched to ${label}.`, "info");
-  };
-
-  const handleSecondarySelect = (val: string, label: string) => {
-    setSecondaryColor(val);
-    showToast(`Secondary color updated to ${label}.`, "info");
-  };
-
   return (
     <>
       <div className="settings-card-header">
-        <h2 className="settings-card-title">Appearance &amp; Display</h2>
+        <h2 className="settings-card-title">Appearance &amp; Theme Studio</h2>
       </div>
       <div className="settings-card-body">
-        <div>
-          <label
-            className="form-label"
-            style={{ fontSize: "14px", fontWeight: 600, marginBottom: "12px", display: "block" }}
-          >
-            Primary Theme
-          </label>
-          <div className="appearance-theme-grid">
-            <div
-              className={`appearance-theme-card${theme === "light" ? " active" : ""}`}
-              onClick={() => handleThemeSelect("light", "Light")}
-            >
-              <div className="theme-preview-box preview-light">
-                <div className="mock-topbar" />
-                <div className="mock-body">
-                  <div className="mock-sidebar" />
-                  <div className="mock-content">
-                    <div className="mock-line" style={{ width: "65%" }} />
-                    <div className="mock-line" style={{ width: "90%" }} />
-                    <div className="mock-line" style={{ width: "45%" }} />
-                  </div>
-                </div>
-              </div>
-              <div className="theme-card-footer">
-                <span className="theme-name">Light</span>
-                <span className="theme-radio-dot" />
-              </div>
-            </div>
-
-            <div
-              className={`appearance-theme-card${theme === "dark" ? " active" : ""}`}
-              onClick={() => handleThemeSelect("dark", "Dark")}
-            >
-              <div className="theme-preview-box preview-dark">
-                <div className="mock-topbar" />
-                <div className="mock-body">
-                  <div className="mock-sidebar" />
-                  <div className="mock-content">
-                    <div className="mock-line" style={{ width: "65%" }} />
-                    <div className="mock-line" style={{ width: "90%" }} />
-                    <div className="mock-line" style={{ width: "45%" }} />
-                  </div>
-                </div>
-              </div>
-              <div className="theme-card-footer">
-                <span className="theme-name">Dark</span>
-                <span className="theme-radio-dot" />
-              </div>
-            </div>
-
-            <div
-              className={`appearance-theme-card${theme === "system" ? " active" : ""}`}
-              onClick={() => handleThemeSelect("system", "System")}
-            >
-              <div className="theme-preview-box preview-system">
-                <div className="mock-half mock-light-half">
-                  <div className="mock-topbar" />
-                  <div className="mock-body">
-                    <div className="mock-sidebar" />
-                    <div className="mock-content">
-                      <div className="mock-line" style={{ width: "70%" }} />
-                    </div>
-                  </div>
-                </div>
-                <div className="mock-half mock-dark-half">
-                  <div className="mock-topbar" />
-                  <div className="mock-body">
-                    <div className="mock-sidebar" />
-                    <div className="mock-content">
-                      <div className="mock-line" style={{ width: "70%" }} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="theme-card-footer">
-                <span className="theme-name">System</span>
-                <span className="theme-radio-dot" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="settings-section-divider" />
-
-        <div>
-          <label
-            className="form-label"
-            style={{ fontSize: "14px", fontWeight: 600, marginBottom: "6px", display: "block" }}
-          >
-            Secondary Color
-          </label>
-          <p style={{ fontSize: "13px", color: "var(--color-text-muted)", margin: "0 0 14px 0" }}>
-            By default, each workspace panel uses its dedicated color scheme (Platform: Blue, Tenant:
-            Purple, Office: Teal, Config: Orange). You can override the secondary color across panels
-            below.
-          </p>
-          <div className="accent-swatch-row">
-            {SECONDARY_SWATCHES.map((sw) => {
-              const isActive =
-                secondaryColor === sw.value || (sw.legacy && secondaryColor === sw.legacy);
-              return (
-                <button
-                  key={sw.value}
-                  type="button"
-                  className={`accent-swatch-item${isActive ? " active" : ""}`}
-                  title={sw.title}
-                  onClick={() => handleSecondarySelect(sw.value, sw.label)}
-                >
-                  <span
-                    className={`swatch-circle${sw.isDefault ? " swatch-default-preset" : ""}`}
-                    style={sw.isDefault ? undefined : { background: sw.value }}
-                  />
-                  <span className="swatch-label">{sw.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "24px" }}>
-          <button
-            type="button"
-            className="btn btn-primary"
-            id="btn-save-appearance"
-            onClick={() => showToast("Appearance preferences saved successfully!", "success")}
-          >
-            <QrewIcon name="check" /> Save Preferences
-          </button>
-        </div>
+        <ThemeCustomizer variant="page" />
       </div>
     </>
   );
@@ -761,13 +611,13 @@ function SecurityTab({
             style={{
               fontSize: "15px",
               fontWeight: 700,
-              color: "var(--color-text-primary)",
+              color: "var(--text-primary)",
               marginBottom: "4px",
             }}
           >
             Change Password
           </h3>
-          <p style={{ fontSize: "12.5px", color: "var(--color-text-muted)", marginBottom: "14px" }}>
+          <p style={{ fontSize: "12.5px", color: "var(--text-muted)", marginBottom: "14px" }}>
             Ensure your account uses a secure password with at least 8 characters.
           </p>
 
@@ -850,7 +700,7 @@ function SecurityTab({
                   style={{
                     fontSize: "15px",
                     fontWeight: 700,
-                    color: "var(--color-text-primary)",
+                    color: "var(--text-primary)",
                     margin: 0,
                   }}
                 >
@@ -867,7 +717,7 @@ function SecurityTab({
               <p
                 style={{
                   fontSize: "12.5px",
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                   margin: "6px 0 0",
                   maxWidth: "560px",
                 }}
@@ -884,7 +734,7 @@ function SecurityTab({
                   className="btn btn-secondary btn-sm"
                   id="btn-disable-2fa"
                   style={{
-                    color: "var(--color-danger, #EF4444)",
+                    color: "var(--status-danger)",
                     borderColor: "rgba(239,68,68,0.3)",
                   }}
                   onClick={handleDisable2FA}
@@ -922,8 +772,8 @@ function SecurityTab({
                     width: "42px",
                     height: "42px",
                     borderRadius: "var(--radius-md)",
-                    background: is2FA ? "rgba(13,148,136,0.15)" : "var(--color-surface-hover)",
-                    color: is2FA ? "var(--color-accent)" : "var(--color-text-muted)",
+                    background: is2FA ? "rgba(13,148,136,0.15)" : "var(--bg-surface-hover)",
+                    color: is2FA ? "var(--accent-default)" : "var(--text-muted)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -950,7 +800,7 @@ function SecurityTab({
                     style={{
                       fontSize: "13.5px",
                       fontWeight: 600,
-                      color: "var(--color-text-primary)",
+                      color: "var(--text-primary)",
                       display: "flex",
                       alignItems: "center",
                       gap: "8px",
@@ -963,14 +813,14 @@ function SecurityTab({
                         fontWeight: 600,
                         padding: "1px 6px",
                         borderRadius: "3px",
-                        background: "var(--color-surface-hover)",
-                        color: "var(--color-text-muted)",
+                        background: "var(--bg-surface-hover)",
+                        color: "var(--text-muted)",
                       }}
                     >
                       Recommended
                     </span>
                   </div>
-                  <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginTop: "2px" }}>
+                  <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "2px" }}>
                     Google Authenticator, Microsoft Authenticator, 1Password, Authy
                   </div>
                 </div>
@@ -990,7 +840,7 @@ function SecurityTab({
                     <span
                       style={{
                         fontSize: "12px",
-                        color: "var(--color-success)",
+                        color: "var(--status-success)",
                         fontWeight: 600,
                         display: "inline-flex",
                         alignItems: "center",
@@ -1001,7 +851,7 @@ function SecurityTab({
                     </span>
                   </div>
                 ) : (
-                  <span style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>
+                  <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                     Ready to pair
                   </span>
                 )}
@@ -1132,7 +982,7 @@ export function ProfileView({
           <div className="settings-user-pill-top">
             <div
               className="avatar-sm"
-              style={{ backgroundColor: user.avatarBg || "var(--panel-accent)" }}
+              style={{ backgroundColor: user.avatarBg || "var(--accent-default)" }}
             >
               {user.avatar || user.name.charAt(0).toUpperCase()}
             </div>
@@ -1141,7 +991,7 @@ export function ProfileView({
                 style={{
                   fontSize: "13px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -1152,7 +1002,7 @@ export function ProfileView({
               <div
                 style={{
                   fontSize: "11px",
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",

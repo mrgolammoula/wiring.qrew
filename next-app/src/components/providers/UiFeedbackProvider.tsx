@@ -137,7 +137,7 @@ export function UiFeedbackProvider({ children }: { children: React.ReactNode }) 
       confirmClass = "btn-danger",
       confirmStyle,
       icon = "alert",
-      iconColor = "var(--color-danger)",
+      iconColor = "var(--status-danger)",
       showDoNotAskAgain = true,
       doNotAskAgainKey = null,
       onConfirm,
@@ -164,7 +164,7 @@ export function UiFeedbackProvider({ children }: { children: React.ReactNode }) 
             <div style={{ color: iconColor, flexShrink: 0, marginTop: "2px" }}>
               <QrewIcon name={icon} />
             </div>
-            <div style={{ fontSize: "13.5px", color: "var(--color-text-primary)", lineHeight: 1.5 }}>
+            <div style={{ fontSize: "13.5px", color: "var(--text-primary)", lineHeight: 1.5 }}>
               {message}
             </div>
           </div>

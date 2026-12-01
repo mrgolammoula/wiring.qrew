@@ -3,7 +3,7 @@
    ========================================= */
 
 body.landing-mode {
-  background-color: var(--color-bg);
+  background-color: var(--bg-canvas);
 }
 
 body.landing-mode .sidebar,
@@ -25,8 +25,8 @@ body.landing-mode .content-area {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg);
-  color: var(--color-text-primary);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 .landing-container {
@@ -41,9 +41,9 @@ body.landing-mode .content-area {
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: var(--color-bg);
+  background-color: var(--bg-canvas);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .landing-navbar-inner {
@@ -74,7 +74,7 @@ body.landing-mode .content-area {
   width: 32px;
   height: 32px;
   box-sizing: border-box;
-  background-color: var(--color-accent);
+  background-color: var(--accent-default);
   color: #FFFFFF;
   border-radius: var(--radius-md);
   display: flex;
@@ -102,7 +102,7 @@ body.landing-mode .content-area {
 .landing-brand-title {
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   letter-spacing: -0.4px;
   line-height: 1;
   white-space: nowrap;
@@ -115,13 +115,13 @@ body.landing-mode .content-area {
   height: 32px;
   box-sizing: border-box;
   padding: 0 12px;
-  background-color: var(--color-surface);
-  border: 1.5px dashed var(--color-border-strong);
+  background-color: var(--bg-subtle);
+  border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   letter-spacing: 0.2px;
   text-transform: lowercase;
   line-height: 1;
@@ -133,7 +133,7 @@ body.landing-mode .content-area {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--color-accent);
+  background-color: var(--accent-default);
   flex-shrink: 0;
 }
 
@@ -146,13 +146,13 @@ body.landing-mode .content-area {
 .landing-nav-link {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 .landing-nav-link:hover {
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .landing-nav-actions {
@@ -174,8 +174,8 @@ body.landing-mode .content-area {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  background-color: var(--color-surface);
-  border: 1.5px dashed var(--color-border-strong);
+  background-color: var(--bg-subtle);
+  border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-md);
   padding: 2px 3px;
   gap: 3px;
@@ -193,7 +193,7 @@ body.landing-mode .content-area {
   border-radius: var(--radius-sm);
   background: transparent;
   border: 1px solid transparent;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
@@ -204,8 +204,8 @@ body.landing-mode .content-area {
 }
 
 .landing-navbar .workspace-tab:hover {
-  background-color: var(--color-surface-hover);
-  color: var(--color-text-primary);
+  background-color: var(--bg-surface-hover);
+  color: var(--text-primary);
 }
 
 .landing-navbar .ws-tab-indicator {
@@ -231,9 +231,9 @@ body.landing-mode .content-area {
   height: 32px;
   padding: 0;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
   cursor: pointer;
   transition: all var(--transition-fast);
   flex-shrink: 0;
@@ -242,9 +242,9 @@ body.landing-mode .content-area {
 }
 
 .landing-theme-toggle:hover {
-  background-color: var(--color-surface-hover);
-  color: var(--panel-accent, var(--color-accent));
-  border-color: var(--panel-accent, var(--color-accent));
+  background-color: var(--bg-surface-hover);
+  color: var(--accent-default);
+  border-color: var(--accent-default);
   transform: translateY(-1px);
 }
 
@@ -253,7 +253,7 @@ body.landing-mode .content-area {
 }
 
 .landing-theme-toggle:focus-visible {
-  outline: 2px solid var(--panel-accent, var(--color-accent));
+  outline: 2px solid var(--accent-default);
   outline-offset: 2px;
 }
 
@@ -280,7 +280,7 @@ body.landing-mode .content-area {
   justify-content: center;
   padding: 60px 0 60px;
   text-align: center;
-  background: radial-gradient(circle at 50% 20%, var(--color-surface) 0%, var(--color-bg) 70%);
+  background: radial-gradient(circle at 50% 20%, var(--bg-subtle) 0%, var(--bg-canvas) 70%);
 }
 
 .landing-badge {
@@ -288,12 +288,12 @@ body.landing-mode .content-area {
   align-items: center;
   gap: 8px;
   padding: 5px 14px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--accent-default);
   margin-bottom: 24px;
 }
 
@@ -301,7 +301,7 @@ body.landing-mode .content-area {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--color-accent);
+  background-color: var(--accent-default);
 }
 
 .landing-hero-title {
@@ -309,7 +309,7 @@ body.landing-mode .content-area {
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -1.2px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   max-width: 860px;
   margin: 0 auto 20px;
 }
@@ -317,7 +317,7 @@ body.landing-mode .content-area {
 .landing-hero-subtitle {
   font-size: 17px;
   line-height: 1.6;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   max-width: 680px;
   margin: 0 auto 36px;
 }
@@ -352,8 +352,8 @@ body.landing-mode .content-area {
   max-width: 960px;
   margin: 0 auto;
   padding: 20px 24px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   text-align: left;
 }
@@ -367,7 +367,7 @@ body.landing-mode .content-area {
 .hero-ribbon-val {
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -375,7 +375,7 @@ body.landing-mode .content-area {
 
 .hero-ribbon-label {
   font-size: 12px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 
 /* =========================================
@@ -384,8 +384,8 @@ body.landing-mode .content-area {
 .tenant-landing-hero {
   padding: 50px 0 40px;
   text-align: center;
-  background: radial-gradient(circle at 50% 15%, var(--color-surface) 0%, var(--color-bg) 75%);
-  border-bottom: 1px solid var(--color-border);
+  background: radial-gradient(circle at 50% 15%, var(--bg-subtle) 0%, var(--bg-canvas) 75%);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .tenant-domain-pill {
@@ -393,12 +393,12 @@ body.landing-mode .content-area {
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  background-color: var(--color-surface-white);
-  border: 1.5px dashed var(--color-border-strong);
+  background-color: var(--bg-surface);
+  border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -435,16 +435,16 @@ body.landing-mode .content-area {
 
 .tenant-nav-btn-platform,
 .tenant-nav-btn-admin {
-  background-color: var(--color-surface);
-  border: 1.5px dashed var(--color-border-strong);
-  color: var(--color-text-primary);
+  background-color: var(--bg-subtle);
+  border: 1.5px dashed var(--border-strong);
+  color: var(--text-primary);
 }
 
 .tenant-nav-btn-platform:hover,
 .tenant-nav-btn-admin:hover {
-  background-color: var(--panel-accent-light, var(--color-surface-hover));
-  border-color: var(--panel-accent, var(--color-accent));
-  color: var(--panel-accent, var(--color-accent));
+  background-color: var(--accent-subtle);
+  border-color: var(--accent-default);
+  color: var(--accent-default);
 }
 
 .tenant-branch-grid {
@@ -455,8 +455,8 @@ body.landing-mode .content-area {
 }
 
 .tenant-branch-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 22px;
   display: flex;
@@ -467,7 +467,7 @@ body.landing-mode .content-area {
 
 .tenant-branch-card:hover {
   transform: translateY(-2px);
-  border-color: var(--color-accent);
+  border-color: var(--accent-default);
   box-shadow: var(--shadow-sm);
 }
 
@@ -481,21 +481,21 @@ body.landing-mode .content-area {
 .tenant-branch-title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   margin-bottom: 4px;
 }
 
 .tenant-branch-location {
   font-size: 12.5px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 
 .tenant-branch-stats {
   display: flex;
   gap: 16px;
   padding: 10px 0;
-  border-top: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: 12px;
 }
 
@@ -511,9 +511,9 @@ body.landing-mode .content-area {
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  background-color: var(--color-success-bg);
-  color: var(--color-success);
-  border: 1px solid var(--color-success-border);
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+  border: 1px solid var(--status-success-border);
   border-radius: var(--radius-full);
   font-size: 11.5px;
   font-weight: 600;
@@ -530,25 +530,25 @@ body.landing-mode .content-area {
 }
 
 .governance-tier-pill.platform {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning);
-  border: 1px solid var(--color-warning-border);
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning);
+  border: 1px solid var(--status-warning-border);
 }
 
 .governance-tier-pill.tenant {
-  background-color: var(--panel-accent-light, #EDE9FE);
-  color: var(--panel-accent, #7C3AED);
-  border: 1px solid var(--panel-accent-hover, #DDD6FE);
+  background-color: var(--accent-subtle);
+  color: var(--accent-default);
+  border: 1px solid var(--accent-border);
 }
 
 /* Sections */
 .landing-section {
   padding: 70px 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .landing-section.alt-bg {
-  background-color: var(--color-surface);
+  background-color: var(--bg-subtle);
 }
 
 .landing-section-header {
@@ -562,21 +562,21 @@ body.landing-mode .content-area {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: var(--color-accent);
+  color: var(--accent-default);
   margin-bottom: 8px;
 }
 
 .landing-section-title {
   font-size: 30px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
   letter-spacing: -0.6px;
   margin-bottom: 12px;
 }
 
 .landing-section-subtitle {
   font-size: 14.5px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -588,8 +588,8 @@ body.landing-mode .content-area {
 }
 
 .arch-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 24px;
   display: flex;
@@ -601,7 +601,7 @@ body.landing-mode .content-area {
 .arch-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-sm);
-  border-color: var(--color-accent);
+  border-color: var(--accent-default);
 }
 
 .arch-step-badge {
@@ -611,22 +611,22 @@ body.landing-mode .content-area {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface-white);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .arch-card-title {
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .arch-card-desc {
   font-size: 13px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -636,17 +636,17 @@ body.landing-mode .content-area {
   flex-wrap: wrap;
   gap: 6px;
   padding-top: 10px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .arch-tag {
   font-size: 10.5px;
   font-weight: 600;
-  background-color: var(--color-surface-white);
+  background-color: var(--bg-surface);
   padding: 2px 7px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-subtle);
-  color: var(--color-text-muted);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
 }
 
 /* Feature Capabilities Grid */
@@ -657,8 +657,8 @@ body.landing-mode .content-area {
 }
 
 .capability-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 24px;
   display: flex;
@@ -670,23 +670,23 @@ body.landing-mode .content-area {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface-white);
-  border: 1px solid var(--color-border-subtle);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-accent);
+  color: var(--accent-default);
 }
 
 .capability-title {
   font-size: 15px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .capability-desc {
   font-size: 13px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -698,8 +698,8 @@ body.landing-mode .content-area {
 }
 
 .persona-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 24px 20px;
   display: flex;
@@ -712,7 +712,7 @@ body.landing-mode .content-area {
 
 .persona-card:hover {
   transform: translateY(-2px);
-  border-color: var(--color-accent);
+  border-color: var(--accent-default);
   box-shadow: var(--shadow-sm);
 }
 
@@ -731,7 +731,7 @@ body.landing-mode .content-area {
 .persona-name {
   font-size: 15px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 .persona-role-badge {
@@ -743,7 +743,7 @@ body.landing-mode .content-area {
 
 .persona-desc {
   font-size: 12px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   line-height: 1.45;
   margin-bottom: 8px;
 }
@@ -758,8 +758,8 @@ body.landing-mode .content-area {
 /* Landing Footer */
 .landing-footer {
   padding: 40px 0;
-  background-color: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  background-color: var(--bg-subtle);
+  border-top: 1px solid var(--border-default);
   margin-top: auto;
 }
 
@@ -768,7 +768,7 @@ body.landing-mode .content-area {
   align-items: center;
   justify-content: space-between;
   font-size: 12.5px;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 
 .landing-footer-links {
@@ -778,13 +778,13 @@ body.landing-mode .content-area {
 }
 
 .landing-footer-link {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 .landing-footer-link:hover {
-  color: var(--color-text-primary);
+  color: var(--text-primary);
 }
 
 @media (max-width: 992px) {
