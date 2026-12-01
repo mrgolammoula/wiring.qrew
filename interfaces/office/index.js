@@ -95,6 +95,9 @@
           return Qrew.renderBlankTitledPage('Financials');
         case 'staffs':
         case 'staff':
+          if (Qrew.views.office && Qrew.views.office.renderStaffs) {
+            return Qrew.views.office.renderStaffs(Qrew.state.currentOfficeId, Qrew.state.currentTenantId);
+          }
           return Qrew.renderBlankTitledPage('Staffs');
         default:
           return Qrew.renderBlankTitledPage('Dashboard');

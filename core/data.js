@@ -14,14 +14,18 @@ const DEFAULT_DATA = {
     avatar: 'S'
   },
   users: [
-    { id: 'usr_sakib', name: 'Sakib', email: 'sakib@qrew.io', platformRole: 'Platform Owner', status: 'Active', createdAt: '2026-08-01' },
-    { id: 'usr_mina', name: 'Mina Chowdhury', email: 'mina@qrew.io', platformRole: 'Platform Admin', status: 'Active', createdAt: '2026-08-15' },
-    { id: 'usr_jack', name: 'Jack Rahman', email: 'jack@qrew.io', platformRole: 'Platform User', status: 'Active', createdAt: '2026-09-01' },
-    { id: 'usr_fahim', name: 'Fahim Karim', email: 'fahim@qrew.io', platformRole: 'Platform User', status: 'Active', createdAt: '2026-09-10' },
-    { id: 'usr_nusrat', name: 'Nusrat Jahan', email: 'nusrat@qrew.io', platformRole: 'Platform User', status: 'Active', createdAt: '2026-09-22' },
+    { id: 'usr_sakib', name: 'Sakib', email: 'sakib@qrew.io', phone: '+880 1710-112233', platformRole: 'Platform Owner', status: 'Active', createdAt: '2026-08-01' },
+    { id: 'usr_mina', name: 'Mina Chowdhury', email: 'mina@qrew.io', phone: '+880 1711-009988', platformRole: 'Platform Admin', status: 'Active', createdAt: '2026-08-15' },
+    { id: 'usr_jack', name: 'Jack Rahman', email: 'jack@qrew.io', phone: '+880 1713-445566', platformRole: 'Platform User', status: 'Active', createdAt: '2026-09-01' },
+    { id: 'usr_fahim', name: 'Fahim Karim', email: 'fahim@qrew.io', phone: '+880 1713-998877', platformRole: 'Platform User', status: 'Active', createdAt: '2026-09-10' },
+    { id: 'usr_nusrat', name: 'Nusrat Jahan', email: 'nusrat@qrew.io', phone: '+880 1714-778899', platformRole: 'Platform User', status: 'Active', createdAt: '2026-09-22' },
     { id: 'usr_rafiq', name: 'Rafiqul Islam', email: 'rafiq@qrew.io', phone: '+880 1711-234567', platformRole: 'Platform User', status: 'Active', createdAt: '2026-10-02' },
-    { id: 'usr_tanvir', name: 'Tanvir Hasan', email: 'tanvir@qrew.io', platformRole: 'Platform User', status: 'Active', createdAt: '2026-10-18' },
-    { id: 'usr_tariq', name: 'Tariqul Alam', email: 'tariq@apex.com', phone: '+880 1712-987654', platformRole: 'Platform User', status: 'Active', createdAt: '2026-10-01' }
+    { id: 'usr_tanvir', name: 'Tanvir Hasan', email: 'tanvir@qrew.io', phone: '+880 1715-223344', platformRole: 'Platform User', status: 'Active', createdAt: '2026-10-18' },
+    { id: 'usr_tariq', name: 'Tariqul Alam', email: 'tariq@apex.com', phone: '+880 1712-987654', platformRole: 'Platform User', status: 'Active', createdAt: '2026-10-01' },
+    { id: 'usr_farhana', name: 'Farhana Akter', email: 'farhana@qrew.io', phone: '+880 1716-556677', platformRole: 'Platform User', status: 'Active', createdAt: '2026-10-20' },
+    { id: 'usr_mahmud', name: 'Mahmudul Haque', email: 'mahmud@qrew.io', phone: '+880 1717-889900', platformRole: 'Platform User', status: 'Active', createdAt: '2026-10-24' },
+    { id: 'usr_sadia', name: 'Sadia Afrin', email: 'sadia@qrew.io', phone: '+880 1718-334455', platformRole: 'Platform User', status: 'Active', createdAt: '2026-11-02' },
+    { id: 'usr_kamrul', name: 'Kamrul Islam', email: 'kamrul@qrew.io', phone: '+880 1719-667788', platformRole: 'Platform User', status: 'Active', createdAt: '2026-11-08' }
   ],
   tenants: [
     {
@@ -90,16 +94,25 @@ const DEFAULT_DATA = {
     { id: 'tm_6', tenantId: 'ten_sst', userId: 'usr_fahim', tenantRole: 'Tenant Member', status: 'Active', joinedAt: '2026-10-12' },
     { id: 'tm_7', tenantId: 'ten_apex', userId: 'usr_tariq', tenantRole: 'Tenant Admin', status: 'Active', joinedAt: '2026-10-01' },
     { id: 'tm_8', tenantId: 'ten_apex', userId: 'usr_fahim', tenantRole: 'Tenant Manager', status: 'Active', joinedAt: '2026-10-05' },
-    { id: 'tm_9', tenantId: 'ten_apex', userId: 'usr_mina', tenantRole: 'Tenant Member', status: 'Active', joinedAt: '2026-10-08' }
+    { id: 'tm_9', tenantId: 'ten_apex', userId: 'usr_mina', tenantRole: 'Tenant Member', status: 'Active', joinedAt: '2026-10-08' },
+    { id: 'tm_10', tenantId: 'ten_sst', userId: 'usr_farhana', tenantRole: 'Tenant Member', status: 'Active', joinedAt: '2026-10-20' },
+    { id: 'tm_11', tenantId: 'ten_sst', userId: 'usr_mahmud', tenantRole: 'Tenant Member', status: 'Active', joinedAt: '2026-10-24' },
+    { id: 'tm_12', tenantId: 'ten_sst', userId: 'usr_sadia', tenantRole: 'Tenant Member', status: 'Active', joinedAt: '2026-11-02' },
+    { id: 'tm_13', tenantId: 'ten_sst', userId: 'usr_kamrul', tenantRole: 'Tenant Member', status: 'Active', joinedAt: '2026-11-08' }
   ],
   officeStaff: [
-    { id: 'os_1', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_rafiq', officeRole: 'Office Manager', status: 'Active', assignedAt: '2026-09-15' },
-    { id: 'os_2', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_jack', officeRole: 'Office Supervisor', status: 'Active', assignedAt: '2026-09-16' },
-    { id: 'os_3', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_nusrat', officeRole: 'Office Staff', status: 'Active', assignedAt: '2026-09-26' },
-    { id: 'os_4', officeId: 'off_mgl_port', tenantId: 'ten_sst', userId: 'usr_tanvir', officeRole: 'Office Staff', status: 'Active', assignedAt: '2026-10-06' },
-    { id: 'os_5', officeId: 'off_dhk_corp', tenantId: 'ten_apex', userId: 'usr_tariq', officeRole: 'Office Manager', status: 'Active', assignedAt: '2026-10-05' },
-    { id: 'os_6', officeId: 'off_dhk_corp', tenantId: 'ten_apex', userId: 'usr_fahim', officeRole: 'Operations Lead', status: 'Active', assignedAt: '2026-10-06' },
-    { id: 'os_7', officeId: 'off_syl_depot', tenantId: 'ten_apex', userId: 'usr_mina', officeRole: 'Depot Supervisor', status: 'Active', assignedAt: '2026-10-12' }
+    { id: 'os_1', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_rafiq', officeRole: 'Office Manager', department: 'Port Operations', status: 'Active', assignedAt: '2026-09-15' },
+    { id: 'os_2', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_jack', officeRole: 'Office Supervisor', department: 'Fleet & Logistics', status: 'Active', assignedAt: '2026-09-16' },
+    { id: 'os_3', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_nusrat', officeRole: 'Operations Coordinator', department: 'Facility Security', status: 'Active', assignedAt: '2026-09-26' },
+    { id: 'os_8', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_tanvir', officeRole: 'Customs Specialist', department: 'Customs & Compliance', status: 'Active', assignedAt: '2026-10-18' },
+    { id: 'os_9', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_farhana', officeRole: 'Accounts Officer', department: 'Finance & Accounts', status: 'Active', assignedAt: '2026-10-20' },
+    { id: 'os_10', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_mahmud', officeRole: 'Berth Coordinator', department: 'Port Operations', status: 'Active', assignedAt: '2026-10-24' },
+    { id: 'os_11', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_sadia', officeRole: 'Documentation Executive', department: 'Customs & Compliance', status: 'On Leave', assignedAt: '2026-11-02' },
+    { id: 'os_12', officeId: 'off_ctg_port', tenantId: 'ten_sst', userId: 'usr_kamrul', officeRole: 'Logistics Coordinator', department: 'Fleet & Logistics', status: 'Active', assignedAt: '2026-11-08' },
+    { id: 'os_4', officeId: 'off_mgl_port', tenantId: 'ten_sst', userId: 'usr_tanvir', officeRole: 'Office Staff', department: 'Maritime Cargo & Dispatch', status: 'Active', assignedAt: '2026-10-06' },
+    { id: 'os_5', officeId: 'off_dhk_corp', tenantId: 'ten_apex', userId: 'usr_tariq', officeRole: 'Office Manager', department: 'Central Logistics Dispatch', status: 'Active', assignedAt: '2026-10-05' },
+    { id: 'os_6', officeId: 'off_dhk_corp', tenantId: 'ten_apex', userId: 'usr_fahim', officeRole: 'Operations Lead', department: 'Central Logistics Dispatch', status: 'Active', assignedAt: '2026-10-06' },
+    { id: 'os_7', officeId: 'off_syl_depot', tenantId: 'ten_apex', userId: 'usr_mina', officeRole: 'Depot Supervisor', department: 'Regional Cargo & Transit', status: 'Active', assignedAt: '2026-10-12' }
   ],
   departments: [
     { id: 'dept_ctg_ops', officeId: 'off_ctg_port', name: 'Port Operations', code: 'OPS', leadName: 'Rafiqul Islam', capacity: 15, status: 'Active', description: 'Container terminal dispatch, berths, and vessel clearance' },
@@ -1127,6 +1140,30 @@ class DataStore {
             }
           });
         }
+        // Guarantee demo staff users, tenantMembers, and officeStaff exist
+        (DEFAULT_DATA.users || []).forEach(du => {
+          const existingUser = parsed.users.find(u => u.id === du.id);
+          if (!existingUser) {
+            parsed.users.push(JSON.parse(JSON.stringify(du)));
+          } else if (du.phone && !existingUser.phone) {
+            existingUser.phone = du.phone;
+          }
+        });
+        if (!Array.isArray(parsed.tenantMembers)) parsed.tenantMembers = [];
+        (DEFAULT_DATA.tenantMembers || []).forEach(dtm => {
+          if (!parsed.tenantMembers.some(tm => tm.tenantId === dtm.tenantId && tm.userId === dtm.userId)) {
+            parsed.tenantMembers.push(JSON.parse(JSON.stringify(dtm)));
+          }
+        });
+        if (!Array.isArray(parsed.officeStaff)) parsed.officeStaff = [];
+        (DEFAULT_DATA.officeStaff || []).forEach(dos => {
+          const existingStaff = parsed.officeStaff.find(os => os.officeId === dos.officeId && os.userId === dos.userId);
+          if (!existingStaff) {
+            parsed.officeStaff.push(JSON.parse(JSON.stringify(dos)));
+          } else if (dos.department && !existingStaff.department) {
+            existingStaff.department = dos.department;
+          }
+        });
         return parsed;
       }
     } catch (e) {
@@ -1643,7 +1680,7 @@ class DataStore {
       }));
   }
 
-  addOfficeStaff(officeId, { userId, name, email, officeRole }) {
+  addOfficeStaff(officeId, { userId, name, email, phone, officeRole, department }) {
     const office = this.data.offices.find(o => o.id === officeId);
     if (!office) throw new Error('Office not found');
 
@@ -1661,11 +1698,14 @@ class DataStore {
           id: 'usr_' + Math.floor(Math.random() * 9000 + 1000),
           name: cleanName,
           email: email || `${slug}@${domain}.io`,
+          phone: phone || '',
           platformRole: 'Platform User',
           status: 'Active',
           createdAt: new Date().toISOString().split('T')[0]
         };
         this.data.users.push(user);
+      } else if (phone && !user.phone) {
+        user.phone = phone;
       }
     }
 
@@ -1701,6 +1741,7 @@ class DataStore {
       tenantId: office.tenantId,
       userId: user.id,
       officeRole: officeRole || 'Office Staff',
+      department: department || 'Port Operations',
       status: 'Active',
       assignedAt: new Date().toISOString().split('T')[0]
     };
