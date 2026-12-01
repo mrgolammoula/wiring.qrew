@@ -1,0 +1,5 @@
+{
+  "/(landing)/page": "app/(landing)/page.js",
+  "/(workspace)/office-config/[tenantId]/[officeId]/[view]/page": "app/(workspace)/office-config/[tenantId]/[officeId]/[view]/page.js",
+  "/(workspace)/office/[tenantId]/[officeId]/[view]/page": "app/(workspace)/office/[tenantId]/[officeId]/[view]/page.js"
+}

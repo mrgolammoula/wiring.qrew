@@ -1,0 +1,187 @@
+/* [project]/src/styles/tokens.css [app-client] (css) */
+:root {
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-secondary: #2563eb;
+  --color-accent-orange: #ea580c;
+  --color-supporting-purple: #7c3aed;
+  --color-bg: #f8fafc;
+  --color-surface-white: #fff;
+  --color-surface: #f1f5f9;
+  --color-surface-hover: #e2e8f0;
+  --color-surface-nested: #f8fafc;
+  --color-text-primary: #1e293b;
+  --color-text-muted: #64748b;
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-dark: #0b1220;
+  --color-border: #e2e8f0;
+  --color-border-subtle: #f1f5f9;
+  --color-border-strong: #cbd5e1;
+  --panel-accent: #2563eb;
+  --panel-accent-light: #eff6ff;
+  --panel-accent-hover: #dbeafe;
+  --color-success: #059669;
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #a7f3d0;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-info: #0284c7;
+  --color-info-bg: #f0f9ff;
+  --color-info-border: #bae6fd;
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --shadow-xs: 0 1px 2px #0f172a0a;
+  --shadow-sm: 0 1px 3px #0f172a14, 0 1px 2px #0f172a0a;
+  --shadow-md: 0 4px 12px #0f172a14, 0 2px 4px #0f172a0a;
+  --shadow-lg: 0 12px 28px #0f172a1f, 0 4px 8px #0f172a0f;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 68px;
+  --topbar-height: 60px;
+  --content-max-width: 1400px;
+  --transition-fast: .15s cubic-bezier(.16, 1, .3, 1);
+  --transition-normal: .22s cubic-bezier(.16, 1, .3, 1);
+}
+
+body[data-workspace="platform"], body.ws-platform, body[data-workspace="super-admin"], body.ws-super-admin {
+  --panel-accent: #2563eb;
+  --panel-accent-light: #eff6ff;
+  --panel-accent-hover: #dbeafe;
+}
+
+body[data-workspace="tenant"], body.ws-tenant, body[data-workspace="tenant-super-admin"], body.ws-tenant-super-admin {
+  --panel-accent: #7c3aed;
+  --panel-accent-light: #f5f3ff;
+  --panel-accent-hover: #ede9fe;
+}
+
+body[data-workspace="office"], body.ws-office, body[data-workspace="department"], body.ws-department, body[data-workspace="member"], body.ws-member {
+  --panel-accent: #0f766e;
+  --panel-accent-light: #f0fdfa;
+  --panel-accent-hover: #ccfbf1;
+}
+
+body[data-workspace="office-admin"], body.ws-office-admin, body[data-workspace="office-config"], body.ws-office-config {
+  --panel-accent: #ea580c;
+  --panel-accent-light: #fff7ed;
+  --panel-accent-hover: #ffedd5;
+}
+
+[data-theme="dark"] {
+  --color-primary: #0f766e;
+  --color-primary-hover: #14b8a6;
+  --color-secondary: #2563eb;
+  --color-accent-orange: #ea580c;
+  --color-supporting-purple: #7c3aed;
+  --color-bg: #0b1220;
+  --color-surface-white: #151f32;
+  --color-surface: #1e293b;
+  --color-surface-hover: #293548;
+  --color-surface-nested: #111a2c;
+  --color-text-primary: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --color-accent: #0f766e;
+  --color-accent-hover: #14b8a6;
+  --color-dark: #0b1220;
+  --color-border: #293548;
+  --color-border-subtle: #1e293b;
+  --color-border-strong: #334155;
+  --accent-teal-bright: #2dd4bf;
+  --accent-blue-bright: #60a5fa;
+  --accent-orange-bright: #fb923c;
+  --accent-purple-bright: #a78bfa;
+  --color-success: #10b981;
+  --color-success-bg: #10b98126;
+  --color-success-border: #10b9814d;
+  --color-danger: #ef4444;
+  --color-danger-bg: #ef444426;
+  --color-danger-border: #ef44444d;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #f59e0b26;
+  --color-warning-border: #f59e0b4d;
+  --color-info: #38bdf8;
+  --color-info-bg: #38bdf826;
+  --color-info-border: #38bdf84d;
+  --shadow-xs: 0 1px 2px #0006;
+  --shadow-sm: 0 1px 3px #00000080, 0 1px 2px #0000004d;
+  --shadow-md: 0 4px 12px #0009, 0 2px 4px #0006;
+  --shadow-lg: 0 12px 28px #000000b3, 0 4px 8px #00000080;
+  --panel-accent-light: #60a5fa2e;
+  --panel-accent-hover: #60a5fa4d;
+}
+
+[data-theme="dark"] body[data-workspace="platform"], [data-theme="dark"] body.ws-platform, [data-theme="dark"] body[data-workspace="super-admin"], [data-theme="dark"] body.ws-super-admin {
+  --panel-accent: #60a5fa;
+  --panel-accent-light: #60a5fa2e;
+  --panel-accent-hover: #60a5fa4d;
+}
+
+[data-theme="dark"] body[data-workspace="tenant"], [data-theme="dark"] body.ws-tenant, [data-theme="dark"] body[data-workspace="tenant-super-admin"], [data-theme="dark"] body.ws-tenant-super-admin {
+  --panel-accent: #a78bfa;
+  --panel-accent-light: #a78bfa2e;
+  --panel-accent-hover: #a78bfa4d;
+}
+
+[data-theme="dark"] body[data-workspace="office"], [data-theme="dark"] body.ws-office, [data-theme="dark"] body[data-workspace="department"], [data-theme="dark"] body.ws-department, [data-theme="dark"] body[data-workspace="member"], [data-theme="dark"] body.ws-member {
+  --panel-accent: #2dd4bf;
+  --panel-accent-light: #2dd4bf2e;
+  --panel-accent-hover: #2dd4bf4d;
+}
+
+[data-theme="dark"] body[data-workspace="office-admin"], [data-theme="dark"] body.ws-office-admin, [data-theme="dark"] body[data-workspace="office-config"], [data-theme="dark"] body.ws-office-config {
+  --panel-accent: #fb923c;
+  --panel-accent-light: #fb923c2e;
+  --panel-accent-hover: #fb923c4d;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: none;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-strong);
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, :before, :after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/*# sourceMappingURL=src_styles_tokens_css_1igg3k2-ikub5._.single.css.map*/

@@ -1,0 +1,134 @@
+/* [project]/src/styles/department.css [app-client] (css) */
+.dept-header-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  display: flex;
+}
+
+.dept-header-left {
+  align-items: center;
+  gap: 14px;
+  display: flex;
+}
+
+.dept-badge-icon {
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: #fff;
+  letter-spacing: .05em;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+}
+
+.dept-title-group h2 {
+  color: var(--color-text-primary);
+  margin-bottom: 3px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.dept-breadcrumb {
+  color: var(--color-text-muted);
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  display: flex;
+}
+
+.dept-kpi-row {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  display: grid;
+}
+
+.dept-queue-grid {
+  flex-direction: column;
+  gap: 10px;
+  display: flex;
+}
+
+.dept-task-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast);
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  display: flex;
+}
+
+.dept-task-card:hover {
+  border-color: var(--color-accent);
+}
+
+.dept-task-left {
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  display: flex;
+}
+
+.dept-task-title {
+  color: var(--color-text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.dept-task-meta {
+  color: var(--color-text-muted);
+  margin-top: 2px;
+  font-size: 11.5px;
+}
+
+.dept-task-actions {
+  align-items: center;
+  gap: 8px;
+  display: flex;
+}
+
+@media (max-width: 768px) {
+  .dept-header-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .dept-header-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dept-kpi-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dept-task-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .dept-task-actions {
+    border-top: 1px solid var(--color-border-subtle);
+    justify-content: flex-end;
+    padding-top: 8px;
+  }
+}
+
+/*# sourceMappingURL=src_styles_department_css_1igg3k2-ikub5._.single.css.map*/
