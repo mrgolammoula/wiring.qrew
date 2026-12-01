@@ -794,14 +794,9 @@
       bodyHtml: `
         <form id="request-funds-form" style="display: flex; flex-direction: column; gap: 14px;">
           
-          <!-- 1. File (select dropdown so user can always change/reselect, General Operation last + inline Others: custom file) -->
+          <!-- 1. File (select dropdown, General Operation last + inline Others: custom file) -->
           <div class="form-group">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <label class="form-label" for="req-file-project" style="margin: 0;">File *</label>
-              <button type="button" id="btn-req-reselect-file" style="display: none; background: none; border: none; color: var(--color-accent, #059669); font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;">
-                Change file
-              </button>
-            </div>
+            <label class="form-label" for="req-file-project">File *</label>
             <select id="req-file-project" class="form-input" required>
               <option value="" disabled selected>Select file...</option>
               ${fileList.map(f => `<option value="${f}">${f}</option>`).join('')}
@@ -843,18 +838,14 @@
         const form = modalEl.querySelector('#request-funds-form');
         const submitBtn = modalEl.querySelector('#btn-submit-req-funds');
         const fileSelect = modalEl.querySelector('#req-file-project');
-        const reselectFileBtn = modalEl.querySelector('#btn-req-reselect-file');
         const fileCustomWrap = modalEl.querySelector('#req-file-custom-wrap');
         const fileCustomInput = modalEl.querySelector('#req-file-custom-input');
         const purposeSelect = modalEl.querySelector('#req-purpose-select');
         const customPurposeGroup = modalEl.querySelector('#custom-purpose-group');
         const customPurposeInput = modalEl.querySelector('#req-purpose-custom');
 
-        // File select change handler: show 'Change file' and toggle inline Others: input for General Operation
+        // File select change handler: toggle inline Others: input for General Operation
         fileSelect.onchange = () => {
-          if (fileSelect.value) {
-            reselectFileBtn.style.display = 'inline';
-          }
           if (fileSelect.value === 'General Operation') {
             fileCustomWrap.style.display = 'flex';
             fileCustomInput.focus();
@@ -862,14 +853,6 @@
             fileCustomWrap.style.display = 'none';
             fileCustomInput.value = '';
           }
-        };
-
-        reselectFileBtn.onclick = () => {
-          fileSelect.value = '';
-          reselectFileBtn.style.display = 'none';
-          fileCustomWrap.style.display = 'none';
-          fileCustomInput.value = '';
-          fileSelect.focus();
         };
 
         // Toggle same-line 'Others:' input on 'none' selection
