@@ -561,14 +561,9 @@
       bodyHtml: `
         <form id="log-expense-form" style="display: flex; flex-direction: column; gap: 14px;">
           
-          <!-- 1. File (title: File, General Operation is last, click to select again) -->
+          <!-- 1. File (title: File, General Operation is last) -->
           <div class="form-group" id="exp-file-group">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <label class="form-label" for="exp-file" style="margin: 0;">File *</label>
-              <button type="button" id="btn-reselect-file" style="display: none; background: none; border: none; color: var(--color-accent, #059669); font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;">
-                Click to select again
-              </button>
-            </div>
+            <label class="form-label" for="exp-file">File *</label>
             <select id="exp-file" class="form-input" required>
               <option value="" disabled selected>Select file...</option>
               ${fileList.map(f => `<option value="${f}">${f}</option>`).join('')}
@@ -633,7 +628,6 @@
         const form = modalEl.querySelector('#log-expense-form');
         const submitBtn = modalEl.querySelector('#btn-submit-log-expense');
         const fileSelect = modalEl.querySelector('#exp-file');
-        const btnReselectFile = modalEl.querySelector('#btn-reselect-file');
         const customFileRow = modalEl.querySelector('#exp-custom-file-row');
         const customFileInput = modalEl.querySelector('#exp-custom-file-input');
         const btnCancelCustomFile = modalEl.querySelector('#btn-cancel-custom-file');
@@ -646,31 +640,20 @@
         const btnToggleTime = modalEl.querySelector('#btn-toggle-time');
         let isTimeActive = true;
 
-        // File interactions: click to select again / new file
+        // File interactions: new file option
         fileSelect.onchange = () => {
           if (fileSelect.value === '__CUSTOM_NEW__') {
             customFileRow.style.display = 'flex';
             customFileInput.focus();
-            btnReselectFile.style.display = 'inline-block';
-          } else if (fileSelect.value) {
+          } else {
             customFileRow.style.display = 'none';
-            btnReselectFile.style.display = 'inline-block';
           }
-        };
-
-        btnReselectFile.onclick = () => {
-          fileSelect.value = '';
-          customFileRow.style.display = 'none';
-          customFileInput.value = '';
-          btnReselectFile.style.display = 'none';
-          fileSelect.focus();
         };
 
         btnCancelCustomFile.onclick = () => {
           fileSelect.value = '';
           customFileRow.style.display = 'none';
           customFileInput.value = '';
-          btnReselectFile.style.display = 'none';
           fileSelect.focus();
         };
 
