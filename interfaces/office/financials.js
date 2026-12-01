@@ -753,8 +753,30 @@
    * Modal: Request Funds
    */
   const openRequestFundsModal = () => {
-    const operationalFiles = QrewStore.getOperationalFiles(state.currentOfficeId);
-    const officeStaff = QrewStore.getOfficeStaff(state.currentOfficeId);
+    const operationalFiles = QrewStore.getOperationalFiles(state.currentOfficeId) || [];
+    const currentUser = QrewStore.getCurrentUser();
+    const autoRequestedBy = (currentUser && currentUser.name) ? currentUser.name : 'Jack Rahman';
+
+    // Build files list: all project files first, General Operation MUST be last
+    const defaultProjects = [
+      'PRJ-CTG-0042 (MV Meghna Harmony)',
+      'PRJ-CTG-0041 (MV Northern Diamond)',
+      'PRJ-CTG-0039 (MV Ocean Voyager)',
+      'PRJ-CTG-0038 (MV Banglar Samriddhi)'
+    ];
+    const fileList = [];
+    operationalFiles.forEach(f => {
+      const label = `${f.fileCode} (${f.title})`;
+      if (!fileList.includes(label) && !label.toLowerCase().includes('general operation')) {
+        fileList.push(label);
+      }
+    });
+    defaultProjects.forEach(p => {
+      if (!fileList.includes(p) && !p.toLowerCase().includes('general operation')) {
+        fileList.push(p);
+      }
+    });
+    fileList.push('General Operation');
 
     const purposeCategories = [
       'Harbor Tugboat & Towage Advance',
@@ -772,51 +794,44 @@
       bodyHtml: `
         <form id="request-funds-form" style="display: flex; flex-direction: column; gap: 14px;">
           
-          <!-- File / Project -->
+          <!-- 1. File (select dropdown so user can always change/reselect, General Operation last + inline Others: custom file) -->
           <div class="form-group">
-            <label class="form-label" for="req-file-project">File / Project *</label>
-            <input list="req-projects-list" id="req-file-project" class="form-input" placeholder="Select or type file / project (e.g. PRJ-CTG-0042)" required>
-            <datalist id="req-projects-list">
-              ${operationalFiles.map(f => `<option value="${f.fileCode} (${f.title})">`).join('')}
-              <option value="General Operations">
-              <option value="PRJ-CTG-0042 (MV Meghna Harmony)">
-              <option value="PRJ-CTG-0041 (MV Northern Diamond)">
-              <option value="PRJ-CTG-0039 (MV Ocean Voyager)">
-              <option value="PRJ-CTG-0038 (MV Banglar Samriddhi)">
-            </datalist>
-          </div>
-
-          <!-- Purpose / Requisition Reason with Preset Categories + None Option -->
-          <div class="form-group">
-            <label class="form-label" for="req-purpose-select">Purpose / Requisition Reason *</label>
-            <select id="req-purpose-select" class="form-input" required>
-              <option value="" disabled selected>Select Purpose / Reason</option>
-              ${purposeCategories.map(p => `<option value="${p}">${p}</option>`).join('')}
-              <option value="none">None (Personalized Reason)</option>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label class="form-label" for="req-file-project" style="margin: 0;">File *</label>
+              <button type="button" id="btn-req-reselect-file" style="display: none; background: none; border: none; color: var(--color-accent, #059669); font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;">
+                Change file
+              </button>
+            </div>
+            <select id="req-file-project" class="form-input" required>
+              <option value="" disabled selected>Select file...</option>
+              ${fileList.map(f => `<option value="${f}">${f}</option>`).join('')}
             </select>
+            <!-- Google Forms/Docs style single-line Others: custom file input when General Operation is selected -->
+            <div id="req-file-custom-wrap" style="display: none; align-items: center; gap: 8px; margin-top: 8px;">
+              <label for="req-file-custom-input" style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; margin: 0;">Others:</label>
+              <input type="text" id="req-file-custom-input" class="form-input" placeholder="Create custom file name..." style="flex: 1; border: none; border-bottom: 1.5px solid var(--color-border-strong, #94A3B8); border-radius: 0; padding: 4px 2px; background: transparent; box-shadow: none;">
+            </div>
           </div>
 
-          <!-- Dynamic Personalized Reason (Appears only when 'None' is selected) -->
-          <div class="form-group" id="custom-purpose-group" style="display: none; background: var(--color-surface); padding: 12px; border-radius: var(--radius-sm); border: 1px dashed var(--color-border-strong);">
-            <label class="form-label" for="req-purpose-custom" style="color: var(--panel-accent, var(--color-accent)); font-weight: 600;">Personalized Purpose / Reason *</label>
-            <input type="text" id="req-purpose-custom" class="form-input" placeholder="Enter personalized purpose or reason for requisition...">
+          <!-- 2. Purpose (Title: 'Purpose', None opens same-line 'Others: [customized]' like Google Docs/Forms) -->
+          <div class="form-group">
+            <label class="form-label" for="req-purpose-select">Purpose *</label>
+            <select id="req-purpose-select" class="form-input" required>
+              <option value="" disabled selected>Select Purpose</option>
+              ${purposeCategories.map(p => `<option value="${p}">${p}</option>`).join('')}
+              <option value="none">None</option>
+            </select>
+            <!-- Same-line Google style Others: input when 'None' is selected -->
+            <div id="custom-purpose-group" style="display: none; align-items: center; gap: 8px; margin-top: 8px;">
+              <label for="req-purpose-custom" style="font-size: 13px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; margin: 0;">Others:</label>
+              <input type="text" id="req-purpose-custom" class="form-input" placeholder="Enter customized purpose..." style="flex: 1; border: none; border-bottom: 1.5px solid var(--color-border-strong, #94A3B8); border-radius: 0; padding: 4px 2px; background: transparent; box-shadow: none;">
+            </div>
           </div>
 
-          <div class="form-row">
-            <div class="form-group" style="flex: 1;">
-              <label class="form-label" for="req-amount">Amount Requested ($ USD) *</label>
-              <input type="number" step="0.01" min="1" id="req-amount" class="form-input" placeholder="0.00" required>
-            </div>
-            <div class="form-group" style="flex: 1;">
-              <label class="form-label" for="req-by">Requested By *</label>
-              <input list="req-staff-list" id="req-by" class="form-input" placeholder="Enter or select staff name" required>
-              <datalist id="req-staff-list">
-                ${officeStaff.map(s => `<option value="${s.user.name}">`).join('')}
-                <option value="Jack Rahman">
-                <option value="Rafiqul Islam">
-                <option value="Nusrat Jahan">
-              </datalist>
-            </div>
+          <!-- 3. Amount Requested (Requested By removed — auto-detected from user login) -->
+          <div class="form-group">
+            <label class="form-label" for="req-amount">Amount Requested ($ USD) *</label>
+            <input type="number" step="0.01" min="1" id="req-amount" class="form-input" placeholder="0.00" required>
           </div>
         </form>
       `,
@@ -827,14 +842,40 @@
       onOpen: (modalEl) => {
         const form = modalEl.querySelector('#request-funds-form');
         const submitBtn = modalEl.querySelector('#btn-submit-req-funds');
+        const fileSelect = modalEl.querySelector('#req-file-project');
+        const reselectFileBtn = modalEl.querySelector('#btn-req-reselect-file');
+        const fileCustomWrap = modalEl.querySelector('#req-file-custom-wrap');
+        const fileCustomInput = modalEl.querySelector('#req-file-custom-input');
         const purposeSelect = modalEl.querySelector('#req-purpose-select');
         const customPurposeGroup = modalEl.querySelector('#custom-purpose-group');
         const customPurposeInput = modalEl.querySelector('#req-purpose-custom');
 
-        // Toggle personalized input on 'none' selection
+        // File select change handler: show 'Change file' and toggle inline Others: input for General Operation
+        fileSelect.onchange = () => {
+          if (fileSelect.value) {
+            reselectFileBtn.style.display = 'inline';
+          }
+          if (fileSelect.value === 'General Operation') {
+            fileCustomWrap.style.display = 'flex';
+            fileCustomInput.focus();
+          } else {
+            fileCustomWrap.style.display = 'none';
+            fileCustomInput.value = '';
+          }
+        };
+
+        reselectFileBtn.onclick = () => {
+          fileSelect.value = '';
+          reselectFileBtn.style.display = 'none';
+          fileCustomWrap.style.display = 'none';
+          fileCustomInput.value = '';
+          fileSelect.focus();
+        };
+
+        // Toggle same-line 'Others:' input on 'none' selection
         purposeSelect.onchange = () => {
           if (purposeSelect.value === 'none') {
-            customPurposeGroup.style.display = 'block';
+            customPurposeGroup.style.display = 'flex';
             customPurposeInput.setAttribute('required', 'required');
             customPurposeInput.focus();
           } else {
@@ -850,19 +891,27 @@
             return;
           }
 
-          const fileProject = document.getElementById('req-file-project').value.trim();
+          let fileProject = fileSelect.value;
+          if (fileProject === 'General Operation') {
+            const customFile = fileCustomInput.value.trim();
+            if (customFile) {
+              fileProject = customFile;
+            }
+          }
+
           let purpose = purposeSelect.value;
           if (purpose === 'none') {
             purpose = customPurposeInput.value.trim();
             if (!purpose) {
               customPurposeInput.focus();
-              alert('Please enter your personalized purpose / reason.');
+              alert('Please enter your customized purpose.');
               return;
             }
           }
 
           const amount = parseFloat(document.getElementById('req-amount').value);
-          const requestedBy = document.getElementById('req-by').value.trim();
+          // Requested By automatically retrieved from logged-in user info
+          const requestedBy = autoRequestedBy;
 
           const req = QrewStore.createOfficeRequisition(state.currentOfficeId, {
             fileProject,
@@ -874,7 +923,7 @@
           });
 
           QrewUI.closeModal();
-          QrewUI.showToast(`Fund requisition ${req.requisitionNo} submitted for approval`, 'success');
+          QrewUI.showToast(`Fund requisition ${req.requisitionNo} submitted by ${requestedBy}`, 'success');
           state.activeTab = 'requisitions';
           Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
         };
