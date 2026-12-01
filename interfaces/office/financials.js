@@ -264,21 +264,31 @@
                         <td style="padding: 14px 16px; vertical-align: middle; text-align: left; white-space: nowrap;">
                           <div style="display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;">
                             
-                            <!-- Button 1: Accept -->
-                            <button class="btn btn-secondary btn-action-preview" style="padding: 6px 12px; font-size: 12px; font-weight: 500;" onclick="Qrew.views.office.openActionModal('${req.id}')" title="Accept Requisition">
-                              Accept
-                            </button>
+                            <!-- Button 1: Direct Accept (no modal) -->
+                            ${req.status === 'Pending' ? `
+                              <button class="btn btn-secondary btn-action-preview" style="padding: 6px 12px; font-size: 12px; font-weight: 500;" onclick="Qrew.views.office.directAcceptRequisition('${req.id}')" title="Accept Requisition">
+                                Accept
+                              </button>
+                            ` : req.status === 'Approved' ? `
+                              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; font-weight: 600; color: #059669; opacity: 0.85; cursor: default;" disabled>
+                                Accepted
+                              </button>
+                            ` : ''}
 
-                            <!-- Button 2: Accept & Disburse -->
-                            ${req.status !== 'Disbursed' ? `
+                            <!-- Button 2: Accept & Disburse (opens minimal preview modal) -->
+                            ${req.status === 'Disbursed' ? `
+                              <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 11px; color: var(--color-success); font-weight: 600; cursor: default; white-space: nowrap;" disabled>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                Disbursed
+                              </button>
+                            ` : req.status === 'Rejected' ? `
+                              <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 11px; color: var(--color-danger, #DC2626); font-weight: 600; cursor: default; white-space: nowrap;" disabled>
+                                Rejected
+                              </button>
+                            ` : `
                               <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap;" onclick="Qrew.views.office.openActionDisburseModal('${req.id}')" title="Accept & Disburse">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
                                 Accept & Disburse
-                              </button>
-                            ` : `
-                              <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 11px; color: var(--color-success); font-weight: 600; white-space: nowrap;" onclick="Qrew.views.office.openActionModal('${req.id}')">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                Disbursed
                               </button>
                             `}
 
@@ -381,94 +391,22 @@
   };
 
   /**
-   * Action Section 1: "Accept" Modal
-   * Displays full Requisition particulars and accept/reject action.
+   * Action Section 1: Direct "Accept" (no modal)
    */
-  Qrew.views.office.openActionModal = (reqId) => {
+  Qrew.views.office.directAcceptRequisition = (reqId) => {
     const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
     const req = requisitions.find(r => r.id === reqId);
     if (!req) return;
 
-    QrewUI.openModal({
-      title: `Accept Requisition — ${req.requisitionNo}`,
-      bodyHtml: `
-        <div style="font-size: 13px;">
-          <!-- Meta Grid -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: var(--color-surface); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); margin-bottom: 16px;">
-            <div>
-              <span style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; font-weight: 600;">Requested By</span>
-              <div style="font-weight: 700; font-size: 14px; margin-top: 2px;">${QrewUI.escapeHtml(req.requestedBy)}</div>
-            </div>
-            <div>
-              <span style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; font-weight: 600;">Status</span>
-              <div style="margin-top: 2px;">${getRequisitionBadge(req.status)}</div>
-            </div>
-            <div>
-              <span style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; font-weight: 600;">File / Project</span>
-              <div style="font-weight: 600; margin-top: 2px;">${QrewUI.escapeHtml(req.fileProject || 'General Operations')}</div>
-            </div>
-            <div>
-              <span style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; font-weight: 600;">Requisition Date</span>
-              <div style="font-weight: 600; margin-top: 2px;">${req.date}</div>
-            </div>
-            <div>
-              <span style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; font-weight: 600;">Amount</span>
-              <div style="font-size: 18px; font-weight: 800; color: var(--color-text-primary); margin-top: 2px;">${formatMoney(req.amount)}</div>
-            </div>
-            <div>
-              <span style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; font-weight: 600;">Assigned Wallet</span>
-              <div style="font-weight: 600; margin-top: 2px;">${QrewUI.escapeHtml(req.wallet || 'Operations Petty Cash')}</div>
-            </div>
-          </div>
-
-          <!-- Purpose / Notes -->
-          <div style="margin-bottom: 16px;">
-            <label class="form-label">Purpose & Justification</label>
-            <div style="background: var(--color-surface-white); border: 1px solid var(--color-border); padding: 12px; border-radius: var(--radius-sm); color: var(--color-text-secondary); line-height: 1.5;">
-              ${QrewUI.escapeHtml(req.purpose || 'No description provided.')}
-            </div>
-          </div>
-
-          ${req.disbursementRemarks ? `
-            <div style="margin-bottom: 16px;">
-              <label class="form-label">Disbursement Remarks</label>
-              <div style="background: #ECFDF5; border: 1px solid #A7F3D0; padding: 10px; border-radius: var(--radius-sm); color: #065F46; font-size: 12px;">
-                ${QrewUI.escapeHtml(req.disbursementRemarks)}
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      `,
-      footerHtml: `
-        <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
-        ${req.status === 'Pending' ? `
-          <button class="btn btn-danger-light" onclick="Qrew.views.office.rejectRequisitionPrompt('${req.id}')">
-            Reject Requisition
-          </button>
-          <button class="btn" id="btn-confirm-accept-req" style="background-color: #059669; color: #FFFFFF; font-weight: 600;">
-            Accept Requisition
-          </button>
-        ` : ''}
-      `,
-      onOpen: (modalEl) => {
-        const acceptBtn = modalEl.querySelector('#btn-confirm-accept-req');
-        if (acceptBtn) {
-          acceptBtn.onclick = () => {
-            QrewStore.updateOfficeRequisitionStatus(req.id, 'Approved');
-            QrewUI.closeModal();
-            QrewUI.showToast(`Requisition ${req.requisitionNo} accepted.`, 'success');
-            state.activeTab = 'requisitions';
-            Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
-          };
-        }
-      }
-    });
+    QrewStore.updateOfficeRequisitionStatus(req.id, 'Approved');
+    QrewUI.showToast(`Requisition ${req.requisitionNo} accepted.`, 'success');
+    state.activeTab = 'requisitions';
+    Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
   };
 
   /**
-   * Action Section 2: "Accept & Disburse" Modal
-   * Option 1: Amount override option
-   * Option 2: Cancel
+   * Action Section 2: "Accept & Disburse" Preview Modal
+   * Minimal modal with only Amount Override option and Rejection option (no extra information).
    */
   Qrew.views.office.openActionDisburseModal = (reqId) => {
     const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
@@ -476,69 +414,27 @@
     if (!req) return;
 
     const wallets = QrewStore.getOfficeWallets(state.currentOfficeId);
-    let selectedWalletName = req.wallet || (wallets.length ? wallets[0].name : 'Operations Petty Cash');
+    const selectedWalletName = req.wallet || (wallets.length ? wallets[0].name : 'Operations Petty Cash');
 
     QrewUI.openModal({
       title: `Accept & Disburse — ${req.requisitionNo}`,
       bodyHtml: `
-        <div class="action-disburse-container" style="font-size: 13px; display: flex; flex-direction: column; gap: 16px;">
-          
-          <!-- Banner: Requisition Details summary -->
-          <div style="display: flex; justify-content: space-between; align-items: center; background: var(--color-surface); padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--color-border);">
-            <div>
-              <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Requested By</span>
-              <div style="font-weight: 700; font-size: 14px;">${QrewUI.escapeHtml(req.requestedBy)}</div>
-              <div style="font-size: 12px; color: var(--color-text-muted);">${QrewUI.escapeHtml(req.fileProject || 'General Operations')}</div>
+        <div class="action-disburse-container" style="font-size: 13px; display: flex; flex-direction: column; gap: 14px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="disburse-amount-input">Amount Override ($ USD)</label>
+            <div style="position: relative;">
+              <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--color-text-muted);">$</span>
+              <input type="number" step="0.01" min="0.01" id="disburse-amount-input" class="form-input" style="padding-left: 24px; font-size: 15px; font-weight: 700; color: var(--color-text-primary);" value="${req.amount}" required>
             </div>
-            <div style="text-align: right;">
-              <span style="font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600;">Original Requested</span>
-              <div style="font-size: 16px; font-weight: 700; color: var(--color-text-primary);">${formatMoney(req.amount)}</div>
-              <div style="font-size: 11px; color: var(--color-text-muted);">${req.date}</div>
+            <div id="overwrite-notice" style="font-size: 11px; color: var(--color-text-muted); margin-top: 6px;">
+              Original: ${formatMoney(req.amount)}
             </div>
           </div>
-
-          <!-- OPTION 1: AMOUNT OVERRIDE OPTION -->
-          <div class="option-card" style="border: 1px solid #CBD5E1; border-radius: var(--radius-md); padding: 16px; background: #F8FAFC;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <label class="form-label" style="font-weight: 700; margin: 0; color: #0F172A; display: flex; align-items: center; gap: 6px; font-size: 13px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                Option 1: Amount Override Option
-              </label>
-              <span class="badge" style="background: #E0E7FF; color: #3730A3; font-weight: 600; font-size: 11px;">Admin Override</span>
-            </div>
-            <p style="font-size: 12px; color: var(--color-text-muted); margin: 0 0 14px 0;">
-              You can adjust or override the approved amount to be disbursed.
-            </p>
-
-            <div class="form-row" style="margin-bottom: 0;">
-              <div class="form-group" style="flex: 1; margin-bottom: 0;">
-                <label class="form-label" for="disburse-amount-input">Disbursement Amount ($ USD) *</label>
-                <div style="position: relative;">
-                  <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--color-text-muted);">$</span>
-                  <input type="number" step="0.01" min="0.01" id="disburse-amount-input" class="form-input" style="padding-left: 24px; font-size: 15px; font-weight: 700; color: var(--color-text-primary);" value="${req.amount}" required>
-                </div>
-                <div id="overwrite-notice" style="font-size: 11px; color: var(--color-text-muted); margin-top: 4px;">
-                  Original requested: ${formatMoney(req.amount)} (Unchanged)
-                </div>
-              </div>
-
-              <div class="form-group" style="flex: 1; margin-bottom: 0;">
-                <label class="form-label" for="disburse-wallet-select">Source Wallet</label>
-                <select id="disburse-wallet-select" class="form-input" style="font-size: 13px;">
-                  ${wallets.map(w => `
-                    <option value="${w.name}" data-balance="${w.balance}" ${w.name === selectedWalletName ? 'selected' : ''}>
-                      ${w.name} ($${w.balance.toLocaleString()} available)
-                    </option>
-                  `).join('')}
-                </select>
-              </div>
-            </div>
-          </div>
-
         </div>
       `,
       footerHtml: `
         <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
+        <button class="btn btn-danger-light" id="btn-reject-from-disburse">Reject</button>
         <button class="btn" id="btn-final-approve-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; font-weight: 700; padding: 8px 18px; box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 6px;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           Accept & Disburse
@@ -546,26 +442,24 @@
       `,
       onOpen: (modalEl) => {
         const amountInput = modalEl.querySelector('#disburse-amount-input');
-        const walletSelect = modalEl.querySelector('#disburse-wallet-select');
         const overwriteNotice = modalEl.querySelector('#overwrite-notice');
+        const rejectBtn = modalEl.querySelector('#btn-reject-from-disburse');
         const finalApproveBtn = modalEl.querySelector('#btn-final-approve-disburse');
 
-        // Dynamic update as admin overwrites amount
         amountInput.oninput = () => {
           const val = parseFloat(amountInput.value) || 0;
           if (val !== req.amount) {
-            overwriteNotice.innerHTML = `<span style="color:#D97706;font-weight:600;">Overwritten!</span> Original: ${formatMoney(req.amount)} &rarr; New: ${formatMoney(val)}`;
+            overwriteNotice.innerHTML = `<span style="color:#D97706;font-weight:600;">Overwritten:</span> Original ${formatMoney(req.amount)} &rarr; ${formatMoney(val)}`;
           } else {
-            overwriteNotice.innerHTML = `Original requested: ${formatMoney(req.amount)} (Unchanged)`;
+            overwriteNotice.innerHTML = `Original: ${formatMoney(req.amount)}`;
           }
         };
 
-        // Dynamic update as admin changes wallet
-        walletSelect.onchange = () => {
-          selectedWalletName = walletSelect.value;
+        rejectBtn.onclick = () => {
+          QrewUI.closeModal();
+          Qrew.views.office.rejectRequisitionPrompt(req.id);
         };
 
-        // Final Approve & Disburse Trigger
         finalApproveBtn.onclick = () => {
           const finalVal = parseFloat(amountInput.value);
           if (isNaN(finalVal) || finalVal <= 0) {
@@ -573,11 +467,10 @@
             return;
           }
 
-          // Execute Disburse in DataStore
           QrewStore.disburseOfficeRequisition(req.id, finalVal, selectedWalletName, 'Authorized for immediate disbursement.');
 
           QrewUI.closeModal();
-          QrewUI.showToast(`Requisition ${req.requisitionNo} disbursed ($${finalVal.toLocaleString()}) via ${selectedWalletName}`, 'success');
+          QrewUI.showToast(`Requisition ${req.requisitionNo} disbursed ($${finalVal.toLocaleString()})`, 'success');
           state.activeTab = 'requisitions';
           Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
         };
