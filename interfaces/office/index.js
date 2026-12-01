@@ -85,6 +85,9 @@
         case 'overview':
           return Qrew.renderBlankTitledPage('Dashboard');
         case 'clients':
+          if (Qrew.views.office && Qrew.views.office.renderClients) {
+            return Qrew.views.office.renderClients(Qrew.state.currentOfficeId, Qrew.state.currentTenantId);
+          }
           return Qrew.renderBlankTitledPage('Clients');
         case 'files':
           return Qrew.renderBlankTitledPage('Files');

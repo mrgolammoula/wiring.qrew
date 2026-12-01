@@ -1095,6 +1095,113 @@ const DEFAULT_DATA = {
       color: '#D97706',
       icon: 'wallet'
     }
+  ],
+  officeClients: [
+    {
+      id: 'cli_1',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      code: 'MAERSK-BD',
+      name: 'Maersk Bangladesh Ltd.',
+      category: 'Container Liner',
+      contactPerson: 'Capt. Shamsul Alam',
+      email: 'ops@maersk-bd.com',
+      phone: '+880 31-2521040',
+      address: 'Agrabad C/A, Chittagong',
+      activeFiles: 14,
+      status: 'Active',
+      createdAt: '2026-09-10'
+    },
+    {
+      id: 'cli_2',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      code: 'APEX-SHP',
+      name: 'Apex Shipping Lines Ltd.',
+      category: 'Shipping Agency',
+      contactPerson: 'Tariqul Islam',
+      email: 'agency@apexshipping.com',
+      phone: '+880 31-2518890',
+      address: 'Sk. Mujib Road, Agrabad, Chittagong',
+      activeFiles: 9,
+      status: 'Active',
+      createdAt: '2026-09-14'
+    },
+    {
+      id: 'cli_3',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      code: 'HL-MAR',
+      name: 'Hapag-Lloyd Maritime',
+      category: 'Container Liner',
+      contactPerson: 'Rezaul Karim',
+      email: 'ctg.ops@hlag.com',
+      phone: '+880 31-7264512',
+      address: 'C&F Tower, Agrabad, Chittagong',
+      activeFiles: 7,
+      status: 'Active',
+      createdAt: '2026-09-20'
+    },
+    {
+      id: 'cli_4',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      code: 'MSC-BD',
+      name: 'MSC Mediterranean Shipping BD',
+      category: 'Container Liner',
+      contactPerson: 'Nayeem Hasan',
+      email: 'chittagong@msc.com',
+      phone: '+880 31-2523311',
+      address: 'World Trade Center, Agrabad, Chittagong',
+      activeFiles: 11,
+      status: 'Active',
+      createdAt: '2026-10-02'
+    },
+    {
+      id: 'cli_5',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      code: 'CMACGM-BD',
+      name: 'CMA CGM Bangladesh Shipping',
+      category: 'Container Liner',
+      contactPerson: 'Farzana Yasmin',
+      email: 'bd.operations@cma-cgm.com',
+      phone: '+880 31-2519904',
+      address: 'Port Access Road, Chittagong',
+      activeFiles: 6,
+      status: 'Active',
+      createdAt: '2026-10-12'
+    },
+    {
+      id: 'cli_6',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      code: 'COSCO-BD',
+      name: 'COSCO Shipping Lines (BD)',
+      category: 'Bulk & Container',
+      contactPerson: 'Zahirul Haque',
+      email: 'cosco.ctg@coscon.com',
+      phone: '+880 31-7168822',
+      address: 'Strand Road, Chittagong',
+      activeFiles: 3,
+      status: 'Inactive',
+      createdAt: '2026-10-19'
+    },
+    {
+      id: 'cli_7',
+      officeId: 'off_ctg_port',
+      tenantId: 'ten_sst',
+      code: 'BMC-CTG',
+      name: 'Bengal Maritime Charterers',
+      category: 'Bulk Carrier',
+      contactPerson: 'Mizanur Rahman',
+      email: 'charter@bengalmaritime.com',
+      phone: '+880 1819-334455',
+      address: 'Halishahar, Chittagong',
+      activeFiles: 5,
+      status: 'Active',
+      createdAt: '2026-11-01'
+    }
   ]
 };
 
@@ -1164,6 +1271,9 @@ class DataStore {
             existingStaff.department = dos.department;
           }
         });
+        if (!parsed.officeClients || parsed.officeClients.length === 0) {
+          parsed.officeClients = JSON.parse(JSON.stringify(DEFAULT_DATA.officeClients || []));
+        }
         return parsed;
       }
     } catch (e) {
@@ -2875,6 +2985,71 @@ class DataStore {
     );
     this.save();
     return JSON.parse(JSON.stringify(found));
+  }
+
+  // Office Clients
+  getOfficeClients(officeId = null) {
+    if (!this.data.officeClients) this.data.officeClients = [];
+    let list = this.data.officeClients;
+    if (officeId) {
+      list = list.filter(c => c.officeId === officeId);
+    }
+    return JSON.parse(JSON.stringify(list));
+  }
+
+  createOfficeClient(officeId, data) {
+    if (!this.data.officeClients) this.data.officeClients = [];
+    const office = this.getOfficeById(officeId);
+    const tenantId = office ? office.tenantId : 'ten_sst';
+    const id = 'cli_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 4);
+    const cleanName = (data.name || '').trim();
+    const autoCode = cleanName
+      .replace(/[^A-Za-z0-9 ]/g, '')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(w => w.substring(0, 4).toUpperCase())
+      .join('-');
+
+    const newClient = {
+      id,
+      officeId,
+      tenantId,
+      code: (data.code && data.code.trim()) ? data.code.trim().toUpperCase() : (autoCode || 'CLI-NEW'),
+      name: cleanName || 'New Client',
+      category: data.category || 'Shipping Agency',
+      contactPerson: (data.contactPerson || '').trim() || 'Operations Desk',
+      email: (data.email || '').trim() || '',
+      phone: (data.phone || '').trim() || '',
+      address: (data.address || '').trim() || '',
+      activeFiles: parseInt(data.activeFiles, 10) || 0,
+      status: data.status || 'Active',
+      createdAt: new Date().toISOString().split('T')[0]
+    };
+
+    this.data.officeClients.unshift(newClient);
+    this.addAuditLog(
+      'CREATE_CLIENT',
+      'Office Client',
+      newClient.id,
+      `Added client "${newClient.name}" (${newClient.code})`
+    );
+    this.save();
+    return JSON.parse(JSON.stringify(newClient));
+  }
+
+  deleteOfficeClient(id) {
+    if (!this.data.officeClients) this.data.officeClients = [];
+    const idx = this.data.officeClients.findIndex(c => c.id === id);
+    if (idx === -1) return false;
+    const removed = this.data.officeClients.splice(idx, 1)[0];
+    this.addAuditLog(
+      'DELETE_CLIENT',
+      'Office Client',
+      id,
+      `Removed client "${removed.name}"`
+    );
+    this.save();
+    return true;
   }
 }
 
