@@ -434,7 +434,9 @@
       `,
       footerHtml: `
         <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
-        <button class="btn btn-danger-light" id="btn-reject-from-disburse">Reject</button>
+        ${req.status === 'Pending' ? `
+          <button class="btn btn-danger-light" id="btn-reject-from-disburse">Reject</button>
+        ` : ''}
         <button class="btn" id="btn-final-approve-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; font-weight: 700; padding: 8px 18px; box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 6px;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           Accept & Disburse
@@ -455,9 +457,15 @@
           }
         };
 
-        rejectBtn.onclick = () => {
-          Qrew.views.office.rejectRequisitionPrompt(req.id);
-        };
+        if (rejectBtn) {
+          rejectBtn.onclick = () => {
+            QrewStore.rejectOfficeRequisition(req.id, 'Rejected by administration');
+            QrewUI.closeModal();
+            QrewUI.showToast(`Requisition ${req.requisitionNo} rejected.`, 'info');
+            state.activeTab = 'requisitions';
+            Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+          };
+        }
 
         finalApproveBtn.onclick = () => {
           const finalVal = parseFloat(amountInput.value);
