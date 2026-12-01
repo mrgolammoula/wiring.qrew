@@ -456,7 +456,6 @@
         };
 
         rejectBtn.onclick = () => {
-          QrewUI.closeModal();
           Qrew.views.office.rejectRequisitionPrompt(req.id);
         };
 
@@ -485,12 +484,9 @@
     QrewUI.openModal({
       title: 'Reject Requisition',
       bodyHtml: `
-        <div style="font-size: 13px; margin-bottom: 14px;">
-          Please state the reason for rejecting this fund requisition.
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="reject-reason">Rejection Reason *</label>
-          <input type="text" id="reject-reason" class="form-input" placeholder="e.g. Budget ceiling reached / insufficient documentation" required>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="reject-reason">Rejection Reason (Optional)</label>
+          <input type="text" id="reject-reason" class="form-input" placeholder="e.g. Budget ceiling reached / insufficient documentation">
         </div>
       `,
       footerHtml: `
@@ -500,11 +496,11 @@
       onOpen: (modalEl) => {
         const confirmBtn = modalEl.querySelector('#btn-confirm-reject');
         confirmBtn.onclick = () => {
-          const reason = modalEl.querySelector('#reject-reason').value.trim();
-          if (!reason) return;
+          const reason = modalEl.querySelector('#reject-reason').value.trim() || 'Rejected by administration';
           QrewStore.rejectOfficeRequisition(reqId, reason);
           QrewUI.closeModal();
           QrewUI.showToast('Requisition rejected.', 'info');
+          state.activeTab = 'requisitions';
           Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
         };
       }

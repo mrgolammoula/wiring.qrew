@@ -133,7 +133,13 @@ const QrewUI = (() => {
   };
 
   // Modal System
+  let closeModalTimer = null;
+
   const openModal = ({ title, bodyHtml, footerHtml, onOpen }) => {
+    if (closeModalTimer) {
+      clearTimeout(closeModalTimer);
+      closeModalTimer = null;
+    }
     let overlay = document.getElementById('modal-overlay');
     if (!overlay) {
       overlay = document.createElement('div');
@@ -187,8 +193,10 @@ const QrewUI = (() => {
     if (overlay) {
       overlay.classList.remove('show');
       document.body.style.overflow = '';
-      setTimeout(() => {
+      if (closeModalTimer) clearTimeout(closeModalTimer);
+      closeModalTimer = setTimeout(() => {
         overlay.innerHTML = '';
+        closeModalTimer = null;
       }, 200);
     }
   };
