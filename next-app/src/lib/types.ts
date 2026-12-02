@@ -9,7 +9,8 @@ export type WorkspaceId =
   | "office"
   | "office-admin"
   | "department"
-  | "member";
+  | "member"
+  | "ui-components";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type DensityMode = "comfortable" | "compact";
@@ -434,8 +435,36 @@ export interface PanelUserInfo {
   photo?: string;
 }
 
+export interface ExpenseRecord {
+  id: string;
+  recordId: string;
+  spentBy: string;
+  category: string;
+  amount: string;
+  numericAmount: number;
+  date: string;
+  file: string;
+  description: string;
+  archived: boolean;
+}
+
+export interface DetailsModalEntry {
+  title: string;
+  status: string;
+  entityType: string;
+  createdAt: string;
+  sectionTitle: string;
+  subtable: Array<{
+    fileName: string;
+    status: string;
+    arrivalDate: string;
+    expenses: string;
+  }>;
+}
+
 export type IconName =
   | "overview"
+  | "table"
   | "tenants"
   | "offices"
   | "users"

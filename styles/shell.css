@@ -786,13 +786,15 @@ body.profile-mode .topbar-profile-brand {
 
 .ws-tab-indicator.office,
 .ws-tab-indicator.department,
-.ws-tab-indicator.member {
+.ws-tab-indicator.member,
+.ws-tab-indicator.ui-components {
   background-color: #0F766E;
 }
 
 [data-theme="dark"] .ws-tab-indicator.office,
 [data-theme="dark"] .ws-tab-indicator.department,
-[data-theme="dark"] .ws-tab-indicator.member {
+[data-theme="dark"] .ws-tab-indicator.member,
+[data-theme="dark"] .ws-tab-indicator.ui-components {
   background-color: #2DD4BF;
 }
 
