@@ -319,9 +319,6 @@ function EcommerceDashboardView({
                   <strong>{formatMoney(order.total)}</strong>
                 </span>
                 <StatusPill status={order.status} />
-                <span className="ec-recent-action" aria-hidden="true">
-                  <QrewIcon name="chevronRight" />
-                </span>
               </button>
             ))}
           </div>
@@ -344,9 +341,12 @@ function EcommerceDashboardView({
             {lowStock.length ? (
               lowStock.map((product) => (
                 <div key={product.id} className="ec-update-row">
-                  <div>
-                    <strong>{product.name}</strong>
-                    <span>Minimum {product.minimum}</span>
+                  <div className="ec-update-item">
+                    <ProductRowThumb product={product} />
+                    <div className="ec-update-copy">
+                      <strong>{product.name}</strong>
+                      <span>Minimum {product.minimum}</span>
+                    </div>
                   </div>
                   <span className={product.stock <= 0 ? "ec-stock-out" : "ec-stock-low"}>
                     {product.stock} in stock
@@ -380,11 +380,20 @@ function EcommerceDashboardView({
               const product = state.products.find((item) => item.id === entry.productId);
               return (
                 <div key={entry.id || `${entry.productId}_${idx}`} className="ec-update-row">
-                  <div>
-                    <strong>{product ? product.name : "Archived product"}</strong>
-                    <span>
-                      {entry.type} · {formatDateTime(entry.date)}
-                    </span>
+                  <div className="ec-update-item">
+                    {product ? (
+                      <ProductRowThumb product={product} />
+                    ) : (
+                      <span className="ec-product-row-placeholder" aria-hidden="true">
+                        <QrewIcon name="camera" size={16} />
+                      </span>
+                    )}
+                    <div className="ec-update-copy">
+                      <strong>{product ? product.name : "Archived product"}</strong>
+                      <span>
+                        {entry.type} · {formatDateTime(entry.date)}
+                      </span>
+                    </div>
                   </div>
                   <span className={entry.change >= 0 ? "ec-stock-ok" : "ec-stock-low"}>
                     {entry.change > 0 ? "+" : ""}

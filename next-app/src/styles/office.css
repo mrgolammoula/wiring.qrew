@@ -760,10 +760,31 @@
   border-bottom: 0;
 }
 
-.ec-update-row > div {
+.ec-update-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ec-update-item .ec-product-row-image,
+.ec-update-item .ec-product-row-placeholder {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+
+.ec-update-copy,
+.ec-update-row > div:not(.ec-update-item) {
   display: grid;
   min-width: 0;
   gap: 3px;
+}
+
+.ec-update-row > span {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .ec-update-row strong {
@@ -907,7 +928,7 @@
   appearance: none;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(75px, .8fr) minmax(95px, 1.2fr) minmax(90px, .95fr) minmax(100px, 1fr) minmax(82px, .85fr) 20px;
+  grid-template-columns: minmax(75px, .8fr) minmax(95px, 1.2fr) minmax(90px, .95fr) minmax(100px, 1fr) minmax(82px, .85fr);
   align-items: center;
   gap: 10px;
   padding: 12px 18px;
@@ -963,17 +984,6 @@
   color: var(--color-text-primary);
   font-size: 12px;
   white-space: nowrap;
-}
-
-.ec-recent-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-muted);
-}
-
-.ec-recent-row:hover .ec-recent-action {
-  color: var(--panel-accent);
 }
 
 .ec-recent-row .ec-status-shipped {
@@ -1513,7 +1523,7 @@
   }
 
   .ec-recent-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 20px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 9px 10px;
     padding: 12px;
   }
@@ -1524,11 +1534,6 @@
 
   .ec-recent-row > .ec-status {
     grid-column: 1;
-    grid-row: 3;
-  }
-
-  .ec-recent-action {
-    grid-column: 3;
     grid-row: 3;
   }
 
