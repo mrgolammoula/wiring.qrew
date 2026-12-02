@@ -3127,17 +3127,18 @@
 .ut-toolbar-left {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px;
   flex: 1;
-  min-width: 260px;
+  min-width: 0;
 }
 
 .ut-toolbar-right {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .ut-tabs {
@@ -3178,8 +3179,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 240px;
-  max-width: 320px;
+  min-width: 170px;
+  max-width: 280px;
   flex: 1;
 }
 

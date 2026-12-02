@@ -156,30 +156,33 @@
           </div>
         </div>
 
-        <!-- Sub-navigation Tabs (Pill style matching reference image) -->
-        <div class="tabs-container" style="display: inline-flex; background: var(--color-surface, #F1F5F9); padding: 4px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--color-border-subtle, #E2E8F0);">
-          <button class="tab-pill ${state.activeTab === 'expenses' ? 'active' : ''}" id="tab-expenses" style="padding: 6px 16px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; border-radius: 6px; transition: all 0.15s ease; ${state.activeTab === 'expenses' ? 'background: #FFFFFF; color: var(--color-text-primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08);' : 'background: transparent; color: var(--color-text-muted);'}">
-            Expenses
-          </button>
-          <button class="tab-pill ${state.activeTab === 'requisitions' ? 'active' : ''}" id="tab-requisitions" style="padding: 6px 16px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; border-radius: 6px; transition: all 0.15s ease; ${state.activeTab === 'requisitions' ? 'background: #FFFFFF; color: var(--color-text-primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08);' : 'background: transparent; color: var(--color-text-muted);'}">
-            Requisitions
-          </button>
-          <button class="tab-pill ${state.activeTab === 'wallets' ? 'active' : ''}" id="tab-wallets" style="padding: 6px 16px; font-size: 13px; font-weight: 500; border: none; cursor: pointer; border-radius: 6px; transition: all 0.15s ease; ${state.activeTab === 'wallets' ? 'background: #FFFFFF; color: var(--color-text-primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08);' : 'background: transparent; color: var(--color-text-muted);'}">
-            Wallets
-          </button>
-        </div>
+        <!-- Single-Line Unified Toolbar: Tabs + Search + Count + Sort + View -->
+        <div class="ut-toolbar">
+          <div class="ut-toolbar-left">
+            <div class="ut-tabs">
+              <button class="ut-tab ${state.activeTab === 'expenses' ? 'active' : ''}" id="tab-expenses">Expenses</button>
+              <button class="ut-tab ${state.activeTab === 'requisitions' ? 'active' : ''}" id="tab-requisitions">Requisitions</button>
+              <button class="ut-tab ${state.activeTab === 'wallets' ? 'active' : ''}" id="tab-wallets">Wallets</button>
+            </div>
 
-        <!-- TAB 1: EXPENSES TABLE (Unified Table Format) -->
-        <div id="content-expenses" style="${state.activeTab === 'expenses' ? 'display:block;' : 'display:none;'}">
-          <div class="ut-toolbar">
-            <div class="ut-toolbar-left">
+            ${state.activeTab === 'expenses' ? `
               <div class="ut-search-wrap">
                 <span class="ut-search-icon">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </span>
                 <input type="text" id="exp-search-input" class="ut-search-input" value="${QrewUI.escapeHtml(state.searchTerm)}" placeholder="Search records across all fields...">
               </div>
-            </div>
+            ` : state.activeTab === 'requisitions' ? `
+              <div class="ut-search-wrap">
+                <span class="ut-search-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <input type="text" id="req-search-input" class="ut-search-input" value="${QrewUI.escapeHtml(state.reqSearchTerm)}" placeholder="Search records across all fields...">
+              </div>
+            ` : ''}
+          </div>
+
+          ${state.activeTab === 'expenses' ? `
             <div class="ut-toolbar-right">
               <span class="ut-count-pill">Showing ${filteredExpenses.length} of ${expenses.length} active records</span>
               <div class="ut-sort-wrap">
@@ -206,8 +209,38 @@
                 </div>
               </div>
             </div>
-          </div>
+          ` : state.activeTab === 'requisitions' ? `
+            <div class="ut-toolbar-right">
+              <span class="ut-count-pill">Showing ${filteredRequisitions.length} of ${requisitions.length} active records</span>
+              <div class="ut-sort-wrap">
+                <span class="ut-sort-label">Sort by:</span>
+                <select id="req-sort-select" class="ut-sort-select">
+                  <option value="date_desc" ${state.reqSortBy === 'date_desc' ? 'selected' : ''}>Date (Newest)</option>
+                  <option value="date_asc" ${state.reqSortBy === 'date_asc' ? 'selected' : ''}>Date (Oldest)</option>
+                  <option value="amount_desc" ${state.reqSortBy === 'amount_desc' ? 'selected' : ''}>Amount (High–Low)</option>
+                  <option value="amount_asc" ${state.reqSortBy === 'amount_asc' ? 'selected' : ''}>Amount (Low–High)</option>
+                </select>
+              </div>
+              <div class="ut-view-wrap">
+                <button type="button" class="ut-view-btn" id="req-view-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  View
+                </button>
+                <div class="ut-view-menu" id="req-view-menu">
+                  ${reqCols.map(c => `
+                    <label class="ut-view-option">
+                      <input type="checkbox" class="req-col-toggle" data-col="${c.key}" ${reqVis(c.key) ? 'checked' : ''}>
+                      <span>${c.label}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
 
+        <!-- TAB 1: EXPENSES TABLE (Unified Table Format) -->
+        <div id="content-expenses" style="${state.activeTab === 'expenses' ? 'display:block;' : 'display:none;'}">
           <div class="ut-card">
             ${filteredExpenses.length === 0 ? `
               <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
@@ -272,43 +305,6 @@
 
         <!-- TAB 2: REQUISITIONS TABLE (Unified Table Format) -->
         <div id="content-requisitions" style="${state.activeTab === 'requisitions' ? 'display:block;' : 'display:none;'}">
-          <div class="ut-toolbar">
-            <div class="ut-toolbar-left">
-              <div class="ut-search-wrap">
-                <span class="ut-search-icon">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </span>
-                <input type="text" id="req-search-input" class="ut-search-input" value="${QrewUI.escapeHtml(state.reqSearchTerm)}" placeholder="Search records across all fields...">
-              </div>
-            </div>
-            <div class="ut-toolbar-right">
-              <span class="ut-count-pill">Showing ${filteredRequisitions.length} of ${requisitions.length} active records</span>
-              <div class="ut-sort-wrap">
-                <span class="ut-sort-label">Sort by:</span>
-                <select id="req-sort-select" class="ut-sort-select">
-                  <option value="date_desc" ${state.reqSortBy === 'date_desc' ? 'selected' : ''}>Date (Newest)</option>
-                  <option value="date_asc" ${state.reqSortBy === 'date_asc' ? 'selected' : ''}>Date (Oldest)</option>
-                  <option value="amount_desc" ${state.reqSortBy === 'amount_desc' ? 'selected' : ''}>Amount (High–Low)</option>
-                  <option value="amount_asc" ${state.reqSortBy === 'amount_asc' ? 'selected' : ''}>Amount (Low–High)</option>
-                </select>
-              </div>
-              <div class="ut-view-wrap">
-                <button type="button" class="ut-view-btn" id="req-view-btn">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                  View
-                </button>
-                <div class="ut-view-menu" id="req-view-menu">
-                  ${reqCols.map(c => `
-                    <label class="ut-view-option">
-                      <input type="checkbox" class="req-col-toggle" data-col="${c.key}" ${reqVis(c.key) ? 'checked' : ''}>
-                      <span>${c.label}</span>
-                    </label>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div class="ut-card">
             ${filteredRequisitions.length === 0 ? `
               <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
