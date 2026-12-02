@@ -3,25 +3,25 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useQrewTheme } from "@/components/providers/QrewThemeProvider";
 import { useShellLayout } from "@/components/providers/ShellLayoutProvider";
 import { HashRedirectShim } from "@/components/shell/HashRedirectShim";
 import { DEMO_PERSONAS_ENABLED, useOpenPersonaModal } from "@/components/shell/PersonaModal";
 import { QrewIcon } from "@/components/ui/Icons";
 import { DEFAULT_CONTEXT_IDS, routes } from "@/lib/routes";
-import { useTheme } from "@/theme/next";
 
 export function PlatformLandingView() {
   const { setShellFlags } = useShellLayout();
-  const { resolvedMode, setGlobalMode, capabilities } = useTheme();
+  const { theme, governance, togglePersonalMode } = useQrewTheme();
   const openPersonaModal = useOpenPersonaModal();
 
   useEffect(() => {
     setShellFlags({ workspace: "landing", isLandingMode: true, isProfileMode: false });
   }, [setShellFlags]);
 
-  const resolvedDark = resolvedMode === "dark";
+  const resolvedDark = theme.resolvedMode === "dark";
   const themeLabel = resolvedDark ? "Switch to Light Mode" : "Switch to Dark Mode";
-  const toggleTheme = () => setGlobalMode(resolvedDark ? "light" : "dark");
+  const toggleTheme = () => togglePersonalMode();
 
   return (
     <>
@@ -99,7 +99,7 @@ export function PlatformLandingView() {
               </div>
 
               <div className="landing-auth-buttons">
-                {capabilities.canSwitchMode ? (
+                {governance.effectiveFeatures.allowModeSwitch ? (
                   <button
                     type="button"
                     className="landing-theme-toggle"

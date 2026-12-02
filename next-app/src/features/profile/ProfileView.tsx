@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQrewTheme } from "@/components/providers/QrewThemeProvider";
 import { useQrewStore } from "@/components/providers/StoreProvider";
 import { useUiFeedback } from "@/components/providers/UiFeedbackProvider";
 import { ThemeCustomizer } from "@/components/theme/ThemeCustomizer";
@@ -479,13 +480,43 @@ function ProfileTabForm({
 }
 
 function AppearanceTab() {
+  const { governance, resetPersonalOverrides } = useQrewTheme();
+  const { showToast } = useUiFeedback();
+
   return (
     <>
-      <div className="settings-card-header">
-        <h2 className="settings-card-title">Appearance &amp; Theme Studio</h2>
+      <div
+        className="settings-card-header"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "16px",
+          flexWrap: "wrap",
+        }}
+      >
+        <div>
+          <h2 className="settings-card-title">Personal Appearance</h2>
+          <p style={{ fontSize: "12.5px", color: "var(--text-muted)", margin: "4px 0 0" }}>
+            Customize or override the theme only for yourself. Unchanged settings inherit your
+            tenant and platform defaults.
+          </p>
+        </div>
+        {governance.hasPersonalOverride ? (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              resetPersonalOverrides();
+              showToast("Reverted to default appearance.", "info");
+            }}
+          >
+            Reset to Default
+          </button>
+        ) : null}
       </div>
       <div className="settings-card-body">
-        <ThemeCustomizer variant="page" />
+        <ThemeCustomizer variant="page" scope="personal" />
       </div>
     </>
   );

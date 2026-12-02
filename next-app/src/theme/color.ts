@@ -146,37 +146,147 @@ export function rgbToOklch(rgb: RgbColor): OklchColor {
   return { l: clamp(okL, 0, 1), c, h, alpha: rgb.alpha };
 }
 
+function parseCssAngle(raw: string): number | null {
+  const s = raw.trim().toLowerCase();
+  if (!s) return null;
+  if (s.endsWith('turn')) {
+    const v = parseFloat(s.slice(0, -4));
+    return Number.isNaN(v) ? null : normalizeHue(v * 360);
+  }
+  if (s.endsWith('grad')) {
+    const v = parseFloat(s.slice(0, -4));
+    return Number.isNaN(v) ? null : normalizeHue(v * 0.9);
+  }
+  if (s.endsWith('rad')) {
+    const v = parseFloat(s.slice(0, -3));
+    return Number.isNaN(v) ? null : normalizeHue((v * 180) / Math.PI);
+  }
+  const num = parseFloat(s.endsWith('deg') ? s.slice(0, -3) : s);
+  return Number.isNaN(num) ? null : normalizeHue(num);
+}
+
+function parseCssAlpha(raw?: string): number | null {
+  if (!raw) return 1;
+  const s = raw.trim().toLowerCase();
+  const val = s.endsWith('%') ? parseFloat(s.slice(0, -1)) / 100 : parseFloat(s);
+  return Number.isNaN(val) ? null : clamp(val, 0, 1);
+}
+
+function parseChannelValue(raw: string, maxIfNumber: number, maxIfPercent = maxIfNumber): number | null {
+  const s = raw.trim().toLowerCase();
+  if (!s) return null;
+  if (s.endsWith('%')) {
+    const v = parseFloat(s.slice(0, -1));
+    return Number.isNaN(v) ? null : (v / 100) * maxIfPercent;
+  }
+  const v = parseFloat(s);
+  return Number.isNaN(v) ? null : (v / maxIfNumber) * maxIfNumber;
+}
+
+function hslToRgb(h: number, sPercent: number, lPercent: number, alpha = 1): RgbColor {
+  const hue = normalizeHue(h) / 360;
+  const s = clamp(sPercent, 0, 100) / 100;
+  const l = clamp(lPercent, 0, 100) / 100;
+
+  if (s === 0) {
+    const gray = Math.round(l * 255);
+    return { r: gray, g: gray, b: gray, alpha: clamp(alpha, 0, 1) };
+  }
+
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hueToChannel = (t: number) => {
+    let u = t;
+    if (u < 0) u += 1;
+    if (u > 1) u -= 1;
+    if (u < 1 / 6) return p + (q - p) * 6 * u;
+    if (u < 1 / 2) return q;
+    if (u < 2 / 3) return p + (q - p) * (2 / 3 - u) * 6;
+    return p;
+  };
+
+  return {
+    r: Math.round(hueToChannel(hue + 1 / 3) * 255),
+    g: Math.round(hueToChannel(hue) * 255),
+    b: Math.round(hueToChannel(hue - 1 / 3) * 255),
+    alpha: clamp(alpha, 0, 1),
+  };
+}
+
+function hwbToRgb(h: number, wPercent: number, bPercent: number, alpha = 1): RgbColor {
+  const w = clamp(wPercent, 0, 100) / 100;
+  const b = clamp(bPercent, 0, 100) / 100;
+  if (w + b >= 1) {
+    const gray = Math.round((w / (w + b)) * 255);
+    return { r: gray, g: gray, b: gray, alpha: clamp(alpha, 0, 1) };
+  }
+  const pure = hslToRgb(h, 100, 50, alpha);
+  const factor = 1 - w - b;
+  return {
+    r: Math.round((pure.r / 255) * factor * 255 + w * 255),
+    g: Math.round((pure.g / 255) * factor * 255 + w * 255),
+    b: Math.round((pure.b / 255) * factor * 255 + w * 255),
+    alpha: clamp(alpha, 0, 1),
+  };
+}
+
+function parseOklchFunction(trimmed: string): OklchColor | null {
+  const oklchMatch = trimmed.match(
+    /^oklch\(\s*([^\s/]+)\s+([^\s/]+)\s+([^\s/)]+)(?:\s*\/\s*([^\s)]+))?\s*\)$/
+  );
+  if (!oklchMatch) return null;
+  const l = parseChannelValue(oklchMatch[1], 1, 1);
+  const c = parseChannelValue(oklchMatch[2], 1, 0.4);
+  const h = parseCssAngle(oklchMatch[3]);
+  const alpha = parseCssAlpha(oklchMatch[4]);
+  if (l === null || c === null || h === null || alpha === null) return null;
+  return { l: clamp(l, 0, 1), c: Math.max(0, c), h, alpha };
+}
+
+function parseOklabFunction(trimmed: string): OklchColor | null {
+  const oklabMatch = trimmed.match(
+    /^oklab\(\s*([^\s/]+)\s+([^\s/]+)\s+([^\s/)]+)(?:\s*\/\s*([^\s)]+))?\s*\)$/
+  );
+  if (!oklabMatch) return null;
+  const l = parseChannelValue(oklabMatch[1], 1, 1);
+  const a = parseChannelValue(oklabMatch[2], 1, 0.4);
+  const b = parseChannelValue(oklabMatch[3], 1, 0.4);
+  const alpha = parseCssAlpha(oklabMatch[4]);
+  if (l === null || a === null || b === null || alpha === null) return null;
+  const c = Math.sqrt(a * a + b * b);
+  const h = c < 0.0001 ? 0 : normalizeHue((Math.atan2(b, a) * 180) / Math.PI);
+  return { l: clamp(l, 0, 1), c, h, alpha };
+}
+
 /**
- * Parses a hex, rgb(a), or oklch CSS color directly into OKLCH.
- * Preserves exact hue/chroma for valid `oklch(...)` strings.
+ * Parses hex, rgb(a), hsl(a), hwb, oklab, or oklch CSS colors directly into OKLCH.
+ * Preserves exact hue/chroma for valid `oklch(...)` and `oklab(...)` strings.
  */
 export function cssColorToOklch(input: string): OklchColor | null {
   const trimmed = input.trim().toLowerCase();
-  const oklchMatch = trimmed.match(
-    /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+([0-9.-]+(?:deg)?)(?:\s*\/\s*([0-9.]+%?))?\s*\)$/
-  );
-  if (oklchMatch) {
-    const rawL = oklchMatch[1];
-    const l = rawL.endsWith('%') ? parseFloat(rawL) / 100 : parseFloat(rawL);
-    const c = parseFloat(oklchMatch[2]);
-    const h = parseFloat(oklchMatch[3]);
-    let alpha = 1;
-    if (oklchMatch[4]) {
-      alpha = oklchMatch[4].endsWith('%')
-        ? parseFloat(oklchMatch[4]) / 100
-        : parseFloat(oklchMatch[4]);
-    }
-    if (![l, c, h, alpha].some(Number.isNaN)) {
-      return { l: clamp(l, 0, 1), c: Math.max(0, c), h: normalizeHue(h), alpha: clamp(alpha, 0, 1) };
-    }
-  }
+  const oklch = parseOklchFunction(trimmed);
+  if (oklch) return oklch;
+
+  const oklab = parseOklabFunction(trimmed);
+  if (oklab) return oklab;
 
   const rgb = parseCssColor(input);
   return rgb ? rgbToOklch(rgb) : null;
 }
 
 /**
- * Converts any valid CSS color (e.g. `#2563EB`) into clamped accent seed parameters.
+ * Converts any valid CSS color (`HEX`, `RGB`, `HSL`, `HWB`, `OKLAB`, `OKLCH`)
+ * into a canonical `oklch(...)` CSS string for consistent internal token storage.
+ */
+export function cssColorToNormalizedOklch(input: string, overrideAlpha?: number): string | null {
+  const oklch = cssColorToOklch(input);
+  if (!oklch) return null;
+  const alpha = overrideAlpha !== undefined ? clamp(overrideAlpha, 0, 1) : oklch.alpha ?? 1;
+  return formatOklch(oklch.l, oklch.c, oklch.h, alpha);
+}
+
+/**
+ * Converts any valid CSS color (e.g. `#2563EB`, `hsl(...)`, `oklch(...)`) into clamped accent seed parameters.
  */
 export function colorToAccentSeed(cssColor: string): { hue: number; chroma: number } | null {
   const oklch = cssColorToOklch(cssColor);
@@ -188,17 +298,86 @@ export function colorToAccentSeed(cssColor: string): { hue: number; chroma: numb
 }
 
 /**
- * Converts accent seed hue/chroma into an sRGB hex string for swatch displays & `<input type="color">`.
+ * Converts any valid CSS color (e.g. `#1E293B`, `hsl(215, 25%, 27%)`, `oklch(...)`) into neutral tint parameters.
+ */
+export function colorToNeutralSeed(cssColor: string): { hue: number; chroma: number } | null {
+  const oklch = cssColorToOklch(cssColor);
+  if (!oklch) return null;
+  const achromatic = oklch.c < 0.002;
+  return {
+    hue: achromatic ? 0 : Math.round(normalizeHue(oklch.h)),
+    chroma: achromatic ? 0 : Math.round(clamp(oklch.c, 0, 0.06) * 1000) / 1000,
+  };
+}
+
+/**
+ * Converts seed hue/chroma into an sRGB hex string for swatch displays & `<input type="color">`.
  */
 export function seedToHex(hue: number, chroma: number, lightness = 0.55): string {
   return oklchToHex(clamp(lightness, 0.1, 0.95), clamp(chroma, 0, 0.3), normalizeHue(hue));
 }
 
+export function rgbToHsl(rgb: RgbColor): { h: number; s: number; l: number } {
+  const r = clamp(rgb.r / 255, 0, 1);
+  const g = clamp(rgb.g / 255, 0, 1);
+  const b = clamp(rgb.b / 255, 0, 1);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+
+  let h = 0;
+  let s = 0;
+  if (d > 0.0001) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    switch (max) {
+      case r:
+        h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+        break;
+      case g:
+        h = ((b - r) / d + 2) * 60;
+        break;
+      default:
+        h = ((r - g) / d + 4) * 60;
+        break;
+    }
+  }
+
+  return {
+    h: Math.round(normalizeHue(h)),
+    s: Math.round(clamp(s * 100, 0, 100)),
+    l: Math.round(clamp(l * 100, 0, 100)),
+  };
+}
+
+export function formatSeedFormats(
+  hue: number,
+  chroma: number,
+  lightness = 0.55
+): { hex: string; hsl: string; oklch: string } {
+  const safeL = clamp(lightness, 0.1, 0.95);
+  const safeC = clamp(chroma, 0, 0.3);
+  const safeH = Math.round(normalizeHue(hue));
+  const rgb = oklchToRgb({ l: safeL, c: safeC, h: safeH });
+  const toHex = (n: number) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
+  const hex = `#${toHex(rgb.r)}${toHex(rgb.g)}${toHex(rgb.b)}`.toUpperCase();
+  const hsl = rgbToHsl(rgb);
+  return {
+    hex,
+    hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
+    oklch: `oklch(${safeL.toFixed(2)} ${safeC.toFixed(3)} ${safeH})`,
+  };
+}
+
 export function parseCssColor(input: string): RgbColor | null {
   const trimmed = input.trim().toLowerCase();
+  if (!trimmed) return null;
 
-  if (trimmed.startsWith('#')) {
-    const hex = trimmed.slice(1);
+  const bareHex = !trimmed.startsWith('#') &&
+    /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(trimmed);
+
+  if (trimmed.startsWith('#') || bareHex) {
+    const hex = trimmed.startsWith('#') ? trimmed.slice(1) : trimmed;
     if (hex.length === 3 || hex.length === 4) {
       const r = parseInt(hex[0] + hex[0], 16);
       const g = parseInt(hex[1] + hex[1], 16);
@@ -218,37 +397,51 @@ export function parseCssColor(input: string): RgbColor | null {
     return null;
   }
 
-  const oklchMatch = trimmed.match(
-    /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+([0-9.-]+(?:deg)?)(?:\s*\/\s*([0-9.]+%?))?\s*\)$/
-  );
-  if (oklchMatch) {
-    const rawL = oklchMatch[1];
-    const l = rawL.endsWith('%') ? parseFloat(rawL) / 100 : parseFloat(rawL);
-    const c = parseFloat(oklchMatch[2]);
-    const h = parseFloat(oklchMatch[3]);
-    let alpha = 1;
-    if (oklchMatch[4]) {
-      alpha = oklchMatch[4].endsWith('%')
-        ? parseFloat(oklchMatch[4]) / 100
-        : parseFloat(oklchMatch[4]);
-    }
-    if ([l, c, h, alpha].some(Number.isNaN)) return null;
-    return oklchToRgb({ l, c, h, alpha });
-  }
+  const oklch = parseOklchFunction(trimmed);
+  if (oklch) return oklchToRgb(oklch);
+
+  const oklab = parseOklabFunction(trimmed);
+  if (oklab) return oklchToRgb(oklab);
 
   const rgbMatch = trimmed.match(
-    /^rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:[,\s/]+([0-9.]+%?))?\s*\)$/
+    /^rgba?\(\s*([0-9.]+%?)(?:[\s,]+)([0-9.]+%?)(?:[\s,]+)([0-9.]+%?)(?:[\s,/]+([0-9.]+%?))?\s*\)$/
   );
   if (rgbMatch) {
-    const r = clamp(Math.round(parseFloat(rgbMatch[1])), 0, 255);
-    const g = clamp(Math.round(parseFloat(rgbMatch[2])), 0, 255);
-    const b = clamp(Math.round(parseFloat(rgbMatch[3])), 0, 255);
-    let alpha = 1;
-    if (rgbMatch[4]) {
-      alpha = rgbMatch[4].endsWith('%') ? parseFloat(rgbMatch[4]) / 100 : parseFloat(rgbMatch[4]);
-    }
-    if ([r, g, b, alpha].some(Number.isNaN)) return null;
-    return { r, g, b, alpha };
+    const r = parseChannelValue(rgbMatch[1], 255, 255);
+    const g = parseChannelValue(rgbMatch[2], 255, 255);
+    const b = parseChannelValue(rgbMatch[3], 255, 255);
+    const alpha = parseCssAlpha(rgbMatch[4]);
+    if (r === null || g === null || b === null || alpha === null) return null;
+    return {
+      r: clamp(Math.round(r), 0, 255),
+      g: clamp(Math.round(g), 0, 255),
+      b: clamp(Math.round(b), 0, 255),
+      alpha,
+    };
+  }
+
+  const hslMatch = trimmed.match(
+    /^hsla?\(\s*([^\s,/]+)(?:[\s,]+)([0-9.]+%?)(?:[\s,]+)([0-9.]+%?)(?:[\s,/]+([0-9.]+%?))?\s*\)$/
+  );
+  if (hslMatch) {
+    const h = parseCssAngle(hslMatch[1]);
+    const s = parseChannelValue(hslMatch[2], 100, 100);
+    const l = parseChannelValue(hslMatch[3], 100, 100);
+    const alpha = parseCssAlpha(hslMatch[4]);
+    if (h === null || s === null || l === null || alpha === null) return null;
+    return hslToRgb(h, s, l, alpha);
+  }
+
+  const hwbMatch = trimmed.match(
+    /^hwb\(\s*([^\s/]+)\s+([0-9.]+%?)\s+([0-9.]+%?)(?:\s*\/\s*([^\s)]+))?\s*\)$/
+  );
+  if (hwbMatch) {
+    const h = parseCssAngle(hwbMatch[1]);
+    const w = parseChannelValue(hwbMatch[2], 100, 100);
+    const b = parseChannelValue(hwbMatch[3], 100, 100);
+    const alpha = parseCssAlpha(hwbMatch[4]);
+    if (h === null || w === null || b === null || alpha === null) return null;
+    return hwbToRgb(h, w, b, alpha);
   }
 
   return null;
@@ -370,26 +563,26 @@ export function solveAccentPair(
   accentActive: string;
   textOnAccent: string;
 } {
-  const startL = mode === 'light' ? 0.54 : 0.67;
+  const startL = mode === 'light' ? 0.50 : 0.54;
   let bestL = startL;
 
-  // Search outward from startL to find the closest lightness that hits >= 4.5:1 with ink AND >= 3.0:1 with bgSurface
-  const step = mode === 'light' ? -0.015 : 0.015;
+  // Prefer saturated accent with crisp light ink where achievable (>= 4.5:1) and >= 3.0:1 vs bgSurface
+  const step = -0.015;
+  let found = false;
   for (let i = 0; i < 30; i += 1) {
     const l = clamp(startL + step * i, 0.25, 0.86);
     const candidate = formatOklch(l, chroma, hue);
     const ink = solveAccessibleInk(candidate, hue);
     const surfaceRatio = contrastRatio(candidate, bgSurfaceCss);
-    if (ink.ratio >= 4.5 && surfaceRatio >= 3.0) {
+    if (!ink.isDarkInk && ink.ratio >= 4.5 && surfaceRatio >= 3.0) {
       bestL = l;
+      found = true;
       break;
     }
   }
 
-  // Fallback check in opposite direction (e.g. bright yellow in light mode needs higher lightness for dark ink OR lower for white ink)
-  const firstCandidate = formatOklch(bestL, chroma, hue);
-  const firstInk = solveAccessibleInk(firstCandidate, hue);
-  if (firstInk.ratio < 4.5 || contrastRatio(firstCandidate, bgSurfaceCss) < 3.0) {
+  // Fallback check upward (e.g. bright yellow or deep dark background requirements)
+  if (!found) {
     for (let i = 1; i < 35; i += 1) {
       const l = clamp(startL - step * i, 0.25, 0.9);
       const candidate = formatOklch(l, chroma, hue);
@@ -397,6 +590,7 @@ export function solveAccentPair(
       const surfaceRatio = contrastRatio(candidate, bgSurfaceCss);
       if (ink.ratio >= 4.5 && surfaceRatio >= 3.0) {
         bestL = l;
+        found = true;
         break;
       }
     }

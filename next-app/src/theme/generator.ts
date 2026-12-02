@@ -19,9 +19,9 @@ import type {
 function getRadiusTokens(style: RadiusStyle): Pick<SemanticTokens, '--radius-sm' | '--radius-md' | '--radius-lg'> {
   switch (style) {
     case 'sharp':
-      return { '--radius-sm': '2px', '--radius-md': '4px', '--radius-lg': '6px' };
+      return { '--radius-sm': '0px', '--radius-md': '0px', '--radius-lg': '0px' };
     case 'pill':
-      return { '--radius-sm': '8px', '--radius-md': '14px', '--radius-lg': '22px' };
+      return { '--radius-sm': '16px', '--radius-md': '20px', '--radius-lg': '28px' };
     case 'rounded':
     default:
       return { '--radius-sm': '6px', '--radius-md': '10px', '--radius-lg': '14px' };
@@ -75,40 +75,49 @@ function getNeutralStops(mode: ResolvedMode, contrast: ContrastLevel) {
     switch (contrast) {
       case 'soft':
         return {
-          canvasL: 0.968,
-          surfaceL: 0.992,
-          hoverL: 0.948,
-          activeL: 0.922,
-          elevatedL: 0.998,
-          subtleL: 0.935,
-          textPrimaryL: 0.24,
-          textSecondaryL: 0.42,
-          textMutedL: 0.52,
+          canvasL: 0.955,
+          surfaceL: 0.978,
+          hoverL: 0.932,
+          activeL: 0.905,
+          elevatedL: 0.988,
+          subtleL: 0.925,
+          textPrimaryL: 0.3,
+          textSecondaryL: 0.45,
+          textMutedL: 0.56,
+          minPrimaryContrast: 5.5,
+          minSecondaryContrast: 4.5,
+          minMutedContrast: 3.1,
         };
       case 'crisp':
         return {
-          canvasL: 0.975,
+          canvasL: 0.925,
           surfaceL: 1.0,
-          hoverL: 0.94,
-          activeL: 0.905,
+          hoverL: 0.895,
+          activeL: 0.855,
           elevatedL: 1.0,
-          subtleL: 0.925,
-          textPrimaryL: 0.14,
-          textSecondaryL: 0.34,
-          textMutedL: 0.46,
+          subtleL: 0.89,
+          textPrimaryL: 0.11,
+          textSecondaryL: 0.28,
+          textMutedL: 0.4,
+          minPrimaryContrast: 12.0,
+          minSecondaryContrast: 7.5,
+          minMutedContrast: 5.2,
         };
       case 'balanced':
       default:
         return {
-          canvasL: 0.972,
+          canvasL: 0.965,
           surfaceL: 0.996,
-          hoverL: 0.946,
-          activeL: 0.916,
+          hoverL: 0.942,
+          activeL: 0.912,
           elevatedL: 1.0,
           subtleL: 0.935,
-          textPrimaryL: 0.19,
-          textSecondaryL: 0.38,
-          textMutedL: 0.49,
+          textPrimaryL: 0.21,
+          textSecondaryL: 0.4,
+          textMutedL: 0.51,
+          minPrimaryContrast: 7.5,
+          minSecondaryContrast: 5.0,
+          minMutedContrast: 3.6,
         };
     }
   }
@@ -116,27 +125,33 @@ function getNeutralStops(mode: ResolvedMode, contrast: ContrastLevel) {
   switch (contrast) {
     case 'soft':
       return {
-        canvasL: 0.185,
-        surfaceL: 0.225,
-        hoverL: 0.265,
-        activeL: 0.295,
-        elevatedL: 0.255,
-        subtleL: 0.205,
-        textPrimaryL: 0.93,
-        textSecondaryL: 0.78,
-        textMutedL: 0.66,
+        canvasL: 0.215,
+        surfaceL: 0.255,
+        hoverL: 0.295,
+        activeL: 0.325,
+        elevatedL: 0.285,
+        subtleL: 0.235,
+        textPrimaryL: 0.88,
+        textSecondaryL: 0.76,
+        textMutedL: 0.67,
+        minPrimaryContrast: 5.5,
+        minSecondaryContrast: 4.5,
+        minMutedContrast: 3.1,
       };
     case 'crisp':
       return {
-        canvasL: 0.135,
-        surfaceL: 0.175,
+        canvasL: 0.105,
+        surfaceL: 0.165,
         hoverL: 0.22,
-        activeL: 0.255,
-        elevatedL: 0.215,
-        subtleL: 0.155,
-        textPrimaryL: 0.985,
-        textSecondaryL: 0.84,
-        textMutedL: 0.71,
+        activeL: 0.26,
+        elevatedL: 0.205,
+        subtleL: 0.135,
+        textPrimaryL: 0.995,
+        textSecondaryL: 0.88,
+        textMutedL: 0.76,
+        minPrimaryContrast: 12.0,
+        minSecondaryContrast: 7.5,
+        minMutedContrast: 5.2,
       };
     case 'balanced':
     default:
@@ -150,6 +165,9 @@ function getNeutralStops(mode: ResolvedMode, contrast: ContrastLevel) {
         textPrimaryL: 0.955,
         textSecondaryL: 0.8,
         textMutedL: 0.68,
+        minPrimaryContrast: 7.5,
+        minSecondaryContrast: 5.0,
+        minMutedContrast: 3.6,
       };
   }
 }
@@ -158,12 +176,12 @@ function getBorderLightness(mode: ResolvedMode, emphasis: BorderEmphasis) {
   if (mode === 'light') {
     switch (emphasis) {
       case 'subtle':
-        return { subtleL: 0.78, defaultL: 0.64, strongL: 0.44 };
+        return { subtleL: 0.965, defaultL: 0.93, strongL: 0.85 };
       case 'strong':
-        return { subtleL: 0.66, defaultL: 0.48, strongL: 0.26 };
+        return { subtleL: 0.89, defaultL: 0.79, strongL: 0.64 };
       case 'normal':
       default:
-        return { subtleL: 0.74, defaultL: 0.58, strongL: 0.38 };
+        return { subtleL: 0.945, defaultL: 0.89, strongL: 0.78 };
     }
   }
   switch (emphasis) {
@@ -227,7 +245,7 @@ export function generateModeTokens(preset: ThemePreset, mode: ResolvedMode): Sem
     nChroma * 0.5,
     nHue,
     bgSurface,
-    7.0,
+    stops.minPrimaryContrast,
     mode === 'light' ? 'darker' : 'lighter'
   );
   const textSecondary = solveContrastLightness(
@@ -235,7 +253,7 @@ export function generateModeTokens(preset: ThemePreset, mode: ResolvedMode): Sem
     nChroma * 0.75,
     nHue,
     bgSurface,
-    4.6,
+    stops.minSecondaryContrast,
     mode === 'light' ? 'darker' : 'lighter'
   );
   const textMuted = solveContrastLightness(
@@ -243,7 +261,7 @@ export function generateModeTokens(preset: ThemePreset, mode: ResolvedMode): Sem
     nChroma * 0.65,
     nHue,
     bgSurface,
-    3.6,
+    stops.minMutedContrast,
     mode === 'light' ? 'darker' : 'lighter'
   );
 

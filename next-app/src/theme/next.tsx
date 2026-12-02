@@ -3,11 +3,22 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ThemeProvider, useTheme } from './ThemeProvider';
-import type { ThemeSystemConfig } from './types';
+import type {
+  ColorModePreference,
+  ThemeCapabilities,
+  ThemePreset,
+  ThemeStoreState,
+  ThemeSystemConfig,
+} from './types';
 
 export interface NextThemeProviderProps {
   children: React.ReactNode;
   config?: ThemeSystemConfig;
+  controlledState?: ThemeStoreState;
+  capabilitiesOverride?: Partial<ThemeCapabilities>;
+  provisionedPresetsOverride?: ThemePreset[];
+  defaultPresetIdOverride?: string;
+  defaultModeOverride?: ColorModePreference;
 }
 
 function SearchParamsSync({ onSearch }: { onSearch: (search: string) => void }) {
@@ -22,12 +33,29 @@ function SearchParamsSync({ onSearch }: { onSearch: (search: string) => void }) 
 }
 
 /** Next.js App Router wrapper that keeps route & query rules synced with `usePathname()` and `useSearchParams()`. */
-export function NextThemeProvider({ children, config }: NextThemeProviderProps) {
+export function NextThemeProvider({
+  children,
+  config,
+  controlledState,
+  capabilitiesOverride,
+  provisionedPresetsOverride,
+  defaultPresetIdOverride,
+  defaultModeOverride,
+}: NextThemeProviderProps) {
   const pathname = usePathname() || '/';
   const [search, setSearch] = useState('');
 
   return (
-    <ThemeProvider pathname={pathname} search={search} config={config}>
+    <ThemeProvider
+      pathname={pathname}
+      search={search}
+      config={config}
+      controlledState={controlledState}
+      capabilitiesOverride={capabilitiesOverride}
+      provisionedPresetsOverride={provisionedPresetsOverride}
+      defaultPresetIdOverride={defaultPresetIdOverride}
+      defaultModeOverride={defaultModeOverride}
+    >
       <Suspense fallback={null}>
         <SearchParamsSync onSearch={setSearch} />
       </Suspense>

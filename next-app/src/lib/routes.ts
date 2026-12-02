@@ -86,7 +86,9 @@ export function getWorkspacePageTitle(workspace: WorkspaceId, view: string): str
     view !== "platform-access" &&
     view !== "permission-catalog" &&
     view !== "platform-settings" &&
-    view !== "platform-setting"
+    view !== "platform-setting" &&
+    view !== "theme-settings" &&
+    view !== "theme-customization"
   ) {
     return "Overview";
   }

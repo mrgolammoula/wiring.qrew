@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
+import { QrewThemeProvider } from "@/components/providers/QrewThemeProvider";
 import { ShellLayoutProvider } from "@/components/providers/ShellLayoutProvider";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { UiFeedbackProvider } from "@/components/providers/UiFeedbackProvider";
-import { ThemeStudioDrawer } from "@/components/theme/ThemeStudioDrawer";
 import { QREW_THEME_CONFIG } from "@/lib/theme-config";
 import { getBlockingThemeInitScript } from "@/theme";
-import { NextThemeProvider } from "@/theme/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -47,14 +46,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body suppressHydrationWarning>
         <StoreProvider>
-          <NextThemeProvider config={QREW_THEME_CONFIG}>
+          <QrewThemeProvider>
             <ShellLayoutProvider>
               <UiFeedbackProvider>
                 {children}
-                <ThemeStudioDrawer />
               </UiFeedbackProvider>
             </ShellLayoutProvider>
-          </NextThemeProvider>
+          </QrewThemeProvider>
         </StoreProvider>
       </body>
     </html>

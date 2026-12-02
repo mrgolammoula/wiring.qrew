@@ -12,14 +12,12 @@ import React, {
 } from "react";
 import { usePathname } from "next/navigation";
 import { parseRouteFromPathname } from "@/lib/routes";
-import { migrateLegacyQrewTheme } from "@/lib/theme-config";
 import type { DensityMode, WorkspaceId } from "@/lib/types";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const DENSITY_STORAGE_KEY = "qrew_ui_density";
-
 const densityListeners = new Set<() => void>();
 
 function readDensityClient(): DensityMode {
@@ -63,9 +61,6 @@ export interface ShellLayoutContextValue {
     isLandingMode?: boolean;
     isProfileMode?: boolean;
   }) => void;
-  studioOpen: boolean;
-  openStudio: () => void;
-  closeStudio: () => void;
 }
 
 const ShellLayoutContext = createContext<ShellLayoutContextValue | null>(null);
@@ -80,8 +75,6 @@ export function ShellLayoutProvider({ children }: { children: React.ReactNode })
     () => "comfortable"
   );
 
-  const [studioOpen, setStudioOpen] = useState(false);
-
   const [shellFlags, setShellFlagsState] = useState<{
     workspace: WorkspaceId;
     isLandingMode: boolean;
@@ -91,10 +84,6 @@ export function ShellLayoutProvider({ children }: { children: React.ReactNode })
     isLandingMode: routeParsed.isLanding,
     isProfileMode: routeParsed.isProfile,
   }));
-
-  useEffect(() => {
-    migrateLegacyQrewTheme();
-  }, []);
 
   useIsomorphicLayoutEffect(() => {
     let targetWorkspace = routeParsed.workspace;
@@ -174,9 +163,6 @@ export function ShellLayoutProvider({ children }: { children: React.ReactNode })
     } catch {}
   }, []);
 
-  const openStudio = useCallback(() => setStudioOpen(true), []);
-  const closeStudio = useCallback(() => setStudioOpen(false), []);
-
   const value = useMemo<ShellLayoutContextValue>(
     () => ({
       density,
@@ -185,11 +171,8 @@ export function ShellLayoutProvider({ children }: { children: React.ReactNode })
       isLandingMode: shellFlags.isLandingMode,
       isProfileMode: shellFlags.isProfileMode,
       setShellFlags,
-      studioOpen,
-      openStudio,
-      closeStudio,
     }),
-    [density, setDensity, shellFlags, setShellFlags, studioOpen, openStudio, closeStudio]
+    [density, setDensity, shellFlags, setShellFlags]
   );
 
   return (

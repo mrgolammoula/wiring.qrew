@@ -4,12 +4,11 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useShellLayout } from "@/components/providers/ShellLayoutProvider";
+import { useQrewTheme } from "@/components/providers/QrewThemeProvider";
 import { useQrewStore } from "@/components/providers/StoreProvider";
 import { useUiFeedback } from "@/components/providers/UiFeedbackProvider";
 import { QrewIcon } from "@/components/ui/Icons";
 import { routes } from "@/lib/routes";
-import { useTheme } from "@/theme/next";
 import {
   getDomainBadge,
   getPanelUserInfo,
@@ -34,8 +33,7 @@ export function Topbar({
   const router = useRouter();
   const pathname = usePathname() || "/";
   const { store, panelOverrides } = useQrewStore();
-  const { resolvedMode, setGlobalMode, capabilities, source } = useTheme();
-  const { openStudio } = useShellLayout();
+  const { theme, governance, togglePersonalMode } = useQrewTheme();
   const { confirmDialog, showToast } = useUiFeedback();
 
   const [openMenu, setOpenMenu] = useState<{
@@ -79,11 +77,11 @@ export function Topbar({
   const user = getPanelUserInfo(ctx.workspace, ctx, panelOverrides);
   const domainBadge = getDomainBadge(ctx, { isProfile, profileTab });
   const recentLogs = notificationsOpen ? store.getAuditLogs().slice(0, 5) : [];
-  const resolvedDark = resolvedMode === "dark";
+  const resolvedDark = theme.resolvedMode === "dark";
   const themeToggleLabel = resolvedDark ? "Switch to Light Mode" : "Switch to Dark Mode";
   const toggleTheme = () => {
-    if (!capabilities.canSwitchMode) return;
-    setGlobalMode(resolvedDark ? "light" : "dark");
+    if (!governance.effectiveFeatures.allowModeSwitch) return;
+    togglePersonalMode();
   };
 
   const handleLogout = () => {
@@ -233,37 +231,7 @@ export function Topbar({
 
       <div className="topbar-right">
         <div className="topbar-actions">
-          <button
-            type="button"
-            className={`icon-btn topbar-studio-btn${source === "studio-preview" ? " is-previewing" : ""}`}
-            id="topbar-theme-studio-btn"
-            title="Open Theme Studio (Live Customization)"
-            aria-label="Open Theme Studio"
-            onClick={(e) => {
-              e.stopPropagation();
-              openStudio();
-            }}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
-            </svg>
-          </button>
-
-          {capabilities.canSwitchMode ? (
+          {governance.effectiveFeatures.allowModeSwitch ? (
             <button
               type="button"
               className="topbar-theme-toggle"

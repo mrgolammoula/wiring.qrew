@@ -255,6 +255,16 @@ export interface ThemeProviderProps {
   search?: string;
   /** Optional app-specific presets, default rules, profiles, and storage namespace. */
   config?: ThemeSystemConfig;
+  /** Optional externally managed store state (e.g. merged template defaults + personal overrides). */
+  controlledState?: ThemeStoreState;
+  /** Optional external capability overrides (e.g. per-tenant feature checkboxes). */
+  capabilitiesOverride?: Partial<ThemeCapabilities>;
+  /** Optional provisioned preset pool override (e.g. presets bundled into active tenant package). */
+  provisionedPresetsOverride?: ThemePreset[];
+  /** Optional fallback preset ID override when preset switching is locked. */
+  defaultPresetIdOverride?: string;
+  /** Optional fallback color mode override when mode switching is locked. */
+  defaultModeOverride?: ColorModePreference;
 }
 
 export function ThemeProvider({
@@ -262,6 +272,11 @@ export function ThemeProvider({
   pathname: pathnameProp,
   search: searchProp,
   config,
+  controlledState,
+  capabilitiesOverride,
+  provisionedPresetsOverride,
+  defaultPresetIdOverride,
+  defaultModeOverride,
 }: ThemeProviderProps) {
   const resolvedConfig = useMemo(() => resolveThemeConfig(config), [config]);
   const browserPathname = useSyncExternalStore(
@@ -293,11 +308,12 @@ export function ThemeProvider({
     () => getProfileSnapshot(resolvedConfig, config),
     () => resolvedConfig.defaultProfileId
   );
-  const state = useSyncExternalStore(
+  const storedState = useSyncExternalStore(
     subscribeToStore,
     () => getStoreSnapshot(resolvedConfig, config),
     () => serverDefaultStore
   );
+  const state = controlledState ?? storedState;
   const systemPrefersDark = useSyncExternalStore(
     subscribeDarkMedia,
     () =>
@@ -329,7 +345,10 @@ export function ThemeProvider({
     () => getUserProfileById(activeProfileId, resolvedConfig.profiles),
     [activeProfileId, resolvedConfig.profiles]
   );
-  const capabilities = useMemo(() => deriveCapabilities(entitlement), [entitlement]);
+  const capabilities = useMemo(
+    () => ({ ...deriveCapabilities(entitlement), ...capabilitiesOverride }),
+    [entitlement, capabilitiesOverride]
+  );
 
   const sessionWorkspace = mounted
     ? readSessionWorkspace(resolvedConfig.workspaceMatching.sessionStorageKey)
@@ -346,6 +365,10 @@ export function ThemeProvider({
         workspaceMatching: resolvedConfig.workspaceMatching,
         search,
         sessionWorkspace,
+        provisionedPresetsOverride,
+        defaultPresetIdOverride,
+        defaultModeOverride,
+        capabilitiesOverride,
       }),
     [
       pathname,
@@ -356,6 +379,10 @@ export function ThemeProvider({
       resolvedConfig.workspaceMatching,
       search,
       sessionWorkspace,
+      provisionedPresetsOverride,
+      defaultPresetIdOverride,
+      defaultModeOverride,
+      capabilitiesOverride,
     ]
   );
 
@@ -376,7 +403,7 @@ export function ThemeProvider({
     };
 
     // Reconcile pre-paint tokens cache after cache-version upgrades or external store hydration
-    if (capabilities.canUseSeedBuilder && state.customPresets.length > 0) {
+    if (!controlledState && capabilities.canUseSeedBuilder && state.customPresets.length > 0) {
       try {
         const tokensKey = getUserTokensCacheKey(activeProfileId, config);
         if (window.localStorage.getItem(tokensKey) === null) {
@@ -386,7 +413,7 @@ export function ThemeProvider({
         // Ignore storage restrictions
       }
     }
-  }, [mounted, resolved, capabilities.canUseSeedBuilder, state, activeProfileId, config]);
+  }, [mounted, resolved, controlledState, capabilities.canUseSeedBuilder, state, activeProfileId, config]);
 
   const commitStore = useCallback(
     (updater: (prev: ThemeStoreState) => ThemeStoreState) => {

@@ -4,6 +4,7 @@ import { BlankTitledPage } from "@/components/ui/Badges";
 import { SuperAdminPermissionCatalogView } from "@/features/super-admin/SuperAdminPermissionCatalogView";
 import { SuperAdminPlatformAccessView } from "@/features/super-admin/SuperAdminPlatformAccessView";
 import { SuperAdminPlatformSettingsView } from "@/features/super-admin/SuperAdminPlatformSettingsView";
+import { SuperAdminThemeSettingsView } from "@/features/super-admin/SuperAdminThemeSettingsView";
 import { getWorkspacePageTitle } from "@/lib/routes";
 
 const SUPER_ADMIN_VIEWS = [
@@ -12,6 +13,8 @@ const SUPER_ADMIN_VIEWS = [
   "permission-catalog",
   "platform-settings",
   "platform-setting",
+  "theme-settings",
+  "theme-customization",
 ];
 
 export function generateStaticParams() {
@@ -29,6 +32,9 @@ async function SuperAdminViewContent({ params }: { params: Promise<{ view: strin
     case "platform-settings":
     case "platform-setting":
       return <SuperAdminPlatformSettingsView />;
+    case "theme-settings":
+    case "theme-customization":
+      return <SuperAdminThemeSettingsView />;
     case "overview":
     default:
       return <BlankTitledPage title={getWorkspacePageTitle("super-admin", view) || "Overview"} />;

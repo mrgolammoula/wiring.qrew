@@ -2,9 +2,6 @@ import {
   BUILT_IN_PRESETS,
   colorToAccentSeed,
   createFullAccessEntitlement,
-  loadThemeStore,
-  saveThemeStore,
-  type ColorModePreference,
   type SemanticTokens,
   type ThemePreset,
   type ThemeRule,
@@ -125,14 +122,14 @@ export const QREW_WORKSPACE_PRESETS: ThemePreset[] = [
       },
       dark: {
         ...QREW_DARK_BASE,
-        "--accent-default": "#60A5FA",
-        "--accent-hover": "#93C5FD",
-        "--accent-active": "#3B82F6",
+        "--accent-default": "#2563EB",
+        "--accent-hover": "#3B82F6",
+        "--accent-active": "#1D4ED8",
         "--accent-subtle": "rgba(96, 165, 250, 0.18)",
         "--accent-border": "rgba(96, 165, 250, 0.30)",
         "--focus-ring": "#60A5FA",
         "--text-link": "#60A5FA",
-        "--text-on-accent": "#0B1220",
+        "--text-on-accent": "#FFFFFF",
       },
     },
   },
@@ -162,14 +159,14 @@ export const QREW_WORKSPACE_PRESETS: ThemePreset[] = [
       },
       dark: {
         ...QREW_DARK_BASE,
-        "--accent-default": "#A78BFA",
-        "--accent-hover": "#C4B5FD",
-        "--accent-active": "#8B5CF6",
+        "--accent-default": "#8448F2",
+        "--accent-hover": "#935FF5",
+        "--accent-active": "#7C3AED",
         "--accent-subtle": "rgba(167, 139, 250, 0.18)",
         "--accent-border": "rgba(167, 139, 250, 0.30)",
         "--focus-ring": "#A78BFA",
         "--text-link": "#A78BFA",
-        "--text-on-accent": "#0B1220",
+        "--text-on-accent": "#FFFFFF",
       },
     },
   },
@@ -199,14 +196,14 @@ export const QREW_WORKSPACE_PRESETS: ThemePreset[] = [
       },
       dark: {
         ...QREW_DARK_BASE,
-        "--accent-default": "#2DD4BF",
-        "--accent-hover": "#5EEAD4",
-        "--accent-active": "#14B8A6",
+        "--accent-default": "#0E7C73",
+        "--accent-hover": "#0F766E",
+        "--accent-active": "#115E59",
         "--accent-subtle": "rgba(45, 212, 191, 0.18)",
         "--accent-border": "rgba(45, 212, 191, 0.30)",
         "--focus-ring": "#2DD4BF",
         "--text-link": "#2DD4BF",
-        "--text-on-accent": "#0B1220",
+        "--text-on-accent": "#FFFFFF",
       },
     },
   },
@@ -236,14 +233,14 @@ export const QREW_WORKSPACE_PRESETS: ThemePreset[] = [
       },
       dark: {
         ...QREW_DARK_BASE,
-        "--accent-default": "#FB923C",
-        "--accent-hover": "#FDBA74",
-        "--accent-active": "#F97316",
+        "--accent-default": "#CF4A0E",
+        "--accent-hover": "#EA580C",
+        "--accent-active": "#C2410C",
         "--accent-subtle": "rgba(251, 146, 60, 0.18)",
         "--accent-border": "rgba(251, 146, 60, 0.30)",
         "--focus-ring": "#FB923C",
         "--text-link": "#FB923C",
-        "--text-on-accent": "#0B1220",
+        "--text-on-accent": "#FFFFFF",
       },
     },
   },
@@ -273,14 +270,14 @@ export const QREW_WORKSPACE_PRESETS: ThemePreset[] = [
       },
       dark: {
         ...QREW_DARK_BASE,
-        "--accent-default": "#A78BFA",
-        "--accent-hover": "#C4B5FD",
-        "--accent-active": "#8B5CF6",
+        "--accent-default": "#78618A",
+        "--accent-hover": "#876D9B",
+        "--accent-active": "#655076",
         "--accent-subtle": "rgba(167, 139, 250, 0.18)",
         "--accent-border": "rgba(167, 139, 250, 0.30)",
         "--focus-ring": "#A78BFA",
         "--text-link": "#A78BFA",
-        "--text-on-accent": "#0B1220",
+        "--text-on-accent": "#FFFFFF",
       },
     },
   },
@@ -449,91 +446,3 @@ export const QREW_THEME_CONFIG: ThemeSystemConfig = {
     sharedFallbackSlug: "platform",
   },
 };
-
-const LEGACY_THEME_KEY = "qrew_ui_theme";
-const LEGACY_SECONDARY_KEY = "qrew_ui_secondary";
-const LEGACY_ACCENT_KEY = "qrew_ui_accent";
-const LEGACY_MIGRATED_FLAG = "qrew_theme_migrated_v1";
-
-const LEGACY_HEX_TO_PRESET: Record<string, string> = {
-  "#2563EB": "qrew-platform-blue",
-  "#7C3AED": "qrew-tenant-purple",
-  "#0F766E": "qrew-office-teal",
-  "#0D9488": "qrew-office-teal",
-  "#EA580C": "qrew-config-orange",
-  "#F97316": "qrew-config-orange",
-  "#059669": "emerald-canopy",
-};
-
-/**
- * One-time migration from legacy `qrew_ui_theme` / `qrew_ui_secondary` keys into `qrew_theme_store_v1`.
- */
-export function migrateLegacyQrewTheme(): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (window.localStorage.getItem(LEGACY_MIGRATED_FLAG)) return;
-    const existingStore = window.localStorage.getItem("qrew_theme_store_v1");
-    if (existingStore) {
-      window.localStorage.setItem(LEGACY_MIGRATED_FLAG, "1");
-      return;
-    }
-
-    const legacyTheme = window.localStorage.getItem(LEGACY_THEME_KEY);
-    const legacySecondary =
-      window.localStorage.getItem(LEGACY_SECONDARY_KEY) ||
-      window.localStorage.getItem(LEGACY_ACCENT_KEY);
-
-    if (!legacyTheme && (!legacySecondary || legacySecondary === "default")) {
-      window.localStorage.setItem(LEGACY_MIGRATED_FLAG, "1");
-      return;
-    }
-
-    const current = loadThemeStore("qrew-full", QREW_THEME_CONFIG);
-    let globalMode: ColorModePreference = current.globalMode;
-    if (legacyTheme === "light" || legacyTheme === "dark") {
-      globalMode = legacyTheme;
-    } else if (legacyTheme === "system") {
-      globalMode = "auto";
-    }
-
-    let globalPresetId = current.globalPresetId;
-    const customPresets = [...current.customPresets];
-    let rules = current.rules;
-
-    if (legacySecondary && legacySecondary !== "default") {
-      const mapped = LEGACY_HEX_TO_PRESET[legacySecondary.toUpperCase()];
-      if (mapped) {
-        globalPresetId = mapped;
-      } else {
-        const seed = colorToAccentSeed(legacySecondary);
-        if (seed) {
-          const customId = "custom-legacy-accent";
-          customPresets.push({
-            id: customId,
-            name: "Migrated Brand Accent",
-            description: `Migrated from legacy accent (${legacySecondary}).`,
-            isBuiltIn: false,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            seeds: {
-              accent: seed,
-              neutral: { hue: seed.hue, chroma: 0.01, contrast: "balanced" },
-              surfaceStyle: { radius: "rounded", shadow: "subtle", borderEmphasis: "normal" },
-            },
-          });
-          globalPresetId = customId;
-        }
-      }
-      rules = rules.map((r) => ({ ...r, enabled: false }));
-    }
-
-    saveThemeStore(
-      { ...current, globalMode, globalPresetId, customPresets, rules },
-      "qrew-full",
-      QREW_THEME_CONFIG
-    );
-    window.localStorage.setItem(LEGACY_MIGRATED_FLAG, "1");
-  } catch {
-    // Ignore storage errors
-  }
-}

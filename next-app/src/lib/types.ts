@@ -417,4 +417,5 @@ export type IconName =
   | "moreVertical"
   | "archive"
   | "sun"
-  | "moon";
+  | "moon"
+  | "palette";

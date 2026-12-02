@@ -351,6 +351,13 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
           icon: "settings",
           active: view === "platform-settings" || view === "platform-setting",
         },
+        {
+          label: "Theme Settings",
+          href: routes.superAdmin("theme-settings"),
+          icon: "palette",
+          active: view === "theme-settings" || view === "theme-customization",
+          dividerBefore: true,
+        },
       ],
       footerAction: {
         label: "← Platform Admin",

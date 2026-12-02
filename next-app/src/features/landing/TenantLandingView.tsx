@@ -2,17 +2,17 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
+import { useQrewTheme } from "@/components/providers/QrewThemeProvider";
 import { useShellLayout } from "@/components/providers/ShellLayoutProvider";
 import { useQrewStore } from "@/components/providers/StoreProvider";
 import { QrewIcon } from "@/components/ui/Icons";
 import { DEFAULT_CONTEXT_IDS, routes } from "@/lib/routes";
 import { getTenantDomain } from "@/lib/workspace-config";
-import { useTheme } from "@/theme/next";
 
 export function TenantLandingView({ tenantId }: { tenantId: string }) {
   const { store } = useQrewStore();
   const { setShellFlags } = useShellLayout();
-  const { resolvedMode, setGlobalMode, capabilities } = useTheme();
+  const { theme, governance, togglePersonalMode } = useQrewTheme();
 
   useEffect(() => {
     setShellFlags({ workspace: "tenant-landing", isLandingMode: true, isProfileMode: false });
@@ -23,9 +23,9 @@ export function TenantLandingView({ tenantId }: { tenantId: string }) {
   const domain = getTenantDomain(store, resolvedTenantId);
   const offices = store.getOfficesByTenant(resolvedTenantId);
   const members = store.getTenantMembers(resolvedTenantId);
-  const resolvedDark = resolvedMode === "dark";
+  const resolvedDark = theme.resolvedMode === "dark";
   const themeLabel = resolvedDark ? "Switch to Light Mode" : "Switch to Dark Mode";
-  const toggleTheme = () => setGlobalMode(resolvedDark ? "light" : "dark");
+  const toggleTheme = () => togglePersonalMode();
 
   return (
     <div className="landing-page">
@@ -85,7 +85,7 @@ export function TenantLandingView({ tenantId }: { tenantId: string }) {
             </div>
 
             <div className="landing-auth-buttons">
-              {capabilities.canSwitchMode ? (
+              {governance.effectiveFeatures.allowModeSwitch ? (
                 <button
                   type="button"
                   className="landing-theme-toggle"

@@ -176,6 +176,10 @@ export function resolveThemeForPath(params: {
   workspaceMatching?: WorkspaceMatchingConfig | ResolvedWorkspaceMatchingConfig | null;
   search?: string | null;
   sessionWorkspace?: string | null;
+  provisionedPresetsOverride?: ThemePreset[];
+  defaultPresetIdOverride?: string;
+  defaultModeOverride?: ColorModePreference;
+  capabilitiesOverride?: Partial<ThemeCapabilities>;
 }): ResolvedThemeResult {
   const {
     pathname,
@@ -186,6 +190,10 @@ export function resolveThemeForPath(params: {
     workspaceMatching,
     search,
     sessionWorkspace,
+    provisionedPresetsOverride,
+    defaultPresetIdOverride,
+    defaultModeOverride,
+    capabilitiesOverride,
   } = params;
 
   const resolvedWorkspace = extractWorkspaceSlug(
@@ -195,11 +203,18 @@ export function resolveThemeForPath(params: {
     sessionWorkspace
   );
 
-  const capabilities = entitlement
+  const baseCapabilities = entitlement
     ? deriveCapabilities(entitlement)
     : DEFAULT_FULL_CAPABILITIES;
+  const capabilities: ThemeCapabilities = capabilitiesOverride
+    ? { ...baseCapabilities, ...capabilitiesOverride }
+    : baseCapabilities;
 
-  const provisioned = entitlement ? entitlement.provisionedPresets : BUILT_IN_PRESETS;
+  const provisioned = provisionedPresetsOverride?.length
+    ? provisionedPresetsOverride
+    : entitlement
+    ? entitlement.provisionedPresets
+    : BUILT_IN_PRESETS;
 
   // Enforce tier-gated custom presets and strip raw token overrides if user lacks full-tokens tier
   const allowedCustomPresets = capabilities.canUseSeedBuilder
@@ -209,8 +224,9 @@ export function resolveThemeForPath(params: {
     : [];
 
   const allPresets = [...provisioned, ...allowedCustomPresets];
+  const effectiveDefaultPresetId = defaultPresetIdOverride ?? entitlement?.defaultPresetId;
   const fallbackPreset =
-    allPresets.find((p) => p.id === entitlement?.defaultPresetId) ??
+    allPresets.find((p) => p.id === effectiveDefaultPresetId) ??
     allPresets[0] ??
     BUILT_IN_PRESETS[0];
 
@@ -219,9 +235,10 @@ export function resolveThemeForPath(params: {
     return found ? { preset: found, found: true } : { preset: fallbackPreset, found: false };
   };
 
+  const effectiveDefaultMode = defaultModeOverride ?? entitlement?.defaultMode ?? state.globalMode;
   const baseModePreference: ColorModePreference = capabilities.canSwitchMode
     ? state.globalMode
-    : entitlement?.defaultMode ?? state.globalMode;
+    : effectiveDefaultMode;
 
   if (capabilities.canUseSeedBuilder && studioPreview?.active && studioPreview.preset) {
     const previewPreset = capabilities.canEditRawTokens
