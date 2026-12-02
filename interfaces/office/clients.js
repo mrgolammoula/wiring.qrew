@@ -14,6 +14,7 @@
     statusFilter: 'active', // 'active' | 'archived'
     sortBy: 'date_desc',
     hiddenCols: {},
+    colFilters: {},
     currentOfficeId: null,
     currentTenantId: null
   };
@@ -61,16 +62,25 @@
     const q = (state.searchTerm || '').trim().toLowerCase();
     const filtered = pool
       .filter(client => {
+        const dispDate = formatDisplayDate(client.createdAt);
+        const colVals = {
+          code: client.code || 'CLI-001',
+          name: client.name || '',
+          category: client.category || 'Shipping Agency',
+          contact: client.contactPerson || '—',
+          phone: client.phone || '—',
+          date: dispDate
+        };
+        if (!QrewUI.tableFilter.matches(colVals, state.colFilters)) return false;
         if (!q) return true;
-        const dispDate = formatDisplayDate(client.createdAt).toLowerCase();
-        return (client.name && client.name.toLowerCase().includes(q)) ||
-          (client.code && client.code.toLowerCase().includes(q)) ||
-          (client.category && client.category.toLowerCase().includes(q)) ||
-          (client.contactPerson && client.contactPerson.toLowerCase().includes(q)) ||
+        return colVals.name.toLowerCase().includes(q) ||
+          colVals.code.toLowerCase().includes(q) ||
+          colVals.category.toLowerCase().includes(q) ||
+          colVals.contact.toLowerCase().includes(q) ||
           (client.email && client.email.toLowerCase().includes(q)) ||
-          (client.phone && client.phone.toLowerCase().includes(q)) ||
+          colVals.phone.toLowerCase().includes(q) ||
           (client.createdAt && String(client.createdAt).toLowerCase().includes(q)) ||
-          dispDate.includes(q);
+          dispDate.toLowerCase().includes(q);
       })
       .sort((a, b) => {
         switch (state.sortBy) {
@@ -91,45 +101,52 @@
 
   const renderTableInner = (filteredClients) => {
     const isVis = (k) => !state.hiddenCols[k];
-    if (filteredClients.length === 0) {
-      return `
-        <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
-          <p style="font-size: 14px; margin: 0;">No clients found.</p>
-        </div>
-      `;
-    }
+    const tf = QrewUI.tableFilter;
+    const cf = state.colFilters;
+    const hl = (val, col) => tf.highlightMatch(val, (cf[col] && !cf[col].exclude && cf[col].value) ? cf[col].value : state.searchTerm);
+    const cellCls = (col) => `ut-cell-clickable${cf[col] && cf[col].value ? ' ut-cell-selected' : ''}`;
+
     return `
       <div class="ut-table-wrap">
         <table class="ut-table">
           <thead>
             <tr>
-              ${isVis('code') ? `<th style="width: 13%;">Client ID</th>` : ''}
-              ${isVis('name') ? `<th style="width: 23%;">Client Name</th>` : ''}
-              ${isVis('category') ? `<th style="width: 15%;">Category</th>` : ''}
-              ${isVis('contact') ? `<th style="width: 18%;">Contact Person</th>` : ''}
-              ${isVis('phone') ? `<th style="width: 14%;">Phone</th>` : ''}
-              ${isVis('date') ? `<th style="width: 11%;">Date</th>` : ''}
+              ${isVis('code') ? tf.renderTh('Client ID', 'code', cf, 'width: 13%;', 'cli') : ''}
+              ${isVis('name') ? tf.renderTh('Client Name', 'name', cf, 'width: 23%;', 'cli') : ''}
+              ${isVis('category') ? tf.renderTh('Category', 'category', cf, 'width: 15%;', 'cli') : ''}
+              ${isVis('contact') ? tf.renderTh('Contact Person', 'contact', cf, 'width: 18%;', 'cli') : ''}
+              ${isVis('phone') ? tf.renderTh('Phone', 'phone', cf, 'width: 14%;', 'cli') : ''}
+              ${isVis('date') ? tf.renderTh('Date', 'date', cf, 'width: 11%;', 'cli') : ''}
               ${isVis('action') ? `<th style="width: 6%; text-align: center;">Action</th>` : ''}
             </tr>
           </thead>
           <tbody>
-            ${filteredClients.map(client => `
-              <tr>
-                ${isVis('code') ? `<td><span class="ut-id-pill">${QrewUI.escapeHtml(client.code || 'CLI-001')}</span></td>` : ''}
-                ${isVis('name') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(client.name)}"><span class="ut-strong">${QrewUI.escapeHtml(client.name)}</span></td>` : ''}
-                ${isVis('category') ? `<td><span class="ut-cat-pill">${QrewUI.escapeHtml(client.category || 'Shipping Agency')}</span></td>` : ''}
-                ${isVis('contact') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${QrewUI.escapeHtml(client.contactPerson || '—')}</td>` : ''}
-                ${isVis('phone') ? `<td class="ut-date">${QrewUI.escapeHtml(client.phone || '—')}</td>` : ''}
-                ${isVis('date') ? `<td class="ut-date">${formatDisplayDate(client.createdAt)}</td>` : ''}
-                ${isVis('action') ? `
-                  <td style="text-align: center; padding: 10px;">
-                    <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteClientPrompt('${client.id}', '${QrewUI.escapeHtml(client.name)}')" title="Remove Client">
-                      ${QrewUI.getIcon('trash')}
-                    </button>
-                  </td>
-                ` : ''}
-              </tr>
-            `).join('')}
+            ${filteredClients.length === 0 ? `
+              <tr><td colspan="7" style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching clients found.</td></tr>
+            ` : filteredClients.map(client => {
+              const codeVal = client.code || 'CLI-001';
+              const catVal = client.category || 'Shipping Agency';
+              const contactVal = client.contactPerson || '—';
+              const phoneVal = client.phone || '—';
+              const dispDate = formatDisplayDate(client.createdAt);
+              return `
+                <tr>
+                  ${isVis('code') ? `<td class="${cellCls('code')}" data-filter-col="code" data-filter-val="${QrewUI.escapeHtml(codeVal)}"><span class="ut-id-pill">${hl(codeVal, 'code')}</span></td>` : ''}
+                  ${isVis('name') ? `<td class="${cellCls('name')}" data-filter-col="name" data-filter-val="${QrewUI.escapeHtml(client.name)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(client.name)}"><span class="ut-strong">${hl(client.name, 'name')}</span></td>` : ''}
+                  ${isVis('category') ? `<td class="${cellCls('category')}" data-filter-col="category" data-filter-val="${QrewUI.escapeHtml(catVal)}"><span class="ut-cat-pill">${hl(catVal, 'category')}</span></td>` : ''}
+                  ${isVis('contact') ? `<td class="${cellCls('contact')}" data-filter-col="contact" data-filter-val="${QrewUI.escapeHtml(contactVal)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${hl(contactVal, 'contact')}</td>` : ''}
+                  ${isVis('phone') ? `<td class="ut-date ${cellCls('phone')}" data-filter-col="phone" data-filter-val="${QrewUI.escapeHtml(phoneVal)}">${hl(phoneVal, 'phone')}</td>` : ''}
+                  ${isVis('date') ? `<td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>` : ''}
+                  ${isVis('action') ? `
+                    <td style="text-align: center; padding: 10px;">
+                      <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteClientPrompt('${client.id}', '${QrewUI.escapeHtml(client.name)}')" title="Remove Client">
+                        ${QrewUI.getIcon('trash')}
+                      </button>
+                    </td>
+                  ` : ''}
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -215,6 +232,9 @@
           </div>
         </div>
 
+        <!-- Reset Filters Bar -->
+        <div id="cli-reset-bar-wrap">${QrewUI.tableFilter.renderResetBar(state.colFilters, state.searchTerm, 'cli')}</div>
+
         <!-- Unified Table Card -->
         <div class="ut-card" id="clients-table-card">
           ${renderTableInner(filtered)}
@@ -226,13 +246,77 @@
   };
 
   const attachHandlers = () => {
-    const refreshTable = () => {
+    const bindResetBtn = () => {
+      const btn = document.getElementById('cli-reset-filters');
+      if (btn) {
+        btn.onclick = () => {
+          state.colFilters = {};
+          state.searchTerm = '';
+          const inp = document.getElementById('client-search-input');
+          if (inp) inp.value = '';
+          refreshTable();
+        };
+      }
+    };
+
+    const refreshTable = (focusCol = null, caretPos = null) => {
       const { pool, filtered } = getFilteredData();
       const card = document.getElementById('clients-table-card');
       const pill = document.getElementById('client-count-pill');
+      const resetWrap = document.getElementById('cli-reset-bar-wrap');
       if (card) card.innerHTML = renderTableInner(filtered);
       if (pill) pill.textContent = `Showing ${filtered.length} of ${pool.length} ${state.statusFilter} records`;
+      if (resetWrap) {
+        resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(state.colFilters, state.searchTerm, 'cli');
+        bindResetBtn();
+      }
+      if (focusCol && card) {
+        const inp = card.querySelector(`.ut-th-filter-input[data-col="${focusCol}"]`);
+        if (inp) {
+          inp.focus();
+          const pos = caretPos != null ? caretPos : inp.value.length;
+          inp.setSelectionRange(pos, pos);
+        }
+      }
     };
+
+    bindResetBtn();
+
+    QrewUI.tableFilter.bindTableEvents(document.getElementById('clients-table-card'), {
+      prefix: 'cli',
+      colFilters: state.colFilters,
+      onToggleCell: (col, val) => {
+        if (state.colFilters[col] && state.colFilters[col].value === val && !state.colFilters[col].exclude) {
+          delete state.colFilters[col];
+        } else {
+          state.colFilters[col] = { value: val, exclude: false };
+        }
+        refreshTable();
+      },
+      onEditFilter: (col, val, caret) => {
+        state.colFilters[col] = { value: val, exclude: !!(state.colFilters[col] && state.colFilters[col].exclude) };
+        refreshTable(col, caret);
+      },
+      onClearFilter: (col) => {
+        delete state.colFilters[col];
+        refreshTable();
+      },
+      onToggleExclude: (col) => {
+        if (state.colFilters[col]) {
+          state.colFilters[col].exclude = !state.colFilters[col].exclude;
+          refreshTable();
+        }
+      },
+      onToggleSort: (col) => {
+        const ascKey = `${col}_asc`;
+        const descKey = `${col}_desc`;
+        state.sortBy = state.sortBy === ascKey ? descKey : ascKey;
+        const opt = SORT_OPTIONS.find(o => o.key === state.sortBy);
+        const lbl = document.getElementById('client-sort-label');
+        if (lbl && opt) lbl.textContent = opt.label;
+        refreshTable();
+      }
+    });
 
     const closeDropdowns = (exceptMenu = null) => {
       document.querySelectorAll('.ut-dropdown-menu.open').forEach(m => {

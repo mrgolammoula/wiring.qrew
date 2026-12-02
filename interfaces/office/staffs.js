@@ -14,6 +14,7 @@
     statusFilter: 'active', // 'active' | 'archived'
     sortBy: 'date_desc',
     hiddenCols: {},
+    colFilters: {},
     currentOfficeId: null,
     currentTenantId: null
   };
@@ -58,15 +59,28 @@
     });
     const q = (state.searchTerm || '').trim().toLowerCase();
     const filtered = pool
+      .map((member, idx) => ({ ...member, _staffCode: `STF-${String(idx + 1).padStart(3, '0')}` }))
       .filter(member => {
+        const name = (member.user && member.user.name) ? member.user.name : 'Unknown User';
+        const email = (member.user && member.user.email) ? member.user.email : '';
+        const phone = (member.user && member.user.phone) ? member.user.phone : '—';
+        const role = member.officeRole || 'Office Staff';
+        const dept = member.department || 'General Operations';
+        const dispDate = formatDisplayDate(member.assignedAt);
+        const colVals = {
+          id: member._staffCode,
+          name,
+          role,
+          department: dept,
+          phone,
+          date: dispDate
+        };
+        if (!QrewUI.tableFilter.matches(colVals, state.colFilters)) return false;
         if (!q) return true;
-        const name = (member.user && member.user.name) ? member.user.name.toLowerCase() : '';
-        const email = (member.user && member.user.email) ? member.user.email.toLowerCase() : '';
-        const phone = (member.user && member.user.phone) ? member.user.phone.toLowerCase() : '';
-        const role = (member.officeRole || '').toLowerCase();
-        const dept = (member.department || '').toLowerCase();
-        const dispDate = formatDisplayDate(member.assignedAt).toLowerCase();
-        return name.includes(q) || email.includes(q) || phone.includes(q) || role.includes(q) || dept.includes(q) || dispDate.includes(q);
+        return name.toLowerCase().includes(q) || email.toLowerCase().includes(q) ||
+          phone.toLowerCase().includes(q) || role.toLowerCase().includes(q) ||
+          dept.toLowerCase().includes(q) || dispDate.toLowerCase().includes(q) ||
+          member._staffCode.toLowerCase().includes(q);
       })
       .sort((a, b) => {
         const nameA = (a.user && a.user.name) ? a.user.name : '';
@@ -87,41 +101,44 @@
 
   const renderTableInner = (filteredStaff) => {
     const isVis = (k) => !state.hiddenCols[k];
-    if (filteredStaff.length === 0) {
-      return `
-        <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
-          <p style="font-size: 14px; margin: 0;">No staff members found.</p>
-        </div>
-      `;
-    }
+    const tf = QrewUI.tableFilter;
+    const cf = state.colFilters;
+    const hl = (val, col) => tf.highlightMatch(val, (cf[col] && !cf[col].exclude && cf[col].value) ? cf[col].value : state.searchTerm);
+    const cellCls = (col) => `ut-cell-clickable${cf[col] && cf[col].value ? ' ut-cell-selected' : ''}`;
+
     return `
       <div class="ut-table-wrap">
         <table class="ut-table">
           <thead>
             <tr>
-              ${isVis('id') ? `<th style="width: 12%;">Staff ID</th>` : ''}
-              ${isVis('name') ? `<th style="width: 21%;">Staff Name</th>` : ''}
-              ${isVis('role') ? `<th style="width: 18%;">Role</th>` : ''}
-              ${isVis('department') ? `<th style="width: 18%;">Department</th>` : ''}
-              ${isVis('phone') ? `<th style="width: 14%;">Phone</th>` : ''}
-              ${isVis('date') ? `<th style="width: 11%;">Joined</th>` : ''}
+              ${isVis('id') ? tf.renderTh('Staff ID', 'id', cf, 'width: 12%;', 'stf') : ''}
+              ${isVis('name') ? tf.renderTh('Staff Name', 'name', cf, 'width: 21%;', 'stf') : ''}
+              ${isVis('role') ? tf.renderTh('Role', 'role', cf, 'width: 18%;', 'stf') : ''}
+              ${isVis('department') ? tf.renderTh('Department', 'department', cf, 'width: 18%;', 'stf') : ''}
+              ${isVis('phone') ? tf.renderTh('Phone', 'phone', cf, 'width: 14%;', 'stf') : ''}
+              ${isVis('date') ? tf.renderTh('Joined', 'date', cf, 'width: 11%;', 'stf') : ''}
               ${isVis('action') ? `<th style="width: 6%; text-align: center;">Action</th>` : ''}
             </tr>
           </thead>
           <tbody>
-            ${filteredStaff.map((member, idx) => {
+            ${filteredStaff.length === 0 ? `
+              <tr><td colspan="7" style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching staff members found.</td></tr>
+            ` : filteredStaff.map((member, idx) => {
               const user = member.user || {};
               const name = user.name || 'Unknown User';
               const phone = user.phone || '—';
-              const code = `STF-${String(idx + 1).padStart(3, '0')}`;
+              const role = member.officeRole || 'Office Staff';
+              const dept = member.department || 'General Operations';
+              const dispDate = formatDisplayDate(member.assignedAt);
+              const code = member._staffCode || `STF-${String(idx + 1).padStart(3, '0')}`;
               return `
                 <tr>
-                  ${isVis('id') ? `<td><span class="ut-id-pill">${code}</span></td>` : ''}
-                  ${isVis('name') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><span class="ut-strong">${QrewUI.escapeHtml(name)}</span></td>` : ''}
-                  ${isVis('role') ? `<td><span class="ut-cat-pill">${QrewUI.escapeHtml(member.officeRole || 'Office Staff')}</span></td>` : ''}
-                  ${isVis('department') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${QrewUI.escapeHtml(member.department || 'General Operations')}</td>` : ''}
-                  ${isVis('phone') ? `<td class="ut-date">${QrewUI.escapeHtml(phone)}</td>` : ''}
-                  ${isVis('date') ? `<td class="ut-date">${formatDisplayDate(member.assignedAt)}</td>` : ''}
+                  ${isVis('id') ? `<td class="${cellCls('id')}" data-filter-col="id" data-filter-val="${QrewUI.escapeHtml(code)}"><span class="ut-id-pill">${hl(code, 'id')}</span></td>` : ''}
+                  ${isVis('name') ? `<td class="${cellCls('name')}" data-filter-col="name" data-filter-val="${QrewUI.escapeHtml(name)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><span class="ut-strong">${hl(name, 'name')}</span></td>` : ''}
+                  ${isVis('role') ? `<td class="${cellCls('role')}" data-filter-col="role" data-filter-val="${QrewUI.escapeHtml(role)}"><span class="ut-cat-pill">${hl(role, 'role')}</span></td>` : ''}
+                  ${isVis('department') ? `<td class="${cellCls('department')}" data-filter-col="department" data-filter-val="${QrewUI.escapeHtml(dept)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${hl(dept, 'department')}</td>` : ''}
+                  ${isVis('phone') ? `<td class="ut-date ${cellCls('phone')}" data-filter-col="phone" data-filter-val="${QrewUI.escapeHtml(phone)}">${hl(phone, 'phone')}</td>` : ''}
+                  ${isVis('date') ? `<td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>` : ''}
                   ${isVis('action') ? `
                     <td style="text-align: center; padding: 10px;">
                       <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.removeStaffPrompt('${member.userId}', '${QrewUI.escapeHtml(name)}')" title="Remove Staff">
@@ -217,6 +234,9 @@
           </div>
         </div>
 
+        <!-- Reset Filters Bar -->
+        <div id="stf-reset-bar-wrap">${QrewUI.tableFilter.renderResetBar(state.colFilters, state.searchTerm, 'stf')}</div>
+
         <!-- Unified Table Card -->
         <div class="ut-card" id="staffs-table-card">
           ${renderTableInner(filtered)}
@@ -228,13 +248,78 @@
   };
 
   const attachHandlers = () => {
-    const refreshTable = () => {
+    const bindResetBtn = () => {
+      const btn = document.getElementById('stf-reset-filters');
+      if (btn) {
+        btn.onclick = () => {
+          state.colFilters = {};
+          state.searchTerm = '';
+          const inp = document.getElementById('staff-search-input');
+          if (inp) inp.value = '';
+          refreshTable();
+        };
+      }
+    };
+
+    const refreshTable = (focusCol = null, caretPos = null) => {
       const { pool, filtered } = getFilteredData();
       const card = document.getElementById('staffs-table-card');
       const pill = document.getElementById('staff-count-pill');
+      const resetWrap = document.getElementById('stf-reset-bar-wrap');
       if (card) card.innerHTML = renderTableInner(filtered);
       if (pill) pill.textContent = `Showing ${filtered.length} of ${pool.length} ${state.statusFilter === 'active' ? 'active' : 'on-leave'} records`;
+      if (resetWrap) {
+        resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(state.colFilters, state.searchTerm, 'stf');
+        bindResetBtn();
+      }
+      if (focusCol && card) {
+        const inp = card.querySelector(`.ut-th-filter-input[data-col="${focusCol}"]`);
+        if (inp) {
+          inp.focus();
+          const pos = caretPos != null ? caretPos : inp.value.length;
+          inp.setSelectionRange(pos, pos);
+        }
+      }
     };
+
+    bindResetBtn();
+
+    QrewUI.tableFilter.bindTableEvents(document.getElementById('staffs-table-card'), {
+      prefix: 'stf',
+      colFilters: state.colFilters,
+      onToggleCell: (col, val) => {
+        if (state.colFilters[col] && state.colFilters[col].value === val && !state.colFilters[col].exclude) {
+          delete state.colFilters[col];
+        } else {
+          state.colFilters[col] = { value: val, exclude: false };
+        }
+        refreshTable();
+      },
+      onEditFilter: (col, val, caret) => {
+        state.colFilters[col] = { value: val, exclude: !!(state.colFilters[col] && state.colFilters[col].exclude) };
+        refreshTable(col, caret);
+      },
+      onClearFilter: (col) => {
+        delete state.colFilters[col];
+        refreshTable();
+      },
+      onToggleExclude: (col) => {
+        if (state.colFilters[col]) {
+          state.colFilters[col].exclude = !state.colFilters[col].exclude;
+          refreshTable();
+        }
+      },
+      onToggleSort: (col) => {
+        const sortCol = col === 'department' ? 'dept' : col;
+        const ascKey = `${sortCol}_asc`;
+        const descKey = `${sortCol}_desc`;
+        state.sortBy = state.sortBy === ascKey ? descKey : ascKey;
+        const opt = SORT_OPTIONS.find(o => o.key === state.sortBy);
+        const lbl = document.getElementById('staff-sort-label');
+        if (lbl && opt) lbl.textContent = opt.label;
+        refreshTable();
+      }
+    });
 
     const closeDropdowns = (exceptMenu = null) => {
       document.querySelectorAll('.ut-dropdown-menu.open').forEach(m => {

@@ -300,6 +300,128 @@ const QrewUI = (() => {
       .replace(/'/g, '&#039;');
   };
 
+  // Shared Click-to-Filter Table Utilities
+  const tableFilter = {
+    highlightMatch(text, term) {
+      const safe = escapeHtml(text == null ? '' : String(text));
+      const q = (term || '').trim();
+      if (!q) return safe;
+      const escapedQ = escapeHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (!escapedQ) return safe;
+      try {
+        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="ut-match-hl">$1</mark>');
+      } catch (e) {
+        return safe;
+      }
+    },
+
+    matches(colValues, colFilters) {
+      if (!colFilters) return true;
+      for (const key of Object.keys(colFilters)) {
+        const f = colFilters[key];
+        if (!f || !f.value || !String(f.value).trim()) continue;
+        const target = String(colValues[key] == null ? '' : colValues[key]).toLowerCase();
+        const needle = String(f.value).trim().toLowerCase();
+        const isMatch = target.includes(needle);
+        if (f.exclude ? isMatch : !isMatch) return false;
+      }
+      return true;
+    },
+
+    hasActive(colFilters, globalSearch = '') {
+      if (globalSearch && String(globalSearch).trim()) return true;
+      if (!colFilters) return false;
+      return Object.keys(colFilters).some(k => colFilters[k] && String(colFilters[k].value || '').trim() !== '');
+    },
+
+    renderTh(label, colKey, colFilters, widthStyle, prefix) {
+      const f = colFilters && colFilters[colKey];
+      if (!f) {
+        return `<th style="${widthStyle}">${escapeHtml(label)}</th>`;
+      }
+      const val = escapeHtml(f.value || '');
+      const excludeCls = f.exclude ? 'active' : '';
+      return `
+        <th style="${widthStyle}; padding: 8px 10px;">
+          <div class="ut-th-filter-bar" data-prefix="${prefix}" data-col="${colKey}">
+            <span class="ut-th-search-badge" title="Filtering ${escapeHtml(label)}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <span class="ut-th-filter-input-wrap">
+              <input type="text" class="ut-th-filter-input" data-prefix="${prefix}" data-col="${colKey}" value="${val}" placeholder="${escapeHtml(label)}">
+              <button type="button" class="ut-th-clear-btn" data-prefix="${prefix}" data-col="${colKey}" title="Clear filter">&times;</button>
+            </span>
+            <button type="button" class="ut-th-icon-btn ut-th-exclude-btn ${excludeCls}" data-prefix="${prefix}" data-col="${colKey}" title="${f.exclude ? 'Excluding matches (click to include)' : 'Exclude matches'}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            </button>
+            <button type="button" class="ut-th-icon-btn ut-th-sort-btn" data-prefix="${prefix}" data-col="${colKey}" title="Toggle sort on ${escapeHtml(label)}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+            </button>
+          </div>
+        </th>
+      `;
+    },
+
+    renderResetBar(colFilters, globalSearch, prefix) {
+      if (!this.hasActive(colFilters, globalSearch)) return '';
+      return `
+        <div class="ut-reset-bar" id="${prefix}-reset-bar">
+          <button type="button" class="ut-reset-btn" id="${prefix}-reset-filters">
+            <span>Reset Filters</span>
+            <span style="font-size: 14px; line-height: 1;">&times;</span>
+          </button>
+        </div>
+      `;
+    },
+
+    bindTableEvents(containerEl, { prefix, colFilters, onToggleCell, onEditFilter, onClearFilter, onToggleExclude, onToggleSort }) {
+      if (!containerEl) return;
+
+      // Cell click-to-filter (delegated so it always works after re-render)
+      containerEl.onclick = (e) => {
+        // Ignore clicks on buttons, inputs, links inside cells
+        if (e.target.closest('button, input, select, a, .ut-th-filter-bar')) {
+          const clearBtn = e.target.closest('.ut-th-clear-btn');
+          if (clearBtn && clearBtn.dataset.prefix === prefix) {
+            e.stopPropagation();
+            if (onClearFilter) onClearFilter(clearBtn.dataset.col);
+            return;
+          }
+          const exclBtn = e.target.closest('.ut-th-exclude-btn');
+          if (exclBtn && exclBtn.dataset.prefix === prefix) {
+            e.stopPropagation();
+            if (onToggleExclude) onToggleExclude(exclBtn.dataset.col);
+            return;
+          }
+          const sortBtn = e.target.closest('.ut-th-sort-btn');
+          if (sortBtn && sortBtn.dataset.prefix === prefix) {
+            e.stopPropagation();
+            if (onToggleSort) onToggleSort(sortBtn.dataset.col);
+            return;
+          }
+          return;
+        }
+
+        const td = e.target.closest('td[data-filter-col]');
+        if (td && onToggleCell) {
+          const col = td.dataset.filterCol;
+          const val = td.dataset.filterVal || '';
+          if (col && val) {
+            onToggleCell(col, val);
+          }
+        }
+      };
+
+      // Inline header filter input typing
+      containerEl.oninput = (e) => {
+        const inp = e.target.closest('.ut-th-filter-input');
+        if (inp && inp.dataset.prefix === prefix && onEditFilter) {
+          onEditFilter(inp.dataset.col, inp.value, inp.selectionStart);
+        }
+      };
+    }
+  };
+
   return {
     getIcon,
     statusBadge,
@@ -311,7 +433,8 @@ const QrewUI = (() => {
     confirmDialog,
     resetConfirmPreferences,
     emptyState,
-    escapeHtml
+    escapeHtml,
+    tableFilter
   };
 })();
 

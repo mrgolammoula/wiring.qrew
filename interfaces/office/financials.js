@@ -21,6 +21,8 @@
     reqSortBy: 'date_desc',
     expHiddenCols: {},
     reqHiddenCols: {},
+    expColFilters: {},
+    reqColFilters: {},
     editingAmountReqId: null,
     currentOfficeId: null,
     currentTenantId: null
@@ -115,16 +117,25 @@
     const q = (state.searchTerm || '').trim().toLowerCase();
     return expenses
       .filter(exp => {
+        const amtStr = formatMoney(exp.amount, '$');
+        const dispDate = formatDisplayDate(exp.date);
+        const colVals = {
+          file: exp.fileProject || '',
+          spentBy: exp.spentBy || '',
+          category: exp.category || '',
+          description: exp.description || '',
+          date: dispDate,
+          amount: amtStr
+        };
+        if (!QrewUI.tableFilter.matches(colVals, state.expColFilters)) return false;
         if (!q) return true;
-        const amtStr = formatMoney(exp.amount, '$').toLowerCase();
         const rawAmt = String(exp.amount || '').toLowerCase();
-        const dispDate = formatDisplayDate(exp.date).toLowerCase();
-        return (exp.fileProject && exp.fileProject.toLowerCase().includes(q)) ||
-          (exp.spentBy && exp.spentBy.toLowerCase().includes(q)) ||
-          (exp.category && exp.category.toLowerCase().includes(q)) ||
-          (exp.description && exp.description.toLowerCase().includes(q)) ||
+        return colVals.file.toLowerCase().includes(q) ||
+          colVals.spentBy.toLowerCase().includes(q) ||
+          colVals.category.toLowerCase().includes(q) ||
+          colVals.description.toLowerCase().includes(q) ||
           (exp.date && String(exp.date).toLowerCase().includes(q)) ||
-          dispDate.includes(q) || amtStr.includes(q) || rawAmt.includes(q);
+          dispDate.toLowerCase().includes(q) || amtStr.toLowerCase().includes(q) || rawAmt.includes(q);
       })
       .sort((a, b) => {
         switch (state.expSortBy) {
@@ -146,18 +157,26 @@
     const q = (state.reqSearchTerm || '').trim().toLowerCase();
     return requisitions
       .filter(req => {
+        const amtStr = formatMoney(req.amount, '$');
+        const dispDate = formatDisplayDate(req.date);
+        const colVals = {
+          file: req.fileProject || 'General Operations',
+          requestedBy: req.requestedBy || '',
+          date: dispDate,
+          status: (req.status === 'Accepted' ? 'Approved' : (req.status || 'Pending')),
+          amount: amtStr
+        };
+        if (!QrewUI.tableFilter.matches(colVals, state.reqColFilters)) return false;
         if (!q) return true;
-        const amtStr = formatMoney(req.amount, '$').toLowerCase();
         const rawAmt = String(req.amount || '').toLowerCase();
-        const dispDate = formatDisplayDate(req.date).toLowerCase();
-        return (req.fileProject && req.fileProject.toLowerCase().includes(q)) ||
-          (req.requestedBy && req.requestedBy.toLowerCase().includes(q)) ||
+        return colVals.file.toLowerCase().includes(q) ||
+          colVals.requestedBy.toLowerCase().includes(q) ||
           (req.requisitionNo && req.requisitionNo.toLowerCase().includes(q)) ||
           (req.purpose && req.purpose.toLowerCase().includes(q)) ||
           (req.category && req.category.toLowerCase().includes(q)) ||
-          (req.status && req.status.toLowerCase().includes(q)) ||
+          colVals.status.toLowerCase().includes(q) ||
           (req.date && String(req.date).toLowerCase().includes(q)) ||
-          dispDate.includes(q) || amtStr.includes(q) || rawAmt.includes(q);
+          dispDate.toLowerCase().includes(q) || amtStr.toLowerCase().includes(q) || rawAmt.includes(q);
       })
       .sort((a, b) => {
         switch (state.reqSortBy) {
@@ -177,65 +196,69 @@
 
   const renderExpensesTableInner = (filteredExpenses) => {
     const expVis = (k) => !state.expHiddenCols[k];
-    if (filteredExpenses.length === 0) {
-      return `
-        <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
-          <p style="font-size: 14px; margin: 0; color: var(--color-text-muted);">No expenses found.</p>
-        </div>
-      `;
-    }
+    const tf = QrewUI.tableFilter;
+    const cf = state.expColFilters;
+    const hl = (val, col) => tf.highlightMatch(val, (cf[col] && !cf[col].exclude && cf[col].value) ? cf[col].value : state.searchTerm);
+    const cellCls = (col) => `ut-cell-clickable${cf[col] && cf[col].value ? ' ut-cell-selected' : ''}`;
+
     return `
       <div class="ut-table-wrap">
         <table class="ut-table">
           <thead>
             <tr>
-              ${expVis('file') ? `<th style="width: 21%;">File</th>` : ''}
-              ${expVis('spentBy') ? `<th style="width: 14%;">Spent By</th>` : ''}
-              ${expVis('category') ? `<th style="width: 16%;">Category</th>` : ''}
-              ${expVis('description') ? `<th style="width: 21%;">Description</th>` : ''}
-              ${expVis('date') ? `<th style="width: 12%;">Date & Time</th>` : ''}
-              ${expVis('amount') ? `<th style="width: 10%;">Amount</th>` : ''}
+              ${expVis('file') ? tf.renderTh('File', 'file', cf, 'width: 21%;', 'exp') : ''}
+              ${expVis('spentBy') ? tf.renderTh('Spent By', 'spentBy', cf, 'width: 14%;', 'exp') : ''}
+              ${expVis('category') ? tf.renderTh('Category', 'category', cf, 'width: 16%;', 'exp') : ''}
+              ${expVis('description') ? tf.renderTh('Description', 'description', cf, 'width: 21%;', 'exp') : ''}
+              ${expVis('date') ? tf.renderTh('Date & Time', 'date', cf, 'width: 12%;', 'exp') : ''}
+              ${expVis('amount') ? tf.renderTh('Amount', 'amount', cf, 'width: 10%;', 'exp') : ''}
               ${expVis('action') ? `<th style="width: 6%; text-align: center;">Action</th>` : ''}
             </tr>
           </thead>
           <tbody>
-            ${filteredExpenses.map(exp => `
-              <tr>
-                ${expVis('file') ? `
-                  <td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(exp.fileProject)}">
-                    <span class="ut-strong">${QrewUI.escapeHtml(exp.fileProject)}</span>
-                  </td>
-                ` : ''}
-                ${expVis('spentBy') ? `
-                  <td style="white-space: nowrap;">
-                    <span class="ut-strong">${QrewUI.escapeHtml(exp.spentBy)}</span>
-                  </td>
-                ` : ''}
-                ${expVis('category') ? `
-                  <td style="white-space: nowrap;">
-                    <span class="ut-cat-pill">${QrewUI.escapeHtml(exp.category)}</span>
-                  </td>
-                ` : ''}
-                ${expVis('description') ? `
-                  <td style="color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(exp.description)}">
-                    ${QrewUI.escapeHtml(exp.description)}
-                  </td>
-                ` : ''}
-                ${expVis('date') ? `
-                  <td class="ut-date">${formatDisplayDate(exp.date)}</td>
-                ` : ''}
-                ${expVis('amount') ? `
-                  <td class="ut-amount">${formatMoney(exp.amount, '$')}</td>
-                ` : ''}
-                ${expVis('action') ? `
-                  <td style="text-align: center; padding: 10px;">
-                    <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteExpensePrompt('${exp.id}')" title="Delete Expense">
-                      ${QrewUI.getIcon('trash')}
-                    </button>
-                  </td>
-                ` : ''}
-              </tr>
-            `).join('')}
+            ${filteredExpenses.length === 0 ? `
+              <tr><td colspan="7" style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching expenses found.</td></tr>
+            ` : filteredExpenses.map(exp => {
+              const dispDate = formatDisplayDate(exp.date);
+              const amtStr = formatMoney(exp.amount, '$');
+              return `
+                <tr>
+                  ${expVis('file') ? `
+                    <td class="${cellCls('file')}" data-filter-col="file" data-filter-val="${QrewUI.escapeHtml(exp.fileProject)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="Click to filter by ${QrewUI.escapeHtml(exp.fileProject)}">
+                      <span class="ut-strong">${hl(exp.fileProject, 'file')}</span>
+                    </td>
+                  ` : ''}
+                  ${expVis('spentBy') ? `
+                    <td class="${cellCls('spentBy')}" data-filter-col="spentBy" data-filter-val="${QrewUI.escapeHtml(exp.spentBy)}" style="white-space: nowrap;" title="Click to filter by ${QrewUI.escapeHtml(exp.spentBy)}">
+                      <span class="ut-strong">${hl(exp.spentBy, 'spentBy')}</span>
+                    </td>
+                  ` : ''}
+                  ${expVis('category') ? `
+                    <td class="${cellCls('category')}" data-filter-col="category" data-filter-val="${QrewUI.escapeHtml(exp.category)}" style="white-space: nowrap;" title="Click to filter by ${QrewUI.escapeHtml(exp.category)}">
+                      <span class="ut-cat-pill">${hl(exp.category, 'category')}</span>
+                    </td>
+                  ` : ''}
+                  ${expVis('description') ? `
+                    <td class="${cellCls('description')}" data-filter-col="description" data-filter-val="${QrewUI.escapeHtml(exp.description)}" style="color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="Click to filter by ${QrewUI.escapeHtml(exp.description)}">
+                      ${hl(exp.description, 'description')}
+                    </td>
+                  ` : ''}
+                  ${expVis('date') ? `
+                    <td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}" title="Click to filter by ${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>
+                  ` : ''}
+                  ${expVis('amount') ? `
+                    <td class="ut-amount ${cellCls('amount')}" data-filter-col="amount" data-filter-val="${QrewUI.escapeHtml(amtStr)}" title="Click to filter by ${QrewUI.escapeHtml(amtStr)}">${hl(amtStr, 'amount')}</td>
+                  ` : ''}
+                  ${expVis('action') ? `
+                    <td style="text-align: center; padding: 10px;">
+                      <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteExpensePrompt('${exp.id}')" title="Delete Expense">
+                        ${QrewUI.getIcon('trash')}
+                      </button>
+                    </td>
+                  ` : ''}
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -244,98 +267,104 @@
 
   const renderRequisitionsTableInner = (filteredRequisitions) => {
     const reqVis = (k) => !state.reqHiddenCols[k];
-    if (filteredRequisitions.length === 0) {
-      return `
-        <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
-          <p style="font-size: 14px; margin: 0; color: var(--color-text-muted);">No requisitions found.</p>
-        </div>
-      `;
-    }
+    const tf = QrewUI.tableFilter;
+    const cf = state.reqColFilters;
+    const hl = (val, col) => tf.highlightMatch(val, (cf[col] && !cf[col].exclude && cf[col].value) ? cf[col].value : state.reqSearchTerm);
+    const cellCls = (col) => `ut-cell-clickable${cf[col] && cf[col].value ? ' ut-cell-selected' : ''}`;
+
     return `
       <div class="ut-table-wrap">
         <table class="ut-table">
           <thead>
             <tr>
-              ${reqVis('file') ? `<th style="width: 24%;">File</th>` : ''}
-              ${reqVis('requestedBy') ? `<th style="width: 18%;">Requested BY</th>` : ''}
-              ${reqVis('date') ? `<th style="width: 12%;">Date</th>` : ''}
-              ${reqVis('status') ? `<th style="width: 12%;">Status</th>` : ''}
-              ${reqVis('amount') ? `<th style="width: 13%;">Amount</th>` : ''}
+              ${reqVis('file') ? tf.renderTh('File', 'file', cf, 'width: 24%;', 'req') : ''}
+              ${reqVis('requestedBy') ? tf.renderTh('Requested BY', 'requestedBy', cf, 'width: 18%;', 'req') : ''}
+              ${reqVis('date') ? tf.renderTh('Date', 'date', cf, 'width: 12%;', 'req') : ''}
+              ${reqVis('status') ? tf.renderTh('Status', 'status', cf, 'width: 12%;', 'req') : ''}
+              ${reqVis('amount') ? tf.renderTh('Amount', 'amount', cf, 'width: 13%;', 'req') : ''}
               ${reqVis('action') ? `<th style="width: 21%;">Action</th>` : ''}
             </tr>
           </thead>
           <tbody>
-            ${filteredRequisitions.map(req => `
-              <tr>
-                ${reqVis('file') ? `
-                  <td style="overflow: hidden;">
-                    <div class="ut-strong" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${QrewUI.escapeHtml(req.fileProject || 'General Operations')}">
-                      ${QrewUI.escapeHtml(req.fileProject || 'General Operations')}
-                    </div>
-                    <div style="font-size: 11px; color: var(--color-text-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${QrewUI.escapeHtml(req.purpose || req.category)}">
-                      ${QrewUI.escapeHtml(req.purpose || req.category)}
-                    </div>
-                  </td>
-                ` : ''}
-                ${reqVis('requestedBy') ? `
-                  <td style="white-space: nowrap;">
-                    <div class="ut-strong">${QrewUI.escapeHtml(req.requestedBy)}</div>
-                    <div style="margin-top: 2px;"><span class="ut-id-pill" style="padding: 2px 7px; font-size: 10.5px;">${QrewUI.escapeHtml(req.requisitionNo)}</span></div>
-                  </td>
-                ` : ''}
-                ${reqVis('date') ? `
-                  <td class="ut-date">${formatDisplayDate(req.date)}</td>
-                ` : ''}
-                ${reqVis('status') ? `
-                  <td style="white-space: nowrap;">${getRequisitionBadge(req.status)}</td>
-                ` : ''}
-                ${reqVis('amount') ? `
-                  <td class="ut-amount">
-                    ${state.editingAmountReqId === req.id ? `
-                      <div style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
-                        <input type="number" step="0.01" min="0.01" id="inline-req-amount-${req.id}" value="${req.amount}" onkeydown="if(event.key==='Enter'){Qrew.views.office.saveInlineRequisitionAmount('${req.id}');}else if(event.key==='Escape'){Qrew.views.office.cancelInlineRequisitionAmount();}" style="width: 84px; padding: 3px 6px; font-size: 12.5px; font-weight: 700; font-family: inherit; border: 1px solid #059669; border-radius: 5px; outline: none; background: #FFFFFF; color: var(--color-text-primary);">
-                        <button type="button" onclick="Qrew.views.office.saveInlineRequisitionAmount('${req.id}')" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 3px 8px; font-size: 11.5px; font-weight: 600; border-radius: 5px; cursor: pointer; white-space: nowrap;">OK</button>
+            ${filteredRequisitions.length === 0 ? `
+              <tr><td colspan="6" style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching requisitions found.</td></tr>
+            ` : filteredRequisitions.map(req => {
+              const fileVal = req.fileProject || 'General Operations';
+              const dispDate = formatDisplayDate(req.date);
+              const statusVal = req.status === 'Accepted' ? 'Approved' : (req.status || 'Pending');
+              const amtStr = formatMoney(req.amount, '$');
+              return `
+                <tr>
+                  ${reqVis('file') ? `
+                    <td class="${cellCls('file')}" data-filter-col="file" data-filter-val="${QrewUI.escapeHtml(fileVal)}" style="overflow: hidden;" title="Click to filter by ${QrewUI.escapeHtml(fileVal)}">
+                      <div class="ut-strong" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${hl(fileVal, 'file')}
                       </div>
-                    ` : `
-                      <div style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
-                        <span>${formatMoney(req.amount)}</span>
-                        ${(req.status === 'Pending' || req.status === 'Approved' || req.status === 'Accepted') ? `
-                          <button type="button" onclick="Qrew.views.office.startInlineEditRequisitionAmount('${req.id}')" title="Edit Amount" style="background: transparent; border: none; padding: 3px; cursor: pointer; color: var(--color-text-muted, #64748B); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; transition: color 0.15s ease, background-color 0.15s ease;" onmouseover="this.style.color='#059669';this.style.backgroundColor='#ECFDF5'" onmouseout="this.style.color='var(--color-text-muted, #64748B)';this.style.backgroundColor='transparent'">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      <div style="font-size: 11px; color: var(--color-text-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${QrewUI.escapeHtml(req.purpose || req.category)}
+                      </div>
+                    </td>
+                  ` : ''}
+                  ${reqVis('requestedBy') ? `
+                    <td class="${cellCls('requestedBy')}" data-filter-col="requestedBy" data-filter-val="${QrewUI.escapeHtml(req.requestedBy)}" style="white-space: nowrap;" title="Click to filter by ${QrewUI.escapeHtml(req.requestedBy)}">
+                      <div class="ut-strong">${hl(req.requestedBy, 'requestedBy')}</div>
+                      <div style="margin-top: 2px;"><span class="ut-id-pill" style="padding: 2px 7px; font-size: 10.5px;">${QrewUI.escapeHtml(req.requisitionNo)}</span></div>
+                    </td>
+                  ` : ''}
+                  ${reqVis('date') ? `
+                    <td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}" title="Click to filter by ${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>
+                  ` : ''}
+                  ${reqVis('status') ? `
+                    <td class="${cellCls('status')}" data-filter-col="status" data-filter-val="${QrewUI.escapeHtml(statusVal)}" style="white-space: nowrap;" title="Click to filter by ${QrewUI.escapeHtml(statusVal)}">${getRequisitionBadge(req.status)}</td>
+                  ` : ''}
+                  ${reqVis('amount') ? `
+                    <td class="ut-amount ${state.editingAmountReqId === req.id ? '' : cellCls('amount')}" ${state.editingAmountReqId === req.id ? '' : `data-filter-col="amount" data-filter-val="${QrewUI.escapeHtml(amtStr)}" title="Click to filter by ${QrewUI.escapeHtml(amtStr)}"`}>
+                      ${state.editingAmountReqId === req.id ? `
+                        <div style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+                          <input type="number" step="0.01" min="0.01" id="inline-req-amount-${req.id}" value="${req.amount}" onkeydown="if(event.key==='Enter'){Qrew.views.office.saveInlineRequisitionAmount('${req.id}');}else if(event.key==='Escape'){Qrew.views.office.cancelInlineRequisitionAmount();}" style="width: 84px; padding: 3px 6px; font-size: 12.5px; font-weight: 700; font-family: inherit; border: 1px solid #059669; border-radius: 5px; outline: none; background: #FFFFFF; color: var(--color-text-primary);">
+                          <button type="button" onclick="Qrew.views.office.saveInlineRequisitionAmount('${req.id}')" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 3px 8px; font-size: 11.5px; font-weight: 600; border-radius: 5px; cursor: pointer; white-space: nowrap;">OK</button>
+                        </div>
+                      ` : `
+                        <div style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                          <span>${hl(amtStr, 'amount')}</span>
+                          ${(req.status === 'Pending' || req.status === 'Approved' || req.status === 'Accepted') ? `
+                            <button type="button" onclick="event.stopPropagation(); Qrew.views.office.startInlineEditRequisitionAmount('${req.id}')" title="Edit Amount" style="background: transparent; border: none; padding: 3px; cursor: pointer; color: var(--color-text-muted, #64748B); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; transition: color 0.15s ease, background-color 0.15s ease;" onmouseover="this.style.color='#059669';this.style.backgroundColor='#ECFDF5'" onmouseout="this.style.color='var(--color-text-muted, #64748B)';this.style.backgroundColor='transparent'">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            </button>
+                          ` : ''}
+                        </div>
+                      `}
+                    </td>
+                  ` : ''}
+                  ${reqVis('action') ? `
+                    <td style="white-space: nowrap;">
+                      <div style="display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;">
+                        ${req.status === 'Pending' ? `
+                          <button class="btn" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directAcceptRequisition('${req.id}')" title="Approve Requisition">
+                            Approve
                           </button>
+                          <button class="btn btn-danger-light" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directRejectRequisition('${req.id}')" title="Reject Requisition">
+                            Reject
+                          </button>
+                        ` : (req.status === 'Approved' || req.status === 'Accepted') ? `
+                          <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap; cursor: pointer;" onclick="Qrew.views.office.directDisburseRequisition('${req.id}')" title="Disburse Funds and Credit Staff Wallet">
+                            Disbursed
+                          </button>
+                        ` : req.status === 'Disbursed' ? `
+                          <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500; white-space: nowrap;">
+                            Disbursed
+                          </span>
+                        ` : req.status === 'Rejected' ? `
+                          <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500; white-space: nowrap;">
+                            Rejected
+                          </span>
                         ` : ''}
                       </div>
-                    `}
-                  </td>
-                ` : ''}
-                ${reqVis('action') ? `
-                  <td style="white-space: nowrap;">
-                    <div style="display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;">
-                      ${req.status === 'Pending' ? `
-                        <button class="btn" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directAcceptRequisition('${req.id}')" title="Approve Requisition">
-                          Approve
-                        </button>
-                        <button class="btn btn-danger-light" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directRejectRequisition('${req.id}')" title="Reject Requisition">
-                          Reject
-                        </button>
-                      ` : (req.status === 'Approved' || req.status === 'Accepted') ? `
-                        <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap; cursor: pointer;" onclick="Qrew.views.office.directDisburseRequisition('${req.id}')" title="Disburse Funds and Credit Staff Wallet">
-                          Disbursed
-                        </button>
-                      ` : req.status === 'Disbursed' ? `
-                        <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500; white-space: nowrap;">
-                          Disbursed
-                        </span>
-                      ` : req.status === 'Rejected' ? `
-                        <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500; white-space: nowrap;">
-                          Rejected
-                        </span>
-                      ` : ''}
-                    </div>
-                  </td>
-                ` : ''}
-              </tr>
-            `).join('')}
+                    </td>
+                  ` : ''}
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -487,6 +516,7 @@
 
         <!-- TAB 1: EXPENSES TABLE (Unified Table Format) -->
         <div id="content-expenses" style="${state.activeTab === 'expenses' ? 'display:block;' : 'display:none;'}">
+          <div id="exp-reset-bar-wrap">${QrewUI.tableFilter.renderResetBar(state.expColFilters, state.searchTerm, 'exp')}</div>
           <div class="ut-card" id="expenses-table-card">
             ${renderExpensesTableInner(filteredExpenses)}
           </div>
@@ -494,6 +524,7 @@
 
         <!-- TAB 2: REQUISITIONS TABLE (Unified Table Format) -->
         <div id="content-requisitions" style="${state.activeTab === 'requisitions' ? 'display:block;' : 'display:none;'}">
+          <div id="req-reset-bar-wrap">${QrewUI.tableFilter.renderResetBar(state.reqColFilters, state.reqSearchTerm, 'req')}</div>
           <div class="ut-card" id="requisitions-table-card">
             ${renderRequisitionsTableInner(filteredRequisitions)}
           </div>
@@ -585,24 +616,159 @@
       requestFundsBtn.onclick = () => openRequestFundsModal();
     }
 
-    // Helpers to live-refresh only table + count (keeps search focus & open View menu intact!)
-    const refreshExpensesTable = () => {
+    // Helpers to live-refresh only table + count + reset bar (keeps search focus & open View menu intact!)
+    const bindResetBtn = (prefix, onReset) => {
+      const btn = document.getElementById(`${prefix}-reset-filters`);
+      if (btn) btn.onclick = onReset;
+    };
+
+    const refreshExpensesTable = (focusCol = null, caretPos = null) => {
       const expenses = QrewStore.getOfficeExpenses(state.currentOfficeId);
       const filtered = getFilteredExpenses(expenses);
       const card = document.getElementById('expenses-table-card');
       const pill = document.getElementById('exp-count-pill');
+      const resetWrap = document.getElementById('exp-reset-bar-wrap');
       if (card) card.innerHTML = renderExpensesTableInner(filtered);
       if (pill) pill.textContent = `Showing ${filtered.length} of ${expenses.length} active records`;
+      if (resetWrap) {
+        resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(state.expColFilters, state.searchTerm, 'exp');
+        bindResetBtn('exp', () => {
+          state.expColFilters = {};
+          state.searchTerm = '';
+          const inp = document.getElementById('exp-search-input');
+          if (inp) inp.value = '';
+          refreshExpensesTable();
+        });
+      }
+      if (focusCol && card) {
+        const inp = card.querySelector(`.ut-th-filter-input[data-col="${focusCol}"]`);
+        if (inp) {
+          inp.focus();
+          const pos = caretPos != null ? caretPos : inp.value.length;
+          inp.setSelectionRange(pos, pos);
+        }
+      }
     };
 
-    const refreshRequisitionsTable = () => {
+    const refreshRequisitionsTable = (focusCol = null, caretPos = null) => {
       const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
       const filtered = getFilteredRequisitions(requisitions);
       const card = document.getElementById('requisitions-table-card');
       const pill = document.getElementById('req-count-pill');
+      const resetWrap = document.getElementById('req-reset-bar-wrap');
       if (card) card.innerHTML = renderRequisitionsTableInner(filtered);
       if (pill) pill.textContent = `Showing ${filtered.length} of ${requisitions.length} active records`;
+      if (resetWrap) {
+        resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(state.reqColFilters, state.reqSearchTerm, 'req');
+        bindResetBtn('req', () => {
+          state.reqColFilters = {};
+          state.reqSearchTerm = '';
+          const inp = document.getElementById('req-search-input');
+          if (inp) inp.value = '';
+          refreshRequisitionsTable();
+        });
+      }
+      if (focusCol && card) {
+        const inp = card.querySelector(`.ut-th-filter-input[data-col="${focusCol}"]`);
+        if (inp) {
+          inp.focus();
+          const pos = caretPos != null ? caretPos : inp.value.length;
+          inp.setSelectionRange(pos, pos);
+        }
+      }
     };
+
+    // Bind initial Reset Filters buttons & click-to-filter cell events
+    bindResetBtn('exp', () => {
+      state.expColFilters = {};
+      state.searchTerm = '';
+      const inp = document.getElementById('exp-search-input');
+      if (inp) inp.value = '';
+      refreshExpensesTable();
+    });
+    bindResetBtn('req', () => {
+      state.reqColFilters = {};
+      state.reqSearchTerm = '';
+      const inp = document.getElementById('req-search-input');
+      if (inp) inp.value = '';
+      refreshRequisitionsTable();
+    });
+
+    QrewUI.tableFilter.bindTableEvents(document.getElementById('expenses-table-card'), {
+      prefix: 'exp',
+      colFilters: state.expColFilters,
+      onToggleCell: (col, val) => {
+        if (state.expColFilters[col] && state.expColFilters[col].value === val && !state.expColFilters[col].exclude) {
+          delete state.expColFilters[col];
+        } else {
+          state.expColFilters[col] = { value: val, exclude: false };
+        }
+        refreshExpensesTable();
+      },
+      onEditFilter: (col, val, caret) => {
+        if (!val.trim()) {
+          state.expColFilters[col] = { value: '', exclude: !!(state.expColFilters[col] && state.expColFilters[col].exclude) };
+        } else {
+          state.expColFilters[col] = { value: val, exclude: !!(state.expColFilters[col] && state.expColFilters[col].exclude) };
+        }
+        refreshExpensesTable(col, caret);
+      },
+      onClearFilter: (col) => {
+        delete state.expColFilters[col];
+        refreshExpensesTable();
+      },
+      onToggleExclude: (col) => {
+        if (state.expColFilters[col]) {
+          state.expColFilters[col].exclude = !state.expColFilters[col].exclude;
+          refreshExpensesTable();
+        }
+      },
+      onToggleSort: (col) => {
+        const ascKey = `${col}_asc`;
+        const descKey = `${col}_desc`;
+        state.expSortBy = state.expSortBy === ascKey ? descKey : ascKey;
+        const opt = EXP_SORT_OPTIONS.find(o => o.key === state.expSortBy);
+        const lbl = document.getElementById('exp-sort-label');
+        if (lbl && opt) lbl.textContent = opt.label;
+        refreshExpensesTable();
+      }
+    });
+
+    QrewUI.tableFilter.bindTableEvents(document.getElementById('requisitions-table-card'), {
+      prefix: 'req',
+      colFilters: state.reqColFilters,
+      onToggleCell: (col, val) => {
+        if (state.reqColFilters[col] && state.reqColFilters[col].value === val && !state.reqColFilters[col].exclude) {
+          delete state.reqColFilters[col];
+        } else {
+          state.reqColFilters[col] = { value: val, exclude: false };
+        }
+        refreshRequisitionsTable();
+      },
+      onEditFilter: (col, val, caret) => {
+        state.reqColFilters[col] = { value: val, exclude: !!(state.reqColFilters[col] && state.reqColFilters[col].exclude) };
+        refreshRequisitionsTable(col, caret);
+      },
+      onClearFilter: (col) => {
+        delete state.reqColFilters[col];
+        refreshRequisitionsTable();
+      },
+      onToggleExclude: (col) => {
+        if (state.reqColFilters[col]) {
+          state.reqColFilters[col].exclude = !state.reqColFilters[col].exclude;
+          refreshRequisitionsTable();
+        }
+      },
+      onToggleSort: (col) => {
+        const ascKey = `${col}_asc`;
+        const descKey = `${col}_desc`;
+        state.reqSortBy = state.reqSortBy === ascKey ? descKey : ascKey;
+        const opt = REQ_SORT_OPTIONS.find(o => o.key === state.reqSortBy);
+        const lbl = document.getElementById('req-sort-label');
+        if (lbl && opt) lbl.textContent = opt.label;
+        refreshRequisitionsTable();
+      }
+    });
 
     const closeDropdowns = (exceptMenu = null) => {
       document.querySelectorAll('.ut-dropdown-menu.open').forEach(m => {
