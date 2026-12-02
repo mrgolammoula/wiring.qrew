@@ -1,6 +1,6 @@
 /**
  * Interface: Office Workspace — Clients Directory
- * Uses Unified Table Format (.ut-toolbar, .ut-card, .ut-table)
+ * Uses Unified Table Format with live search, reference Sort & View popovers
  */
 (() => {
   const Qrew = window.Qrew;
@@ -18,6 +18,33 @@
     currentTenantId: null
   };
 
+  const CHECK_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+  const CHEVRON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+  const SLIDERS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`;
+
+  const SORT_OPTIONS = [
+    { key: 'date_desc', label: 'Date (Newest)' },
+    { key: 'date_asc', label: 'Date (Oldest)' },
+    { key: 'name_asc', label: 'Client Name (A-Z)' },
+    { key: 'name_desc', label: 'Client Name (Z-A)' },
+    { key: 'category_asc', label: 'Category (A-Z)' },
+    { key: 'category_desc', label: 'Category (Z-A)' },
+    { key: 'contact_asc', label: 'Contact Person (A-Z)' },
+    { key: 'contact_desc', label: 'Contact Person (Z-A)' },
+    { key: 'code_asc', label: 'Client ID (A-Z)' },
+    { key: 'code_desc', label: 'Client ID (Z-A)' }
+  ];
+
+  const COLS = [
+    { key: 'code', label: 'Client ID' },
+    { key: 'name', label: 'Client Name' },
+    { key: 'category', label: 'Category' },
+    { key: 'contact', label: 'Contact Person' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'date', label: 'Date' },
+    { key: 'action', label: 'Action' }
+  ];
+
   const formatDisplayDate = (dateStr) => {
     if (!dateStr) return '—';
     const d = new Date(dateStr);
@@ -25,46 +52,97 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
-  Qrew.views.office.renderClients = (officeId, tenantId) => {
-    state.currentOfficeId = officeId || Qrew.state.currentOfficeId || 'off_ctg_port';
-    state.currentTenantId = tenantId || Qrew.state.currentTenantId || 'ten_sst';
-
-    const office = QrewStore.getOfficeById(state.currentOfficeId);
+  const getFilteredData = () => {
     const allClients = QrewStore.getOfficeClients(state.currentOfficeId) || [];
-
-    const activePool = allClients.filter(c => {
+    const pool = allClients.filter(c => {
       const s = (c.status || 'Active').toLowerCase();
       return state.statusFilter === 'active' ? s === 'active' : s !== 'active';
     });
-
-    const filteredClients = activePool
+    const q = (state.searchTerm || '').trim().toLowerCase();
+    const filtered = pool
       .filter(client => {
-        const q = state.searchTerm.toLowerCase();
         if (!q) return true;
+        const dispDate = formatDisplayDate(client.createdAt).toLowerCase();
         return (client.name && client.name.toLowerCase().includes(q)) ||
           (client.code && client.code.toLowerCase().includes(q)) ||
           (client.category && client.category.toLowerCase().includes(q)) ||
           (client.contactPerson && client.contactPerson.toLowerCase().includes(q)) ||
           (client.email && client.email.toLowerCase().includes(q)) ||
-          (client.phone && client.phone.toLowerCase().includes(q));
+          (client.phone && client.phone.toLowerCase().includes(q)) ||
+          (client.createdAt && String(client.createdAt).toLowerCase().includes(q)) ||
+          dispDate.includes(q);
       })
       .sort((a, b) => {
-        if (state.sortBy === 'date_asc') return (a.createdAt || '').localeCompare(b.createdAt || '');
-        if (state.sortBy === 'name_asc') return (a.name || '').localeCompare(b.name || '');
-        if (state.sortBy === 'files_desc') return (b.activeFiles || 0) - (a.activeFiles || 0);
-        return (b.createdAt || '').localeCompare(a.createdAt || '');
+        switch (state.sortBy) {
+          case 'date_asc': return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+          case 'name_asc': return String(a.name || '').localeCompare(String(b.name || ''));
+          case 'name_desc': return String(b.name || '').localeCompare(String(a.name || ''));
+          case 'category_asc': return String(a.category || '').localeCompare(String(b.category || ''));
+          case 'category_desc': return String(b.category || '').localeCompare(String(a.category || ''));
+          case 'contact_asc': return String(a.contactPerson || '').localeCompare(String(b.contactPerson || ''));
+          case 'contact_desc': return String(b.contactPerson || '').localeCompare(String(a.contactPerson || ''));
+          case 'code_asc': return String(a.code || '').localeCompare(String(b.code || ''));
+          case 'code_desc': return String(b.code || '').localeCompare(String(a.code || ''));
+          default: return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        }
       });
+    return { pool, filtered };
+  };
 
-    const cols = [
-      { key: 'code', label: 'Client ID', width: '13%' },
-      { key: 'name', label: 'Client Name', width: '23%' },
-      { key: 'category', label: 'Category', width: '15%' },
-      { key: 'contact', label: 'Contact Person', width: '18%' },
-      { key: 'phone', label: 'Phone', width: '14%' },
-      { key: 'date', label: 'Date', width: '11%' },
-      { key: 'action', label: 'Action', width: '6%' }
-    ];
+  const renderTableInner = (filteredClients) => {
     const isVis = (k) => !state.hiddenCols[k];
+    if (filteredClients.length === 0) {
+      return `
+        <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
+          <p style="font-size: 14px; margin: 0;">No clients found.</p>
+        </div>
+      `;
+    }
+    return `
+      <div class="ut-table-wrap">
+        <table class="ut-table">
+          <thead>
+            <tr>
+              ${isVis('code') ? `<th style="width: 13%;">Client ID</th>` : ''}
+              ${isVis('name') ? `<th style="width: 23%;">Client Name</th>` : ''}
+              ${isVis('category') ? `<th style="width: 15%;">Category</th>` : ''}
+              ${isVis('contact') ? `<th style="width: 18%;">Contact Person</th>` : ''}
+              ${isVis('phone') ? `<th style="width: 14%;">Phone</th>` : ''}
+              ${isVis('date') ? `<th style="width: 11%;">Date</th>` : ''}
+              ${isVis('action') ? `<th style="width: 6%; text-align: center;">Action</th>` : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredClients.map(client => `
+              <tr>
+                ${isVis('code') ? `<td><span class="ut-id-pill">${QrewUI.escapeHtml(client.code || 'CLI-001')}</span></td>` : ''}
+                ${isVis('name') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(client.name)}"><span class="ut-strong">${QrewUI.escapeHtml(client.name)}</span></td>` : ''}
+                ${isVis('category') ? `<td><span class="ut-cat-pill">${QrewUI.escapeHtml(client.category || 'Shipping Agency')}</span></td>` : ''}
+                ${isVis('contact') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${QrewUI.escapeHtml(client.contactPerson || '—')}</td>` : ''}
+                ${isVis('phone') ? `<td class="ut-date">${QrewUI.escapeHtml(client.phone || '—')}</td>` : ''}
+                ${isVis('date') ? `<td class="ut-date">${formatDisplayDate(client.createdAt)}</td>` : ''}
+                ${isVis('action') ? `
+                  <td style="text-align: center; padding: 10px;">
+                    <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteClientPrompt('${client.id}', '${QrewUI.escapeHtml(client.name)}')" title="Remove Client">
+                      ${QrewUI.getIcon('trash')}
+                    </button>
+                  </td>
+                ` : ''}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+
+  Qrew.views.office.renderClients = (officeId, tenantId) => {
+    state.currentOfficeId = officeId || Qrew.state.currentOfficeId || 'off_ctg_port';
+    state.currentTenantId = tenantId || Qrew.state.currentTenantId || 'ten_sst';
+
+    const office = QrewStore.getOfficeById(state.currentOfficeId);
+    const { pool, filtered } = getFilteredData();
+    const activeSortLabel = (SORT_OPTIONS.find(o => o.key === state.sortBy) || SORT_OPTIONS[0]).label;
 
     Qrew.dom.mainContent.innerHTML = `
       <div class="clients-dashboard" style="max-width: 1200px; margin: 0 auto; padding: 4px 0 32px 0;">
@@ -86,7 +164,7 @@
           </button>
         </div>
 
-        <!-- Unified Toolbar -->
+        <!-- Single-Line Unified Toolbar -->
         <div class="ut-toolbar">
           <div class="ut-toolbar-left">
             <div class="ut-tabs">
@@ -102,27 +180,35 @@
           </div>
 
           <div class="ut-toolbar-right">
-            <span class="ut-count-pill">Showing ${filteredClients.length} of ${activePool.length} ${state.statusFilter} records</span>
+            <span class="ut-count-pill" id="client-count-pill">Showing ${filtered.length} of ${pool.length} ${state.statusFilter} records</span>
             <div class="ut-sort-wrap">
               <span class="ut-sort-label">Sort by:</span>
-              <select id="client-sort-select" class="ut-sort-select">
-                <option value="date_desc" ${state.sortBy === 'date_desc' ? 'selected' : ''}>Date (Newest)</option>
-                <option value="date_asc" ${state.sortBy === 'date_asc' ? 'selected' : ''}>Date (Oldest)</option>
-                <option value="name_asc" ${state.sortBy === 'name_asc' ? 'selected' : ''}>Name (A–Z)</option>
-                <option value="files_desc" ${state.sortBy === 'files_desc' ? 'selected' : ''}>Files (Most)</option>
-              </select>
+              <div class="ut-dropdown-wrap">
+                <button type="button" class="ut-dropdown-trigger" id="client-sort-trigger">
+                  <span id="client-sort-label">${activeSortLabel}</span>
+                  <span class="ut-chevron">${CHEVRON_SVG}</span>
+                </button>
+                <div class="ut-dropdown-menu" id="client-sort-menu">
+                  ${SORT_OPTIONS.map(o => `
+                    <button type="button" class="ut-dropdown-item client-sort-option ${state.sortBy === o.key ? 'active' : ''}" data-sort="${o.key}">
+                      <span>${o.label}</span>
+                      <span class="ut-dropdown-check">${state.sortBy === o.key ? CHECK_SVG : ''}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
             </div>
-            <div class="ut-view-wrap">
-              <button type="button" class="ut-view-btn" id="client-view-btn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                View
+            <div class="ut-dropdown-wrap">
+              <button type="button" class="ut-dropdown-trigger" id="client-view-btn">
+                ${SLIDERS_SVG}
+                <span>View</span>
               </button>
-              <div class="ut-view-menu" id="client-view-menu">
-                ${cols.filter(c => c.key !== 'action').map(c => `
-                  <label class="ut-view-option">
-                    <input type="checkbox" class="client-col-toggle" data-col="${c.key}" ${isVis(c.key) ? 'checked' : ''}>
+              <div class="ut-dropdown-menu" id="client-view-menu">
+                ${COLS.map(c => `
+                  <button type="button" class="ut-dropdown-item client-col-toggle" data-col="${c.key}">
                     <span>${c.label}</span>
-                  </label>
+                    <span class="ut-dropdown-check">${!state.hiddenCols[c.key] ? CHECK_SVG : ''}</span>
+                  </button>
                 `).join('')}
               </div>
             </div>
@@ -130,45 +216,8 @@
         </div>
 
         <!-- Unified Table Card -->
-        <div class="ut-card">
-          ${filteredClients.length === 0 ? `
-            <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
-              <p style="font-size: 14px; margin: 0;">No clients found.</p>
-            </div>
-          ` : `
-            <div class="ut-table-wrap">
-              <table class="ut-table">
-                <thead>
-                  <tr>
-                    ${isVis('code') ? `<th style="width: 13%;">Client ID</th>` : ''}
-                    ${isVis('name') ? `<th style="width: 23%;">Client Name</th>` : ''}
-                    ${isVis('category') ? `<th style="width: 15%;">Category</th>` : ''}
-                    ${isVis('contact') ? `<th style="width: 18%;">Contact Person</th>` : ''}
-                    ${isVis('phone') ? `<th style="width: 14%;">Phone</th>` : ''}
-                    ${isVis('date') ? `<th style="width: 11%;">Date</th>` : ''}
-                    <th style="width: 6%; text-align: center;">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${filteredClients.map(client => `
-                    <tr>
-                      ${isVis('code') ? `<td><span class="ut-id-pill">${QrewUI.escapeHtml(client.code || 'CLI-001')}</span></td>` : ''}
-                      ${isVis('name') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(client.name)}"><span class="ut-strong">${QrewUI.escapeHtml(client.name)}</span></td>` : ''}
-                      ${isVis('category') ? `<td><span class="ut-cat-pill">${QrewUI.escapeHtml(client.category || 'Shipping Agency')}</span></td>` : ''}
-                      ${isVis('contact') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${QrewUI.escapeHtml(client.contactPerson || '—')}</td>` : ''}
-                      ${isVis('phone') ? `<td class="ut-date">${QrewUI.escapeHtml(client.phone || '—')}</td>` : ''}
-                      ${isVis('date') ? `<td class="ut-date">${formatDisplayDate(client.createdAt)}</td>` : ''}
-                      <td style="text-align: center; padding: 10px;">
-                        <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteClientPrompt('${client.id}', '${QrewUI.escapeHtml(client.name)}')" title="Remove Client">
-                          ${QrewUI.getIcon('trash')}
-                        </button>
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          `}
+        <div class="ut-card" id="clients-table-card">
+          ${renderTableInner(filtered)}
         </div>
       </div>
     `;
@@ -177,6 +226,30 @@
   };
 
   const attachHandlers = () => {
+    const refreshTable = () => {
+      const { pool, filtered } = getFilteredData();
+      const card = document.getElementById('clients-table-card');
+      const pill = document.getElementById('client-count-pill');
+      if (card) card.innerHTML = renderTableInner(filtered);
+      if (pill) pill.textContent = `Showing ${filtered.length} of ${pool.length} ${state.statusFilter} records`;
+    };
+
+    const closeDropdowns = (exceptMenu = null) => {
+      document.querySelectorAll('.ut-dropdown-menu.open').forEach(m => {
+        if (m !== exceptMenu) {
+          m.classList.remove('open');
+          const trig = m.previousElementSibling;
+          if (trig) trig.classList.remove('open');
+        }
+      });
+    };
+
+    if (window._qrewClientDocClick) {
+      document.removeEventListener('click', window._qrewClientDocClick);
+    }
+    window._qrewClientDocClick = () => closeDropdowns(null);
+    document.addEventListener('click', window._qrewClientDocClick);
+
     document.querySelectorAll('.client-filter-pill').forEach(btn => {
       btn.onclick = () => {
         state.statusFilter = btn.dataset.filter;
@@ -188,21 +261,37 @@
     if (searchInput) {
       searchInput.oninput = (e) => {
         state.searchTerm = e.target.value;
-        Qrew.views.office.renderClients(state.currentOfficeId, state.currentTenantId);
-        const updatedInput = document.getElementById('client-search-input');
-        if (updatedInput) {
-          updatedInput.focus();
-          updatedInput.setSelectionRange(updatedInput.value.length, updatedInput.value.length);
-        }
+        refreshTable();
       };
     }
 
-    const sortSelect = document.getElementById('client-sort-select');
-    if (sortSelect) {
-      sortSelect.onchange = (e) => {
-        state.sortBy = e.target.value;
-        Qrew.views.office.renderClients(state.currentOfficeId, state.currentTenantId);
+    const sortTrigger = document.getElementById('client-sort-trigger');
+    const sortMenu = document.getElementById('client-sort-menu');
+    if (sortTrigger && sortMenu) {
+      sortTrigger.onclick = (e) => {
+        e.stopPropagation();
+        const willOpen = !sortMenu.classList.contains('open');
+        closeDropdowns(willOpen ? sortMenu : null);
+        sortMenu.classList.toggle('open', willOpen);
+        sortTrigger.classList.toggle('open', willOpen);
       };
+      sortMenu.onclick = (e) => e.stopPropagation();
+      sortMenu.querySelectorAll('.client-sort-option').forEach(btn => {
+        btn.onclick = () => {
+          state.sortBy = btn.dataset.sort;
+          const opt = SORT_OPTIONS.find(o => o.key === state.sortBy);
+          const lbl = document.getElementById('client-sort-label');
+          if (lbl && opt) lbl.textContent = opt.label;
+          sortMenu.querySelectorAll('.client-sort-option').forEach(item => {
+            const isAct = item.dataset.sort === state.sortBy;
+            item.classList.toggle('active', isAct);
+            const chk = item.querySelector('.ut-dropdown-check');
+            if (chk) chk.innerHTML = isAct ? CHECK_SVG : '';
+          });
+          closeDropdowns(null);
+          refreshTable();
+        };
+      });
     }
 
     const viewBtn = document.getElementById('client-view-btn');
@@ -210,18 +299,25 @@
     if (viewBtn && viewMenu) {
       viewBtn.onclick = (e) => {
         e.stopPropagation();
-        viewMenu.classList.toggle('open');
+        const willOpen = !viewMenu.classList.contains('open');
+        closeDropdowns(willOpen ? viewMenu : null);
+        viewMenu.classList.toggle('open', willOpen);
+        viewBtn.classList.toggle('open', willOpen);
       };
-      document.addEventListener('click', () => viewMenu.classList.remove('open'), { once: true });
       viewMenu.onclick = (e) => e.stopPropagation();
+      viewMenu.querySelectorAll('.client-col-toggle').forEach(btn => {
+        btn.onclick = () => {
+          const col = btn.dataset.col;
+          const currentlyVisible = !state.hiddenCols[col];
+          const visibleCount = COLS.filter(c => !state.hiddenCols[c.key]).length;
+          if (currentlyVisible && visibleCount <= 1) return;
+          state.hiddenCols[col] = currentlyVisible;
+          const chk = btn.querySelector('.ut-dropdown-check');
+          if (chk) chk.innerHTML = !state.hiddenCols[col] ? CHECK_SVG : '';
+          refreshTable();
+        };
+      });
     }
-
-    document.querySelectorAll('.client-col-toggle').forEach(cb => {
-      cb.onchange = () => {
-        state.hiddenCols[cb.dataset.col] = !cb.checked;
-        Qrew.views.office.renderClients(state.currentOfficeId, state.currentTenantId);
-      };
-    });
 
     const addBtn = document.getElementById('btn-add-office-client');
     if (addBtn) {

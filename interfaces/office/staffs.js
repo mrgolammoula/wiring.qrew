@@ -1,6 +1,6 @@
 /**
  * Interface: Office Workspace — Staffs Directory
- * Uses Unified Table Format (.ut-toolbar, .ut-card, .ut-table)
+ * Uses Unified Table Format with live search, reference Sort & View popovers
  */
 (() => {
   const Qrew = window.Qrew;
@@ -18,6 +18,31 @@
     currentTenantId: null
   };
 
+  const CHECK_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+  const CHEVRON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+  const SLIDERS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`;
+
+  const SORT_OPTIONS = [
+    { key: 'date_desc', label: 'Date (Newest)' },
+    { key: 'date_asc', label: 'Date (Oldest)' },
+    { key: 'name_asc', label: 'Staff Name (A-Z)' },
+    { key: 'name_desc', label: 'Staff Name (Z-A)' },
+    { key: 'role_asc', label: 'Role (A-Z)' },
+    { key: 'role_desc', label: 'Role (Z-A)' },
+    { key: 'dept_asc', label: 'Department (A-Z)' },
+    { key: 'dept_desc', label: 'Department (Z-A)' }
+  ];
+
+  const COLS = [
+    { key: 'id', label: 'Staff ID' },
+    { key: 'name', label: 'Staff Name' },
+    { key: 'role', label: 'Role' },
+    { key: 'department', label: 'Department' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'date', label: 'Joined' },
+    { key: 'action', label: 'Action' }
+  ];
+
   const formatDisplayDate = (dateStr) => {
     if (!dateStr) return '—';
     const d = new Date(dateStr);
@@ -25,47 +50,101 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
-  Qrew.views.office.renderStaffs = (officeId, tenantId) => {
-    state.currentOfficeId = officeId || Qrew.state.currentOfficeId || 'off_ctg_port';
-    state.currentTenantId = tenantId || Qrew.state.currentTenantId || 'ten_sst';
-
-    const office = QrewStore.getOfficeById(state.currentOfficeId);
+  const getFilteredData = () => {
     const allStaff = QrewStore.getOfficeStaff(state.currentOfficeId) || [];
-
-    const statusPool = allStaff.filter(member => {
+    const pool = allStaff.filter(member => {
       const s = (member.status || 'Active').toLowerCase();
       return state.statusFilter === 'active' ? s === 'active' : s !== 'active';
     });
-
-    const filteredStaff = statusPool
+    const q = (state.searchTerm || '').trim().toLowerCase();
+    const filtered = pool
       .filter(member => {
-        const q = state.searchTerm.toLowerCase();
         if (!q) return true;
         const name = (member.user && member.user.name) ? member.user.name.toLowerCase() : '';
         const email = (member.user && member.user.email) ? member.user.email.toLowerCase() : '';
         const phone = (member.user && member.user.phone) ? member.user.phone.toLowerCase() : '';
         const role = (member.officeRole || '').toLowerCase();
         const dept = (member.department || '').toLowerCase();
-        return name.includes(q) || email.includes(q) || phone.includes(q) || role.includes(q) || dept.includes(q);
+        const dispDate = formatDisplayDate(member.assignedAt).toLowerCase();
+        return name.includes(q) || email.includes(q) || phone.includes(q) || role.includes(q) || dept.includes(q) || dispDate.includes(q);
       })
       .sort((a, b) => {
         const nameA = (a.user && a.user.name) ? a.user.name : '';
         const nameB = (b.user && b.user.name) ? b.user.name : '';
-        if (state.sortBy === 'date_asc') return (a.assignedAt || '').localeCompare(b.assignedAt || '');
-        if (state.sortBy === 'name_asc') return nameA.localeCompare(nameB);
-        return (b.assignedAt || '').localeCompare(a.assignedAt || '');
+        switch (state.sortBy) {
+          case 'date_asc': return String(a.assignedAt || '').localeCompare(String(b.assignedAt || ''));
+          case 'name_asc': return nameA.localeCompare(nameB);
+          case 'name_desc': return nameB.localeCompare(nameA);
+          case 'role_asc': return String(a.officeRole || '').localeCompare(String(b.officeRole || ''));
+          case 'role_desc': return String(b.officeRole || '').localeCompare(String(a.officeRole || ''));
+          case 'dept_asc': return String(a.department || '').localeCompare(String(b.department || ''));
+          case 'dept_desc': return String(b.department || '').localeCompare(String(a.department || ''));
+          default: return String(b.assignedAt || '').localeCompare(String(a.assignedAt || ''));
+        }
       });
+    return { pool, filtered };
+  };
 
-    const cols = [
-      { key: 'id', label: 'Staff ID' },
-      { key: 'name', label: 'Staff Name' },
-      { key: 'role', label: 'Role' },
-      { key: 'department', label: 'Department' },
-      { key: 'phone', label: 'Phone' },
-      { key: 'date', label: 'Joined' },
-      { key: 'action', label: 'Action' }
-    ];
+  const renderTableInner = (filteredStaff) => {
     const isVis = (k) => !state.hiddenCols[k];
+    if (filteredStaff.length === 0) {
+      return `
+        <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
+          <p style="font-size: 14px; margin: 0;">No staff members found.</p>
+        </div>
+      `;
+    }
+    return `
+      <div class="ut-table-wrap">
+        <table class="ut-table">
+          <thead>
+            <tr>
+              ${isVis('id') ? `<th style="width: 12%;">Staff ID</th>` : ''}
+              ${isVis('name') ? `<th style="width: 21%;">Staff Name</th>` : ''}
+              ${isVis('role') ? `<th style="width: 18%;">Role</th>` : ''}
+              ${isVis('department') ? `<th style="width: 18%;">Department</th>` : ''}
+              ${isVis('phone') ? `<th style="width: 14%;">Phone</th>` : ''}
+              ${isVis('date') ? `<th style="width: 11%;">Joined</th>` : ''}
+              ${isVis('action') ? `<th style="width: 6%; text-align: center;">Action</th>` : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredStaff.map((member, idx) => {
+              const user = member.user || {};
+              const name = user.name || 'Unknown User';
+              const phone = user.phone || '—';
+              const code = `STF-${String(idx + 1).padStart(3, '0')}`;
+              return `
+                <tr>
+                  ${isVis('id') ? `<td><span class="ut-id-pill">${code}</span></td>` : ''}
+                  ${isVis('name') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><span class="ut-strong">${QrewUI.escapeHtml(name)}</span></td>` : ''}
+                  ${isVis('role') ? `<td><span class="ut-cat-pill">${QrewUI.escapeHtml(member.officeRole || 'Office Staff')}</span></td>` : ''}
+                  ${isVis('department') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${QrewUI.escapeHtml(member.department || 'General Operations')}</td>` : ''}
+                  ${isVis('phone') ? `<td class="ut-date">${QrewUI.escapeHtml(phone)}</td>` : ''}
+                  ${isVis('date') ? `<td class="ut-date">${formatDisplayDate(member.assignedAt)}</td>` : ''}
+                  ${isVis('action') ? `
+                    <td style="text-align: center; padding: 10px;">
+                      <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.removeStaffPrompt('${member.userId}', '${QrewUI.escapeHtml(name)}')" title="Remove Staff">
+                        ${QrewUI.getIcon('trash')}
+                      </button>
+                    </td>
+                  ` : ''}
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+
+  Qrew.views.office.renderStaffs = (officeId, tenantId) => {
+    state.currentOfficeId = officeId || Qrew.state.currentOfficeId || 'off_ctg_port';
+    state.currentTenantId = tenantId || Qrew.state.currentTenantId || 'ten_sst';
+
+    const office = QrewStore.getOfficeById(state.currentOfficeId);
+    const { pool, filtered } = getFilteredData();
+    const activeSortLabel = (SORT_OPTIONS.find(o => o.key === state.sortBy) || SORT_OPTIONS[0]).label;
 
     Qrew.dom.mainContent.innerHTML = `
       <div class="staffs-dashboard" style="max-width: 1200px; margin: 0 auto; padding: 4px 0 32px 0;">
@@ -87,7 +166,7 @@
           </button>
         </div>
 
-        <!-- Unified Toolbar -->
+        <!-- Single-Line Unified Toolbar -->
         <div class="ut-toolbar">
           <div class="ut-toolbar-left">
             <div class="ut-tabs">
@@ -103,26 +182,35 @@
           </div>
 
           <div class="ut-toolbar-right">
-            <span class="ut-count-pill">Showing ${filteredStaff.length} of ${statusPool.length} ${state.statusFilter === 'active' ? 'active' : 'on-leave'} records</span>
+            <span class="ut-count-pill" id="staff-count-pill">Showing ${filtered.length} of ${pool.length} ${state.statusFilter === 'active' ? 'active' : 'on-leave'} records</span>
             <div class="ut-sort-wrap">
               <span class="ut-sort-label">Sort by:</span>
-              <select id="staff-sort-select" class="ut-sort-select">
-                <option value="date_desc" ${state.sortBy === 'date_desc' ? 'selected' : ''}>Date (Newest)</option>
-                <option value="date_asc" ${state.sortBy === 'date_asc' ? 'selected' : ''}>Date (Oldest)</option>
-                <option value="name_asc" ${state.sortBy === 'name_asc' ? 'selected' : ''}>Name (A–Z)</option>
-              </select>
+              <div class="ut-dropdown-wrap">
+                <button type="button" class="ut-dropdown-trigger" id="staff-sort-trigger">
+                  <span id="staff-sort-label">${activeSortLabel}</span>
+                  <span class="ut-chevron">${CHEVRON_SVG}</span>
+                </button>
+                <div class="ut-dropdown-menu" id="staff-sort-menu">
+                  ${SORT_OPTIONS.map(o => `
+                    <button type="button" class="ut-dropdown-item staff-sort-option ${state.sortBy === o.key ? 'active' : ''}" data-sort="${o.key}">
+                      <span>${o.label}</span>
+                      <span class="ut-dropdown-check">${state.sortBy === o.key ? CHECK_SVG : ''}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
             </div>
-            <div class="ut-view-wrap">
-              <button type="button" class="ut-view-btn" id="staff-view-btn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                View
+            <div class="ut-dropdown-wrap">
+              <button type="button" class="ut-dropdown-trigger" id="staff-view-btn">
+                ${SLIDERS_SVG}
+                <span>View</span>
               </button>
-              <div class="ut-view-menu" id="staff-view-menu">
-                ${cols.filter(c => c.key !== 'action').map(c => `
-                  <label class="ut-view-option">
-                    <input type="checkbox" class="staff-col-toggle" data-col="${c.key}" ${isVis(c.key) ? 'checked' : ''}>
+              <div class="ut-dropdown-menu" id="staff-view-menu">
+                ${COLS.map(c => `
+                  <button type="button" class="ut-dropdown-item staff-col-toggle" data-col="${c.key}">
                     <span>${c.label}</span>
-                  </label>
+                    <span class="ut-dropdown-check">${!state.hiddenCols[c.key] ? CHECK_SVG : ''}</span>
+                  </button>
                 `).join('')}
               </div>
             </div>
@@ -130,51 +218,8 @@
         </div>
 
         <!-- Unified Table Card -->
-        <div class="ut-card">
-          ${filteredStaff.length === 0 ? `
-            <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
-              <p style="font-size: 14px; margin: 0;">No staff members found.</p>
-            </div>
-          ` : `
-            <div class="ut-table-wrap">
-              <table class="ut-table">
-                <thead>
-                  <tr>
-                    ${isVis('id') ? `<th style="width: 12%;">Staff ID</th>` : ''}
-                    ${isVis('name') ? `<th style="width: 21%;">Staff Name</th>` : ''}
-                    ${isVis('role') ? `<th style="width: 18%;">Role</th>` : ''}
-                    ${isVis('department') ? `<th style="width: 18%;">Department</th>` : ''}
-                    ${isVis('phone') ? `<th style="width: 14%;">Phone</th>` : ''}
-                    ${isVis('date') ? `<th style="width: 11%;">Joined</th>` : ''}
-                    <th style="width: 6%; text-align: center;">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${filteredStaff.map((member, idx) => {
-                    const user = member.user || {};
-                    const name = user.name || 'Unknown User';
-                    const phone = user.phone || '—';
-                    const code = `STF-${String(idx + 1).padStart(3, '0')}`;
-                    return `
-                      <tr>
-                        ${isVis('id') ? `<td><span class="ut-id-pill">${code}</span></td>` : ''}
-                        ${isVis('name') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><span class="ut-strong">${QrewUI.escapeHtml(name)}</span></td>` : ''}
-                        ${isVis('role') ? `<td><span class="ut-cat-pill">${QrewUI.escapeHtml(member.officeRole || 'Office Staff')}</span></td>` : ''}
-                        ${isVis('department') ? `<td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${QrewUI.escapeHtml(member.department || 'General Operations')}</td>` : ''}
-                        ${isVis('phone') ? `<td class="ut-date">${QrewUI.escapeHtml(phone)}</td>` : ''}
-                        ${isVis('date') ? `<td class="ut-date">${formatDisplayDate(member.assignedAt)}</td>` : ''}
-                        <td style="text-align: center; padding: 10px;">
-                          <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.removeStaffPrompt('${member.userId}', '${QrewUI.escapeHtml(name)}')" title="Remove Staff">
-                            ${QrewUI.getIcon('trash')}
-                          </button>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          `}
+        <div class="ut-card" id="staffs-table-card">
+          ${renderTableInner(filtered)}
         </div>
       </div>
     `;
@@ -183,6 +228,30 @@
   };
 
   const attachHandlers = () => {
+    const refreshTable = () => {
+      const { pool, filtered } = getFilteredData();
+      const card = document.getElementById('staffs-table-card');
+      const pill = document.getElementById('staff-count-pill');
+      if (card) card.innerHTML = renderTableInner(filtered);
+      if (pill) pill.textContent = `Showing ${filtered.length} of ${pool.length} ${state.statusFilter === 'active' ? 'active' : 'on-leave'} records`;
+    };
+
+    const closeDropdowns = (exceptMenu = null) => {
+      document.querySelectorAll('.ut-dropdown-menu.open').forEach(m => {
+        if (m !== exceptMenu) {
+          m.classList.remove('open');
+          const trig = m.previousElementSibling;
+          if (trig) trig.classList.remove('open');
+        }
+      });
+    };
+
+    if (window._qrewStaffDocClick) {
+      document.removeEventListener('click', window._qrewStaffDocClick);
+    }
+    window._qrewStaffDocClick = () => closeDropdowns(null);
+    document.addEventListener('click', window._qrewStaffDocClick);
+
     document.querySelectorAll('.staff-filter-pill').forEach(btn => {
       btn.onclick = () => {
         state.statusFilter = btn.dataset.filter;
@@ -194,21 +263,37 @@
     if (searchInput) {
       searchInput.oninput = (e) => {
         state.searchTerm = e.target.value;
-        Qrew.views.office.renderStaffs(state.currentOfficeId, state.currentTenantId);
-        const updatedInput = document.getElementById('staff-search-input');
-        if (updatedInput) {
-          updatedInput.focus();
-          updatedInput.setSelectionRange(updatedInput.value.length, updatedInput.value.length);
-        }
+        refreshTable();
       };
     }
 
-    const sortSelect = document.getElementById('staff-sort-select');
-    if (sortSelect) {
-      sortSelect.onchange = (e) => {
-        state.sortBy = e.target.value;
-        Qrew.views.office.renderStaffs(state.currentOfficeId, state.currentTenantId);
+    const sortTrigger = document.getElementById('staff-sort-trigger');
+    const sortMenu = document.getElementById('staff-sort-menu');
+    if (sortTrigger && sortMenu) {
+      sortTrigger.onclick = (e) => {
+        e.stopPropagation();
+        const willOpen = !sortMenu.classList.contains('open');
+        closeDropdowns(willOpen ? sortMenu : null);
+        sortMenu.classList.toggle('open', willOpen);
+        sortTrigger.classList.toggle('open', willOpen);
       };
+      sortMenu.onclick = (e) => e.stopPropagation();
+      sortMenu.querySelectorAll('.staff-sort-option').forEach(btn => {
+        btn.onclick = () => {
+          state.sortBy = btn.dataset.sort;
+          const opt = SORT_OPTIONS.find(o => o.key === state.sortBy);
+          const lbl = document.getElementById('staff-sort-label');
+          if (lbl && opt) lbl.textContent = opt.label;
+          sortMenu.querySelectorAll('.staff-sort-option').forEach(item => {
+            const isAct = item.dataset.sort === state.sortBy;
+            item.classList.toggle('active', isAct);
+            const chk = item.querySelector('.ut-dropdown-check');
+            if (chk) chk.innerHTML = isAct ? CHECK_SVG : '';
+          });
+          closeDropdowns(null);
+          refreshTable();
+        };
+      });
     }
 
     const viewBtn = document.getElementById('staff-view-btn');
@@ -216,18 +301,25 @@
     if (viewBtn && viewMenu) {
       viewBtn.onclick = (e) => {
         e.stopPropagation();
-        viewMenu.classList.toggle('open');
+        const willOpen = !viewMenu.classList.contains('open');
+        closeDropdowns(willOpen ? viewMenu : null);
+        viewMenu.classList.toggle('open', willOpen);
+        viewBtn.classList.toggle('open', willOpen);
       };
-      document.addEventListener('click', () => viewMenu.classList.remove('open'), { once: true });
       viewMenu.onclick = (e) => e.stopPropagation();
+      viewMenu.querySelectorAll('.staff-col-toggle').forEach(btn => {
+        btn.onclick = () => {
+          const col = btn.dataset.col;
+          const currentlyVisible = !state.hiddenCols[col];
+          const visibleCount = COLS.filter(c => !state.hiddenCols[c.key]).length;
+          if (currentlyVisible && visibleCount <= 1) return;
+          state.hiddenCols[col] = currentlyVisible;
+          const chk = btn.querySelector('.ut-dropdown-check');
+          if (chk) chk.innerHTML = !state.hiddenCols[col] ? CHECK_SVG : '';
+          refreshTable();
+        };
+      });
     }
-
-    document.querySelectorAll('.staff-col-toggle').forEach(cb => {
-      cb.onchange = () => {
-        state.hiddenCols[cb.dataset.col] = !cb.checked;
-        Qrew.views.office.renderStaffs(state.currentOfficeId, state.currentTenantId);
-      };
-    });
 
     const addBtn = document.getElementById('btn-add-office-staff');
     if (addBtn) {
