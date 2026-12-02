@@ -13,6 +13,9 @@ function TenantSettingsForms({
   ownerEmail,
   planName,
   planBroughtDate,
+  planBillingText,
+  planOfficesText,
+  planEntitlements,
 }: {
   tenantId: string;
   initialName: string;
@@ -21,6 +24,9 @@ function TenantSettingsForms({
   ownerEmail: string;
   planName: string;
   planBroughtDate: string;
+  planBillingText: string;
+  planOfficesText: string;
+  planEntitlements: string[];
 }) {
   const { mutate } = useQrewStore();
   const { showToast } = useUiFeedback();
@@ -371,7 +377,7 @@ function TenantSettingsForms({
                 Billing Frequency
               </div>
               <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--color-text-primary)" }}>
-                Annual ($1,200/mo)
+                {planBillingText}
               </div>
             </div>
             <div>
@@ -387,7 +393,7 @@ function TenantSettingsForms({
                 Offices Entitlement
               </div>
               <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--color-text-primary)" }}>
-                Unlimited Branches
+                {planOfficesText}
               </div>
             </div>
           </div>
@@ -397,11 +403,9 @@ function TenantSettingsForms({
               Included Entitlements:
             </div>
             <ul style={{ margin: 0, paddingLeft: "20px" }}>
-              <li>Unlimited Branch Facilities &amp; Department Hierarchies</li>
-              <li>Multi-tiered Role-Based Access Control (RBAC)</li>
-              <li>Real-time Operations Mesh &amp; Facility Shift Handover</li>
-              <li>Complete Audit Trail Log Retention (365 Days)</li>
-              <li>Enterprise Priority Support &amp; 99.99% Uptime Guarantee</li>
+              {planEntitlements.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
             </ul>
           </div>
         </div>
@@ -411,21 +415,45 @@ function TenantSettingsForms({
 }
 
 export function TenantSettingsView({ tenantId }: { tenantId: string }) {
-  const { store } = useQrewStore();
-  const tenant = store.getTenantById(tenantId) || store.getTenants()[0];
+  const { store, version } = useQrewStore();
+  const tenant =
+    version >= 0 ? store.getTenantById(tenantId) || store.getTenants()[0] : undefined;
   if (!tenant) return null;
 
   const currentDomain = getTenantDomain(store, tenant.id);
+  const planName = tenant.plan || "Enterprise";
+  const planRecord = store.getSubscriptionPlan(planName);
+  const planBillingText = planRecord
+    ? `Annual ($${Number(planRecord.annualPrice || 0).toLocaleString("en-US")}/mo)`
+    : "Annual ($1,200/mo)";
+  const planOfficesText = planRecord
+    ? planRecord.quotas.offices >= 999
+      ? "Unlimited Branches"
+      : `Up to ${planRecord.quotas.offices} Branches`
+    : "Unlimited Branches";
+  const planEntitlements = planRecord
+    ? planRecord.entitlements.filter((e) => e.included).map((e) => e.name)
+    : [
+        "Unlimited Branch Facilities & Department Hierarchies",
+        "Multi-tiered Role-Based Access Control (RBAC)",
+        "Real-time Operations Mesh & Facility Shift Handover",
+        "Complete Audit Trail Log Retention (365 Days)",
+        "Enterprise Priority Support & 99.99% Uptime Guarantee",
+      ];
+
   return (
     <TenantSettingsForms
-      key={`${tenant.id}-${tenant.name}-${currentDomain}`}
+      key={`${tenant.id}-${tenant.name}-${currentDomain}-${planName}`}
       tenantId={tenant.id}
       initialName={tenant.name}
       initialDomain={currentDomain}
       ownerName={tenant.ownerName || "Rafiqul Islam"}
       ownerEmail={tenant.ownerEmail || "rafiq@sst.com"}
-      planName={tenant.plan || "Enterprise"}
+      planName={planName}
       planBroughtDate={tenant.createdAt || "2026-09-12"}
+      planBillingText={planBillingText}
+      planOfficesText={planOfficesText}
+      planEntitlements={planEntitlements}
     />
   );
 }

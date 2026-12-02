@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import { RouteSuspenseFallback } from "@/components/shell/RouteSuspenseFallback";
 import { BlankTitledPage } from "@/components/ui/Badges";
 import { InvoiceTemplatesView } from "@/features/office-config/InvoiceTemplatesView";
+import { PlansEntitlementsView } from "@/features/platform/PlansEntitlementsView";
 import { getWorkspacePageTitle, WORKSPACE_BLANK_TITLES } from "@/lib/routes";
 
 const STATIC_OFFICE_PARAMS = [
@@ -12,7 +13,12 @@ const STATIC_OFFICE_PARAMS = [
 ];
 
 export function generateStaticParams() {
-  const views = [...Object.keys(WORKSPACE_BLANK_TITLES["office-config"]), "invoice-templates"];
+  const views = [
+    ...Object.keys(WORKSPACE_BLANK_TITLES["office-config"]),
+    "invoice-templates",
+    "plans-entitlements",
+    "plans",
+  ];
   return STATIC_OFFICE_PARAMS.flatMap(({ tenantId, officeId }) =>
     views.map((view) => ({ tenantId, officeId, view }))
   );
@@ -27,6 +33,9 @@ async function OfficeConfigViewContent({
 
   if (view === "invoice-templates") {
     return <InvoiceTemplatesView officeId={officeId} tenantId={tenantId} />;
+  }
+  if (view === "plans-entitlements" || view === "plans") {
+    return <PlansEntitlementsView />;
   }
 
   return <BlankTitledPage title={getWorkspacePageTitle("office-config", view) || "Overview"} />;

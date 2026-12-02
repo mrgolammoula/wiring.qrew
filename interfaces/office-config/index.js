@@ -407,8 +407,8 @@
         <!-- Office Role Cards Grid -->
         <div class="config-roles-grid">
           ${roles.map(role => {
-            const assignedCount = staff.filter(s => s.role === role.name).length;
-            return `
+      const assignedCount = staff.filter(s => s.role === role.name).length;
+      return `
               <div class="config-role-card">
                 <div class="role-card-header">
                   <div class="role-badge-pill">${QrewUI.getIcon('shield')} ${QrewUI.escapeHtml(role.name)}</div>
@@ -425,7 +425,7 @@
                 </div>
               </div>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       </div>
     `;
@@ -837,7 +837,10 @@
           return renderCustomizeFields(officeId, tenantId, ctx);
         case 'plans-entitlements':
         case 'plans':
-          return renderPlansEntitlements(officeId, tenantId, ctx);
+          if (Qrew.views.platform && Qrew.views.platform.renderPlansAndEntitlements) {
+            return Qrew.views.platform.renderPlansAndEntitlements();
+          }
+          return Qrew.renderBlankTitledPage('Plans and Entitlement');
         default:
           return renderOverview(officeId, tenantId, ctx);
       }

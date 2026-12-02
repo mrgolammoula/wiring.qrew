@@ -11,6 +11,25 @@
     statusFilter: 'All'
   };
 
+  const renderPlanSelectOptions = (selectedKey = 'Enterprise') => {
+    const plans = (window.QrewStore && QrewStore.getSubscriptionPlans) ? QrewStore.getSubscriptionPlans() : [];
+    if (plans.length === 0) {
+      return `
+        <option value="Starter" ${selectedKey === 'Starter' ? 'selected' : ''}>Starter (Small Teams)</option>
+        <option value="Standard" ${selectedKey === 'Standard' ? 'selected' : ''}>Standard (Growing Teams)</option>
+        <option value="Professional" ${selectedKey === 'Professional' ? 'selected' : ''}>Professional (Advanced Operations)</option>
+        <option value="Enterprise" ${selectedKey === 'Enterprise' ? 'selected' : ''}>Enterprise (Large Organizations)</option>
+      `;
+    }
+    const targetLower = String(selectedKey || 'Enterprise').toLowerCase();
+    const hasMatch = plans.some(p => p.key.toLowerCase() === targetLower);
+    return plans.map((p, idx) => {
+      const isSelected = hasMatch ? (p.key.toLowerCase() === targetLower) : (p.key.toLowerCase() === 'enterprise' || idx === plans.length - 1);
+      const label = `${p.name}${p.isCustom ? ' (Custom)' : ''} — $${Number(p.monthlyPrice || 0).toLocaleString('en-US')}/mo`;
+      return `<option value="${QrewUI.escapeHtml(p.key)}" ${isSelected ? 'selected' : ''}>${QrewUI.escapeHtml(label)}</option>`;
+    }).join('');
+  };
+
   const openCreateTenantModal = () => {
     QrewUI.openModal({
       title: 'Create New Tenant Organization',
@@ -39,10 +58,7 @@
           <div class="form-group" style="margin-top:14px;">
             <label class="form-label">Subscription Plan</label>
             <select class="form-select" id="new-tenant-plan">
-              <option value="Starter">Starter (Small Teams)</option>
-              <option value="Standard">Standard (Growing Teams)</option>
-              <option value="Professional">Professional (Advanced Operations)</option>
-              <option value="Enterprise" selected>Enterprise (Large Organizations)</option>
+              ${renderPlanSelectOptions('Enterprise')}
             </select>
           </div>
           <div class="form-group" style="margin-top:14px;">
@@ -114,10 +130,13 @@
       const phone = tenant.phone || user.phone || '+880 1711-234567';
       const address = tenant.address || 'Port Access Road, Agrabad C/A, Chittagong';
       const plan = tenant.plan || 'Enterprise';
-      const planSubtext = plan === 'Starter' ? 'Small Teams' 
-        : plan === 'Standard' ? 'Growing Teams' 
-        : plan === 'Professional' ? 'Advanced Operations' 
-        : 'Large Organizations';
+      const planRecord = (window.QrewStore && QrewStore.getSubscriptionPlan) ? QrewStore.getSubscriptionPlan(plan) : null;
+      const planSubtext = planRecord
+        ? (planRecord.isCustom ? 'Custom Tier' : (planRecord.badge || planRecord.tagline || 'Subscription Tier'))
+        : (plan === 'Starter' ? 'Small Teams'
+          : plan === 'Standard' ? 'Growing Teams'
+          : plan === 'Professional' ? 'Advanced Operations'
+          : 'Large Organizations');
 
       QrewUI.openModal({
         title: `Organization Information: ${tenant.name}`,
@@ -198,12 +217,6 @@
     const tenant = QrewStore.getTenantById(tenantId);
     if (!tenant) return;
 
-    const currentPlan = (tenant.plan || 'Enterprise').toLowerCase();
-    const isStarter = currentPlan.includes('starter') || currentPlan.includes('01');
-    const isStandard = currentPlan.includes('standard') || currentPlan.includes('02');
-    const isProfessional = currentPlan.includes('professional') || currentPlan.includes('03');
-    const isEnterprise = currentPlan.includes('enterprise') || currentPlan.includes('04') || (!isStarter && !isStandard && !isProfessional);
-
     QrewUI.openModal({
       title: `Edit Tenant: ${tenant.name}`,
       bodyHtml: `
@@ -216,10 +229,7 @@
           <div class="form-group" style="margin-top:14px;">
             <label class="form-label">Subscription Plan</label>
             <select class="form-select" id="edit-tenant-plan">
-              <option value="Starter" ${isStarter ? 'selected' : ''}>Starter (Small Teams)</option>
-              <option value="Standard" ${isStandard ? 'selected' : ''}>Standard (Growing Teams)</option>
-              <option value="Professional" ${isProfessional ? 'selected' : ''}>Professional (Advanced Operations)</option>
-              <option value="Enterprise" ${isEnterprise ? 'selected' : ''}>Enterprise (Large Organizations)</option>
+              ${renderPlanSelectOptions(tenant.plan || 'Enterprise')}
             </select>
             <span class="form-hint">Selected subscription tier and operational entitlements.</span>
           </div>

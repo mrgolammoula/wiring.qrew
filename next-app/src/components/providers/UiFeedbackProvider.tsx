@@ -24,6 +24,8 @@ export interface ModalOptions {
   body?: React.ReactNode;
   footer?: React.ReactNode;
   content?: React.ReactNode;
+  maxWidth?: string;
+  className?: string;
   onClose?: () => void;
 }
 
@@ -315,7 +317,13 @@ export function UiFeedbackProvider({ children }: { children: React.ReactNode }) 
             }
           }}
         >
-          <div className="modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div
+            className={`modal-container${modal.className ? ` ${modal.className}` : ""}`}
+            style={modal.maxWidth ? { maxWidth: modal.maxWidth } : undefined}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+          >
             <div className="modal-header">
               <h3 className="modal-title" id="modal-title">
                 {modal.title}

@@ -19,7 +19,6 @@
     'permission-access': 'Permission Access',
     'template-defaults': 'Template & Defaults',
     'templates-defaults': 'Template & Defaults',
-    'plans-entitlements': 'Plans and Entitlements',
     'usage-analytics': 'Usage & Analytics',
     'audit-log': 'Audit log',
     'audit-logs': 'Audit log',
@@ -117,6 +116,7 @@
     render: (view) => {
       if (view === 'overview') return renderPlatformOverview();
       if (view === 'tenants') return Qrew.views.platform.renderTenants();
+      if (view === 'plans-entitlements') return (Qrew.views.platform && Qrew.views.platform.renderPlansAndEntitlements) ? Qrew.views.platform.renderPlansAndEntitlements() : Qrew.renderBlankTitledPage('Plans and Entitlements');
       if (view === 'archive') return (Qrew.views.platform && Qrew.views.platform.renderArchive) ? Qrew.views.platform.renderArchive() : Qrew.renderBlankTitledPage('Archive');
       if (PLACEHOLDER_TITLES[view]) return Qrew.renderBlankTitledPage(PLACEHOLDER_TITLES[view]);
       return renderPlatformOverview();

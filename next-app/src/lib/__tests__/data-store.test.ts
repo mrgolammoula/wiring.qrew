@@ -147,4 +147,52 @@ describe("DataStore RBAC and cascade invariants", () => {
     expect(store.deleteInvoiceTemplate(created.id)).toBe(true);
     expect(store.getInvoiceTemplateById(created.id)).toBeNull();
   });
+
+  it("supports custom subscription tier creation, renaming, deletion with tenant reassignment, and reset", () => {
+    const store = createTestStore();
+    expect(store.getSubscriptionPlans()).toHaveLength(4);
+
+    const created = store.createSubscriptionPlan({
+      name: "Maritime VIP",
+      tagline: "Dedicated fleet operations",
+      badge: "Custom VIP",
+      monthlyPrice: 599,
+      annualPrice: 479,
+      quotas: { offices: 40, staff: 200, storageGB: 1000, invoicesPerMonth: 15000 },
+      entitlements: [{ name: "Dedicated VPN Tunnel", included: true }],
+    });
+    expect(created.isCustom).toBe(true);
+    expect(created.key).toBe("Maritime VIP");
+    expect(store.getSubscriptionPlans()).toHaveLength(5);
+
+    // Duplicate name rejected
+    expect(() => store.createSubscriptionPlan({ name: "maritime vip" })).toThrow(/already exists/i);
+
+    // Assigning tenant & renaming custom tier syncs tenant plan key
+    store.updateTenant("ten_sst", { plan: created.key });
+    const renamed = store.updateSubscriptionPlan(created.id, {
+      name: "Maritime Elite",
+      key: "Maritime Elite",
+      monthlyPrice: 649,
+    });
+    expect(renamed?.name).toBe("Maritime Elite");
+    expect(store.getTenantById("ten_sst")?.plan).toBe("Maritime Elite");
+
+    // Built-in tiers cannot be deleted
+    expect(() => store.deleteSubscriptionPlan("plan_starter")).toThrow(/Built-in/);
+
+    // Deleting custom tier reassigns enrolled tenants to chosen fallback
+    const delResult = store.deleteSubscriptionPlan(created.id, "Professional");
+    expect(delResult?.reassignedCount).toBe(1);
+    expect(delResult?.fallbackPlanKey).toBe("Professional");
+    expect(store.getTenantById("ten_sst")?.plan).toBe("Professional");
+    expect(store.getSubscriptionPlans()).toHaveLength(4);
+
+    // Custom tier added again is cleared on resetSubscriptionPlans
+    store.createSubscriptionPlan({ name: "Temp Tier", monthlyPrice: 99, annualPrice: 79 });
+    expect(store.getSubscriptionPlans()).toHaveLength(5);
+    const resetPlans = store.resetSubscriptionPlans();
+    expect(resetPlans).toHaveLength(4);
+    expect(resetPlans.every((p) => !p.isCustom)).toBe(true);
+  });
 });

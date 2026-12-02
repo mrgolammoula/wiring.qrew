@@ -62,6 +62,20 @@
       } else {
         view = 'overview';
       }
+    } else if (
+      pathPart === 'ui-components' ||
+      pathPart.startsWith('ui-components/') ||
+      pathPart === 'ui-component' ||
+      pathPart.startsWith('ui-component/')
+    ) {
+      workspace = 'ui-components';
+      if (pathPart.startsWith('ui-components/')) {
+        view = pathPart.replace('ui-components/', '') || 'overview';
+      } else if (pathPart.startsWith('ui-component/')) {
+        view = pathPart.replace('ui-component/', '') || 'overview';
+      } else {
+        view = 'overview';
+      }
     } else if (pathPart === 'department' || pathPart.startsWith('department/')) {
       workspace = 'department';
       if (pathPart.startsWith('department/')) {

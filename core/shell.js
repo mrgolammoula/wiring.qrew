@@ -141,6 +141,7 @@
     else if (ws === 'office') backHref = `#office/dashboard?tenantId=${Qrew.state.currentTenantId || 'ten_sst'}&officeId=${Qrew.state.currentOfficeId || 'off_ctg_port'}`;
     else if (ws === 'office-admin') backHref = `#office-admin/overview?tenantId=${Qrew.state.currentTenantId || 'ten_sst'}&officeId=${Qrew.state.currentOfficeId || 'off_ctg_port'}`;
     else if (ws === 'office-config') backHref = '#office-config';
+    else if (ws === 'ui-components') backHref = '#ui-components/overview';
     else if (ws === 'department') backHref = `#department/overview?deptId=${Qrew.state.currentDeptId || 'dept_customs'}`;
     else if (ws === 'member') backHref = `#member/overview?userId=${Qrew.state.currentMemberId || 'usr_nusrat'}`;
 
@@ -195,6 +196,8 @@
         domainText = `${officeDomain}/office-admin/setting/${activeTab}`;
       } else if (ws === 'office-config') {
         domainText = `app.qrew.com/office-config/setting/${activeTab}`;
+      } else if (ws === 'ui-components') {
+        domainText = `app.qrew.com/ui-components/setting/${activeTab}`;
       } else if (ws === 'department') {
         const officeDomain = Qrew.getOfficeDomain ? Qrew.getOfficeDomain(ctx.office) : 'sst.ctg.com';
         domainText = `${officeDomain}/department/setting/${activeTab}`;
@@ -386,6 +389,15 @@
         email: 'jack@sst.com',
         address: 'Port Access Road, Chittagong',
         avatar: 'J',
+        avatarBg: 'var(--panel-accent)'
+      };
+    } else if (ws === 'ui-components') {
+      defaultInfo = {
+        name: 'Sakib',
+        role: 'UI Designer',
+        email: 'sakib@qrew.io',
+        address: 'Gulshan-2, Dhaka',
+        avatar: 'S',
         avatarBg: 'var(--panel-accent)'
       };
     } else if (ws === 'department') {

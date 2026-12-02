@@ -218,6 +218,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       "ws-office-config",
       "ws-department",
       "ws-member",
+      "ws-ui-components",
       "ws-landing",
       "ws-tenant-landing"
     );

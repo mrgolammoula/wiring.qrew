@@ -12,13 +12,16 @@ export function CreateTenantModalContent({
   onCreated?: (tenantId: string) => void;
   onCancel: () => void;
 }) {
-  const { mutate } = useQrewStore();
+  const { store, mutate } = useQrewStore();
   const { showToast, closeModal } = useUiFeedback();
+  const plans = store.getSubscriptionPlans();
 
   const [name, setName] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
-  const [plan, setPlan] = useState("Enterprise");
+  const [plan, setPlan] = useState(
+    (plans.find((p) => p.key === "Enterprise") || plans[plans.length - 1])?.key || "Enterprise"
+  );
   const [status, setStatus] = useState("Active");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -143,10 +146,12 @@ export function CreateTenantModalContent({
               value={plan}
               onChange={(e) => setPlan(e.target.value)}
             >
-              <option value="Starter">Starter (Small Teams)</option>
-              <option value="Standard">Standard (Growing Teams)</option>
-              <option value="Professional">Professional (Advanced Operations)</option>
-              <option value="Enterprise">Enterprise (Large Organizations)</option>
+              {plans.map((p) => (
+                <option key={p.id} value={p.key}>
+                  {p.name}
+                  {p.isCustom ? " (Custom)" : ""} — ${Number(p.monthlyPrice || 0).toLocaleString("en-US")}/mo
+                </option>
+              ))}
             </select>
           </div>
           <div className="form-group" style={{ marginTop: "14px" }}>
@@ -188,13 +193,17 @@ export function EditTenantModalContent({
   const { store, mutate } = useQrewStore();
   const { showToast, closeModal } = useUiFeedback();
   const tenant = store.getTenantById(tenantId);
+  const plans = store.getSubscriptionPlans();
 
   const normalizePlan = (rawPlan?: string) => {
-    const p = (rawPlan || "Enterprise").toLowerCase();
+    const raw = rawPlan || "Enterprise";
+    const exactMatch = plans.find((p) => p.key.toLowerCase() === raw.toLowerCase());
+    if (exactMatch) return exactMatch.key;
+    const p = raw.toLowerCase();
     if (p.includes("starter") || p.includes("01")) return "Starter";
     if (p.includes("standard") || p.includes("02")) return "Standard";
     if (p.includes("professional") || p.includes("03")) return "Professional";
-    return "Enterprise";
+    return plans.find((pl) => pl.key === "Enterprise")?.key || plans[0]?.key || "Enterprise";
   };
 
   const [plan, setPlan] = useState(normalizePlan(tenant?.plan));
@@ -236,10 +245,12 @@ export function EditTenantModalContent({
               value={plan}
               onChange={(e) => setPlan(e.target.value)}
             >
-              <option value="Starter">Starter (Small Teams)</option>
-              <option value="Standard">Standard (Growing Teams)</option>
-              <option value="Professional">Professional (Advanced Operations)</option>
-              <option value="Enterprise">Enterprise (Large Organizations)</option>
+              {plans.map((p) => (
+                <option key={p.id} value={p.key}>
+                  {p.name}
+                  {p.isCustom ? " (Custom)" : ""} — ${Number(p.monthlyPrice || 0).toLocaleString("en-US")}/mo
+                </option>
+              ))}
             </select>
             <span className="form-hint">Selected subscription tier and operational entitlements.</span>
           </div>
@@ -305,8 +316,12 @@ export function OwnerProfileModalContent({ tenantId }: { tenantId: string }) {
   const phone = tenant.phone || user.phone || "+880 1711-234567";
   const address = tenant.address || "Port Access Road, Agrabad C/A, Chittagong";
   const plan = tenant.plan || "Enterprise";
-  const planSubtext =
-    plan === "Starter"
+  const planRecord = store.getSubscriptionPlan(plan);
+  const planSubtext = planRecord
+    ? planRecord.isCustom
+      ? "Custom Tier"
+      : planRecord.badge || planRecord.tagline || "Subscription Tier"
+    : plan === "Starter"
       ? "Small Teams"
       : plan === "Standard"
         ? "Growing Teams"

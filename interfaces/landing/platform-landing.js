@@ -43,9 +43,9 @@
                   <span class="ws-tab-indicator config"></span>
                   <span class="ws-tab-text">Office Config</span>
                 </a>
-                <a href="#office/overview?tenantId=ten_sst&officeId=off_ctg_port" class="workspace-tab" role="tab" title="Chittagong Port Office">
-                  <span class="ws-tab-indicator office"></span>
-                  <span class="ws-tab-text">E-commerce</span>
+                <a href="#ui-components/table" class="workspace-tab" role="tab" title="UI Component">
+                  <span class="ws-tab-indicator ui-components"></span>
+                  <span class="ws-tab-text">UI Component</span>
                 </a>
               </div>
 

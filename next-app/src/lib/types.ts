@@ -9,7 +9,8 @@ export type WorkspaceId =
   | "office"
   | "office-admin"
   | "department"
-  | "member";
+  | "member"
+  | "ui-components";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type DensityMode = "comfortable" | "compact";
@@ -338,6 +339,69 @@ export interface InvoiceTemplate {
   };
 }
 
+export interface PlanQuotas {
+  offices: number;
+  staff: number;
+  clients: number;
+  storageGB: number;
+  invoicesPerMonth: number;
+}
+
+export interface PlanEntitlement {
+  name: string;
+  included: boolean;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  key: string;
+  name: string;
+  tagline: string;
+  badge: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  isPopular: boolean;
+  isCustom: boolean;
+  auditRetention?: string;
+  supportSla?: string;
+  quotas: PlanQuotas;
+  entitlements: PlanEntitlement[];
+}
+
+export interface CreateSubscriptionPlanInput {
+  key?: string;
+  name: string;
+  tagline?: string;
+  badge?: string;
+  monthlyPrice?: number;
+  annualPrice?: number;
+  isPopular?: boolean;
+  auditRetention?: string;
+  supportSla?: string;
+  quotas?: Partial<PlanQuotas>;
+  entitlements?: PlanEntitlement[];
+}
+
+export interface UpdateSubscriptionPlanInput {
+  key?: string;
+  name?: string;
+  tagline?: string;
+  badge?: string;
+  monthlyPrice?: number;
+  annualPrice?: number;
+  isPopular?: boolean;
+  auditRetention?: string;
+  supportSla?: string;
+  quotas?: Partial<PlanQuotas>;
+  entitlements?: PlanEntitlement[];
+}
+
+export interface DeleteSubscriptionPlanResult {
+  deleted: SubscriptionPlan;
+  reassignedCount: number;
+  fallbackPlanKey: string;
+}
+
 export interface PlatformStateData {
   currentUser: CurrentUser;
   users: User[];
@@ -355,6 +419,7 @@ export interface PlatformStateData {
   operationalFiles: OperationalFile[];
   premadeDeliverables: PremadeDeliverable[];
   invoiceTemplates: InvoiceTemplate[];
+  subscriptionPlans?: SubscriptionPlan[];
 }
 
 export interface PanelUserInfo {
@@ -370,8 +435,36 @@ export interface PanelUserInfo {
   photo?: string;
 }
 
+export interface ExpenseRecord {
+  id: string;
+  recordId: string;
+  spentBy: string;
+  category: string;
+  amount: string;
+  numericAmount: number;
+  date: string;
+  file: string;
+  description: string;
+  archived: boolean;
+}
+
+export interface DetailsModalEntry {
+  title: string;
+  status: string;
+  entityType: string;
+  createdAt: string;
+  sectionTitle: string;
+  subtable: Array<{
+    fileName: string;
+    status: string;
+    arrivalDate: string;
+    expenses: string;
+  }>;
+}
+
 export type IconName =
   | "overview"
+  | "table"
   | "tenants"
   | "offices"
   | "users"
