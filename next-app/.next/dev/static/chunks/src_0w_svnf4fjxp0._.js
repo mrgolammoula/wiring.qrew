@@ -378,11 +378,11 @@ var _s = __turbopack_context__.k.signature();
 function PlatformLandingView() {
     _s();
     const $ = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f2e$pnpm$2f$next$40$16$2e$4$2e$6_$40$babel$2b$core$40$7$2e$2_5a7f3bd3ca7caf25200adeb8fb4548d8$2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$compiler$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["c"])(41);
-    if ($[0] !== "0973d13fbcb4076e320e12d50477b13b99f577a3f0aae9985c01f20d18a69ed2") {
+    if ($[0] !== "212d6f007835e277cec8e4d922fa27020b4e468b655d234467a1ec23a27c89f1") {
         for(let $i = 0; $i < 41; $i += 1){
             $[$i] = Symbol.for("react.memo_cache_sentinel");
         }
-        $[0] = "0973d13fbcb4076e320e12d50477b13b99f577a3f0aae9985c01f20d18a69ed2";
+        $[0] = "212d6f007835e277cec8e4d922fa27020b4e468b655d234467a1ec23a27c89f1";
     }
     const { setShellFlags, toggleTheme, resolvedDark } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$providers$2f$ThemeProvider$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useTheme"])();
     const openPersonaModal = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$shell$2f$PersonaModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useOpenPersonaModal"])();
@@ -589,7 +589,7 @@ function PlatformLandingView() {
     }
     let t10;
     if ($[12] === Symbol.for("react.memo_cache_sentinel")) {
-        t10 = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$routes$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["routes"].office(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$routes$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["DEFAULT_CONTEXT_IDS"].tenantId, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$routes$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["DEFAULT_CONTEXT_IDS"].officeId, "overview");
+        t10 = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$routes$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["routes"].office(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$routes$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["DEFAULT_CONTEXT_IDS"].tenantId, "off_ctg_port", "overview");
         $[12] = t10;
     } else {
         t10 = $[12];
@@ -600,22 +600,22 @@ function PlatformLandingView() {
             href: t10,
             className: "workspace-tab",
             role: "tab",
-            title: "Office Workspace",
+            title: "Office / E-commerce",
             children: [
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f2e$pnpm$2f$next$40$16$2e$4$2e$6_$40$babel$2b$core$40$7$2e$2_5a7f3bd3ca7caf25200adeb8fb4548d8$2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                     className: "ws-tab-indicator office"
                 }, void 0, false, {
                     fileName: "[project]/src/features/landing/PlatformLandingView.tsx",
                     lineNumber: 113,
-                    columnNumber: 90
+                    columnNumber: 93
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f2e$pnpm$2f$next$40$16$2e$4$2e$6_$40$babel$2b$core$40$7$2e$2_5a7f3bd3ca7caf25200adeb8fb4548d8$2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                     className: "ws-tab-text",
-                    children: "Office"
+                    children: "Office/E-commerce"
                 }, void 0, false, {
                     fileName: "[project]/src/features/landing/PlatformLandingView.tsx",
                     lineNumber: 113,
-                    columnNumber: 134
+                    columnNumber: 137
                 }, this)
             ]
         }, void 0, true, {

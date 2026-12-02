@@ -197,4 +197,22 @@
   }
 }
 
+@media (max-width: 480px) {
+  .config-banner-card > div {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .config-banner-card > div:last-child {
+    width: 100%;
+  }
+
+  .config-banner-card > div:last-child .btn {
+    white-space: normal;
+    flex: 180px;
+    justify-content: center;
+  }
+}
+
 /*# sourceMappingURL=src_styles_member_css_1igg3k2-ikub5._.single.css.map*/
