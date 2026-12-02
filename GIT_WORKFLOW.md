@@ -3,7 +3,7 @@
 ## Repository & Branch Setup
 
 - **`origin`** (`https://github.com/shahriarkhansakib/wiring.qrew.git`): Actual / upstream repository.
-- **`personal`** (`git@github.com:eaRatul/ea_crew_wiring.git`): Personal showcase repository connected to Vercel (`main` branch, Root Directory: `next-app`).
+- **`personal`** (`git@github.com:eaRatul/ea_crew_wiring.git`): Personal showcase repository connected to Vercel (`main` branch, Root Directory: `.` / repo root). *(Ensure Vercel Project Settings → General → Root Directory is blank / `.`.)*
 - **`main`**: Tracks `origin/main` directly. Only approved features are merged and pushed here.
 - **`personal/ratul`**: Local showcase branch tracking `personal/main`. Merging a `feature/*` branch here and pushing updates the Vercel showcase deployment.
 - **`feature/*`** (e.g. `feature/theme-system`): Local feature branches created from `main` for active development.
