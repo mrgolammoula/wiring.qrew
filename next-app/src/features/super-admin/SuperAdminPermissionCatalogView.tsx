@@ -1,249 +1,192 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useUiFeedback } from "@/components/providers/UiFeedbackProvider";
-import { QrewIcon } from "@/components/ui/Icons";
+import {
+  PERMISSION_CATALOG_DATA,
+  type CatalogPermissionItem,
+  type PermissionAccessType,
+  type PermissionScopeId,
+} from "./permission-catalog-data";
 import "./permission-catalog.css";
 
-interface PermissionItem {
-  key: string;
-  title: string;
-  scope: string;
-  category: string;
-  description: string;
-  type: "read" | "write" | "danger";
+const ACCESS_GROUPS: Array<{
+  id: PermissionAccessType;
+  label: string;
+}> = [
+  { id: "read", label: "View" },
+  { id: "write", label: "Modify" },
+  { id: "danger", label: "Destructive" },
+];
+
+const SCOPE_ORDER: PermissionScopeId[] = ["platform", "tenant", "office"];
+
+function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
-const PERMISSIONS: PermissionItem[] = [
-  {
-    key: "platform:read",
-    title: "Read Platform Records",
-    scope: "Platform Governance",
-    category: "Platform",
-    description:
-      "Access root-level telemetry, tenant metadata, administrative logs, and platform health metrics.",
-    type: "read",
-  },
-  {
-    key: "platform:manage",
-    title: "Root Platform Administration",
-    scope: "Root Authority",
-    category: "Platform",
-    description:
-      "Full administrative sovereignty to configure platform policies, administrator roles, and security parameters.",
-    type: "write",
-  },
-  {
-    key: "tenant:create",
-    title: "Provision Tenant Workspace",
-    scope: "Multi-Tenant Root",
-    category: "Tenants",
-    description:
-      "Provision new isolated tenant organizations, initialize root data partitions, and configure subscription plans.",
-    type: "write",
-  },
-  {
-    key: "tenant:read",
-    title: "Inspect Tenant Directory",
-    scope: "Platform Directory",
-    category: "Tenants",
-    description:
-      "Browse tenant organization directory, configuration snapshots, office counts, and active subscription health.",
-    type: "read",
-  },
-  {
-    key: "tenant:update",
-    title: "Modify Organization Settings",
-    scope: "Tenant Configuration",
-    category: "Tenants",
-    description:
-      "Update legal company details, custom domain mappings, technical contacts, and subscription tiers.",
-    type: "write",
-  },
-  {
-    key: "tenant:delete",
-    title: "Destroy Tenant Organization",
-    scope: "Irreversible Cascade",
-    category: "Tenants",
-    description:
-      "Permanently purge organization tenant instance, cascading across all branch offices, staff, and records.",
-    type: "danger",
-  },
-  {
-    key: "tenant:suspend",
-    title: "Suspend Organization Access",
-    scope: "Security Lockdown",
-    category: "Tenants",
-    description:
-      "Temporarily freeze all login sessions, staff access, and API credentials for an organization.",
-    type: "danger",
-  },
-  {
-    key: "office:create",
-    title: "Open Branch Office",
-    scope: "Branch Hierarchy",
-    category: "Offices",
-    description:
-      "Establish operational branch offices or port facilities mapped under a verified tenant.",
-    type: "write",
-  },
-  {
-    key: "office:read",
-    title: "View Office Operations",
-    scope: "Branch Operations",
-    category: "Offices",
-    description:
-      "Inspect branch office rosters, operational departments, invoices, client records, and active project files.",
-    type: "read",
-  },
-  {
-    key: "office:update",
-    title: "Configure Office Hub",
-    scope: "Branch Management",
-    category: "Offices",
-    description:
-      "Update branch settings, departmental allocations, timezone preferences, and local operating codes.",
-    type: "write",
-  },
-  {
-    key: "office:delete",
-    title: "Decommission Branch Office",
-    scope: "Branch Cascade",
-    category: "Offices",
-    description:
-      "Dismantle an office facility, revoking local operational access and reassigning staff members.",
-    type: "danger",
-  },
-  {
-    key: "audit:view",
-    title: "Audit Trail Inspection",
-    scope: "Security Compliance",
-    category: "Audit",
-    description:
-      "Inspect chronological, tamper-evident audit events, actor IP addresses, and state mutation diffs.",
-    type: "read",
-  },
-  {
-    key: "audit:export",
-    title: "Export Audit Archives",
-    scope: "Regulatory Export",
-    category: "Audit",
-    description:
-      "Generate cryptographically verified compliance logs and signed audit archives for external scrutiny.",
-    type: "write",
-  },
-  {
-    key: "support:request",
-    title: "Request Support Session",
-    scope: "Impersonation Gateway",
-    category: "Support Access",
-    description:
-      "Request time-boxed, scoped elevation to inspect tenant issues with mandatory justification logging.",
-    type: "write",
-  },
-  {
-    key: "support:revoke",
-    title: "Sever Active Support",
-    scope: "Immediate Lockdown",
-    category: "Support Access",
-    description:
-      "Immediately terminate ongoing platform support sessions and invalidate all temporary elevation tokens.",
-    type: "danger",
-  },
-  {
-    key: "catalog:read",
-    title: "Explore Blueprint Catalog",
-    scope: "Template Library",
-    category: "Templates",
-    description:
-      "Browse prebuilt organizational blueprints, workflow stage templates, and permission bundles.",
-    type: "read",
-  },
-  {
-    key: "catalog:manage",
-    title: "Publish Blueprint Templates",
-    scope: "Template Authoring",
-    category: "Templates",
-    description:
-      "Author, version, and publish reusable organizational blueprint templates platform-wide.",
-    type: "write",
-  },
-  {
-    key: "entitlement:read",
-    title: "View Quotas & Features",
-    scope: "Plan Entitlements",
-    category: "Entitlements",
-    description:
-      "Inspect plan feature flags, operational capacity quotas, and custom tenant entitlement overrides.",
-    type: "read",
-  },
-  {
-    key: "entitlement:manage",
-    title: "Override Feature Entitlements",
-    scope: "Quota Authority",
-    category: "Entitlements",
-    description:
-      "Grant custom feature overrides, elevate resource limits, and tailor plan capabilities per tenant.",
-    type: "write",
-  },
-  {
-    key: "settings:read",
-    title: "View Security Baselines",
-    scope: "Platform Policy",
-    category: "Platform Settings",
-    description:
-      "View global security standards, MFA mandates, authentication lockout triggers, and session rules.",
-    type: "read",
-  },
-  {
-    key: "settings:manage",
-    title: "Govern Platform Security",
-    scope: "Root Governance",
-    category: "Platform Settings",
-    description:
-      "Reconfigure root authentication thresholds, session TTLs, TLS rules, and system-wide security controls.",
-    type: "danger",
-  },
-];
+function CatalogSvg({
+  name,
+  size = 16,
+  strokeWidth = 2,
+}: {
+  name: "platform" | "tenant" | "office" | "read" | "write" | "danger" | "lock" | "check" | "search";
+  size?: number;
+  strokeWidth?: number;
+}) {
+  const sw = name === "check" ? 3.5 : strokeWidth;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={sw}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {name === "platform" ? (
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      ) : name === "tenant" ? (
+        <>
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01" />
+        </>
+      ) : name === "office" ? (
+        <path d="M3 21h18M19 21v-4M19 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v17M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1" />
+      ) : name === "read" ? (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      ) : name === "write" ? (
+        <>
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+        </>
+      ) : name === "danger" ? (
+        <>
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+          <path d="M12 9v4M12 17h.01" />
+        </>
+      ) : name === "lock" ? (
+        <>
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </>
+      ) : name === "search" ? (
+        <>
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </>
+      ) : (
+        <polyline points="20 6 9 17 4 12" />
+      )}
+    </svg>
+  );
+}
+
+function getTabPermissions(tabId: PermissionScopeId): CatalogPermissionItem[] {
+  return Object.values(PERMISSION_CATALOG_DATA[tabId].categories).flat();
+}
 
 export function SuperAdminPermissionCatalogView() {
   const { showToast } = useUiFeedback();
-  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
+  const [activeTab, setActiveTab] = useState<PermissionScopeId>("platform");
+  const [activeFilter, setActiveFilter] = useState<"all" | PermissionAccessType>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState<"all" | "read" | "write" | "danger">("all");
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
+  const [activeRailCategory, setActiveRailCategory] = useState<string>(() =>
+    slugify(Object.keys(PERMISSION_CATALOG_DATA.platform.categories)[0] || "")
+  );
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  const filteredPermissions = useMemo(() => {
+  const curTab = PERMISSION_CATALOG_DATA[activeTab];
+  const categories = useMemo(() => Object.entries(curTab.categories), [curTab]);
+
+  const visibleCategories = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return PERMISSIONS.filter((p) => {
-      const matchesType = typeFilter === "all" || p.type === typeFilter;
-      const matchesQuery =
-        !q ||
-        p.key.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q) ||
-        p.title.toLowerCase().includes(q);
-      return matchesType && matchesQuery;
-    });
-  }, [searchQuery, typeFilter]);
+    return categories
+      .map(([categoryName, perms]) => {
+        const filteredPerms = perms.filter((p) => {
+          const matchesType = activeFilter === "all" || p.type === activeFilter;
+          const matchesSearch =
+            !q ||
+            `${p.key} ${p.title} ${p.description} ${p.scope}`.toLowerCase().includes(q);
+          return matchesType && matchesSearch;
+        });
+        return {
+          name: categoryName,
+          slug: slugify(categoryName),
+          allPerms: perms,
+          visiblePerms: filteredPerms,
+        };
+      })
+      .filter((c) => c.visiblePerms.length > 0);
+  }, [categories, searchQuery, activeFilter]);
 
-  const groupedAll = useMemo(() => {
-    const map: Record<string, PermissionItem[]> = {};
-    PERMISSIONS.forEach((p) => {
-      if (!map[p.category]) map[p.category] = [];
-      map[p.category].push(p);
-    });
-    return map;
-  }, []);
+  const allVisiblePerms = useMemo(
+    () => visibleCategories.flatMap((c) => c.visiblePerms),
+    [visibleCategories]
+  );
 
-  const groupedVisible = useMemo(() => {
-    const map: Record<string, PermissionItem[]> = {};
-    filteredPermissions.forEach((p) => {
-      if (!map[p.category]) map[p.category] = [];
-      map[p.category].push(p);
-    });
-    return map;
-  }, [filteredPermissions]);
+  // Keyboard shortcuts: "/" focuses search, "Escape" blurs or clears search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
 
-  const toggleCard = (key: string) => {
+      if (e.key === "/" && !isInput) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === "Escape" && target === searchInputRef.current) {
+        if (searchQuery) {
+          setSearchQuery("");
+        } else {
+          searchInputRef.current?.blur();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [searchQuery]);
+
+  // IntersectionObserver scroll spy for right-side category rail
+  useEffect(() => {
+    if (visibleCategories.length === 0) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const catSlug = entry.target.getAttribute("data-cat");
+            if (catSlug) setActiveRailCategory(catSlug);
+          }
+        });
+      },
+      { rootMargin: "-170px 0px -65% 0px" }
+    );
+
+    visibleCategories.forEach((c) => {
+      const el = document.getElementById(`cat-${c.slug}`);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [activeTab, visibleCategories]);
+
+  const effectiveRailCategory = visibleCategories.some((c) => c.slug === activeRailCategory)
+    ? activeRailCategory
+    : visibleCategories[0]?.slug || "";
+
+  const togglePermission = (key: string) => {
     setSelectedKeys((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -252,282 +195,365 @@ export function SuperAdminPermissionCatalogView() {
     });
   };
 
-  const handleSelectAll = () => {
-    const targets = filteredPermissions.length > 0 ? filteredPermissions : PERMISSIONS;
+  const setPermissionsBulk = (perms: CatalogPermissionItem[], select: boolean) => {
     setSelectedKeys((prev) => {
       const next = new Set(prev);
-      targets.forEach((p) => next.add(p.key));
+      perms.forEach((p) => {
+        if (select) next.add(p.key);
+        else next.delete(p.key);
+      });
       return next;
     });
-    showToast(`Selected all ${targets.length} permissions`, "info");
   };
 
-  const handleDeselectAll = () => {
+  const handleToggleAllVisibleInTab = () => {
+    const allSelected =
+      allVisiblePerms.length > 0 && allVisiblePerms.every((p) => selectedKeys.has(p.key));
+    const nextSelect = !allSelected;
+    setPermissionsBulk(allVisiblePerms, nextSelect);
+    showToast(
+      `${nextSelect ? "Selected" : "Deselected"} ${allVisiblePerms.length} permissions in ${curTab.name}`,
+      "info"
+    );
+  };
+
+  const handleClearAll = () => {
     setSelectedKeys(new Set());
-    showToast("Deselected all permissions", "info");
+    showToast("Selection cleared", "info");
   };
 
-  const handleSelectCategory = (category: string) => {
-    const items = groupedAll[category] || [];
-    setSelectedKeys((prev) => {
-      const next = new Set(prev);
-      items.forEach((p) => next.add(p.key));
-      return next;
-    });
-    showToast(`Selected all permissions in ${category}`, "info");
+  const handleCopyKeys = async () => {
+    try {
+      await navigator.clipboard.writeText([...selectedKeys].join("\n"));
+      showToast(`Copied ${selectedKeys.size} permission keys`, "success");
+    } catch {
+      showToast("Copy failed. Check clipboard permissions.", "danger");
+    }
   };
 
-  const handleDeselectCategory = (category: string) => {
-    const items = groupedAll[category] || [];
-    setSelectedKeys((prev) => {
-      const next = new Set(prev);
-      items.forEach((p) => next.delete(p.key));
-      return next;
-    });
-    showToast(`Deselected permissions in ${category}`, "info");
-  };
+  const activeTabAllPerms = useMemo(() => getTabPermissions(activeTab), [activeTab]);
+  const activeTabSelectedCount = activeTabAllPerms.filter((p) => selectedKeys.has(p.key)).length;
+  const allVisibleSelected =
+    allVisiblePerms.length > 0 && allVisiblePerms.every((p) => selectedKeys.has(p.key));
+  const isFiltered = Boolean(searchQuery.trim() || activeFilter !== "all");
 
-  const renderTypeBadge = (t: PermissionItem["type"]) => {
-    if (t === "read") return <span className="perm-type-badge read">Read</span>;
-    if (t === "write") return <span className="perm-type-badge write">Write</span>;
-    return <span className="perm-type-badge danger">Destructive</span>;
-  };
+  const destructiveSelectedCount = useMemo(() => {
+    return SCOPE_ORDER.flatMap((id) => getTabPermissions(id)).filter(
+      (p) => p.type === "danger" && selectedKeys.has(p.key)
+    ).length;
+  }, [selectedKeys]);
 
   return (
-    <>
-      <div className="page-header" style={{ marginBottom: "24px" }}>
-        <div className="page-title-group">
-          <h1 className="page-title">Permission Catalog</h1>
-          <p className="page-subtitle">
-            System-managed catalog of {PERMISSIONS.length} platform permission keys — interactive
-            selection &amp; RBAC assignment
-          </p>
+    <div className="perm-catalog-app">
+      <header className="pc-top">
+        <div className="pc-brand">
+          <div className="pc-logo" aria-hidden="true">
+            Q
+          </div>
+          <div>
+            <h1 className="pc-title">Permission catalog</h1>
+            <p className="pc-sub">{curTab.desc}</p>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="perm-toolbar-card">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "12px",
-            marginBottom: "14px",
-          }}
-        >
-          <div style={{ position: "relative", flex: 1, minWidth: "220px", maxWidth: "380px" }}>
+      <div className="pc-chrome">
+        <div className="pc-tabs" role="tablist" aria-label="Permission scope">
+          {SCOPE_ORDER.map((tabId) => {
+            const tab = PERMISSION_CATALOG_DATA[tabId];
+            const perms = getTabPermissions(tabId);
+            const selectedCount = perms.filter((p) => selectedKeys.has(p.key)).length;
+            const isSelectedTab = activeTab === tabId;
+
+            return (
+              <button
+                key={tabId}
+                type="button"
+                className={`pc-tab${isSelectedTab ? " on" : ""}`}
+                role="tab"
+                aria-selected={isSelectedTab}
+                tabIndex={isSelectedTab ? 0 : -1}
+                onClick={() => setActiveTab(tabId)}
+              >
+                <CatalogSvg name={tabId} size={16} />
+                <span>{tab.name.replace(" Permissions", "")}</span>
+                <span className="pc-tc">{perms.length}</span>
+                {selectedCount > 0 ? <span className="pc-ts">{selectedCount} selected</span> : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="pc-toolbar">
+          <div className="pc-search">
+            <CatalogSvg name="search" size={15} />
             <input
+              ref={searchInputRef}
               type="text"
-              className="form-input"
-              placeholder="Search permissions or descriptions…"
-              style={{ paddingLeft: "30px" }}
+              placeholder="Search name, key or description"
+              aria-label="Search permissions"
+              autoComplete="off"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <span
-              style={{
-                position: "absolute",
-                left: "9px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                color: "var(--color-text-muted)",
-                display: "flex",
-              }}
-            >
-              <QrewIcon name="search" />
-            </span>
+            <kbd>/</kbd>
           </div>
 
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className={`btn btn-sm ${typeFilter === "read" ? "btn-primary" : "btn-secondary"}`}
-              onClick={() => setTypeFilter("read")}
-            >
-              Read
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${typeFilter === "write" ? "btn-primary" : "btn-secondary"}`}
-              onClick={() => setTypeFilter("write")}
-            >
-              Write
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${typeFilter === "danger" ? "btn-primary" : "btn-secondary"}`}
-              onClick={() => setTypeFilter("danger")}
-            >
-              Destructive
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setTypeFilter("all");
-                setSearchQuery("");
-              }}
-            >
-              Clear Filter
-            </button>
+          <div className="pc-seg" role="group" aria-label="Filter by access type">
+            {(
+              [
+                { id: "all", label: "All" },
+                { id: "read", label: "View" },
+                { id: "write", label: "Modify" },
+                { id: "danger", label: "Destructive" },
+              ] as const
+            ).map((btn) => {
+              const on = activeFilter === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  className={on ? "on" : undefined}
+                  aria-pressed={on}
+                  onClick={() => setActiveFilter(btn.id)}
+                >
+                  {btn.label}
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "12px",
-            paddingTop: "14px",
-            borderTop: "1px solid var(--color-border)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <span
-              className={`perm-counter-pill${selectedKeys.size > 0 ? " has-selection" : ""}`}
-              id="perm-counter-pill"
-            >
-              <span
-                key={selectedKeys.size}
-                className="perm-counter-badge bump"
-                id="perm-counter-badge"
-              >
-                {selectedKeys.size}
-              </span>
-              <span id="perm-counter-text">of {PERMISSIONS.length} selected</span>
+          <div className="pc-tb-end">
+            <span className="pc-muted">
+              {activeTabSelectedCount} of {activeTabAllPerms.length} selected
             </span>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              id="btn-select-all"
-              onClick={handleSelectAll}
+              className="pc-btn"
+              disabled={allVisiblePerms.length === 0}
+              onClick={handleToggleAllVisibleInTab}
             >
-              <QrewIcon name="check" /> Select All ({PERMISSIONS.length})
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              id="btn-deselect-all"
-              disabled={selectedKeys.size === 0}
-              onClick={handleDeselectAll}
-            >
-              Deselect All
+              {allVisibleSelected
+                ? "Deselect all"
+                : isFiltered
+                  ? `Select ${allVisiblePerms.length} shown`
+                  : `Select all ${allVisiblePerms.length}`}
             </button>
           </div>
         </div>
       </div>
 
-      {Object.entries(groupedVisible).map(([category, perms]) => {
-        const allInCat = groupedAll[category] || perms;
-        const selectedInCat = allInCat.filter((p) => selectedKeys.has(p.key)).length;
-
-        return (
-          <div
-            className="perm-category"
-            key={category}
-            data-category={category}
-            style={{ marginBottom: "28px" }}
-          >
-            <div className="perm-category-header">
-              <div className="perm-category-info">
-                <h2 className="perm-category-title">{category}</h2>
-                <span className="perm-category-badge">{allInCat.length}</span>
-              </div>
-              <div className="perm-category-actions">
-                <span
-                  className="perm-category-status"
-                  style={{
-                    color: selectedInCat > 0 ? "var(--color-accent)" : "var(--color-text-muted)",
-                    fontWeight: selectedInCat > 0 ? 600 : 500,
-                  }}
-                >
-                  {selectedInCat} of {allInCat.length} selected
-                </span>
-                <button
-                  type="button"
-                  className="btn-cat-action"
-                  title={`Select all ${category} permissions`}
-                  onClick={() => handleSelectCategory(category)}
-                >
-                  Select all
-                </button>
-                <button
-                  type="button"
-                  className="btn-cat-action"
-                  title={`Deselect all ${category} permissions`}
-                  onClick={() => handleDeselectCategory(category)}
-                >
-                  Deselect
-                </button>
-              </div>
+      <div className="pc-layout" role="tabpanel">
+        {/* Left: Main Permission Content */}
+        <div>
+          {visibleCategories.length === 0 ? (
+            <div className="pc-empty">
+              <p>No permissions match your search or filter.</p>
+              <button
+                type="button"
+                className="pc-link"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveFilter("all");
+                }}
+              >
+                Clear search and filter
+              </button>
             </div>
+          ) : (
+            visibleCategories.map((cat) => {
+              const selectedInCat = cat.allPerms.filter((p) => selectedKeys.has(p.key)).length;
+              const allVisibleCatSelected =
+                cat.visiblePerms.length > 0 &&
+                cat.visiblePerms.every((p) => selectedKeys.has(p.key));
 
-            <div className="perm-cards-grid">
-              {perms.map((p) => {
-                const isSelected = selectedKeys.has(p.key);
-                const [ns, action] = p.key.split(":");
-                return (
-                  <div
-                    key={p.key}
-                    className={`perm-card${isSelected ? " selected" : ""}`}
-                    tabIndex={0}
-                    role="checkbox"
-                    aria-checked={isSelected}
-                    onClick={() => toggleCard(p.key)}
-                    onKeyDown={(e) => {
-                      if (e.key === " " || e.key === "Enter") {
-                        e.preventDefault();
-                        toggleCard(p.key);
-                      }
-                    }}
-                  >
-                    <div className="perm-card-head">
-                      <div className="perm-card-header-left">
-                        <div className="perm-card-check" aria-hidden="true">
-                          <svg
-                            width="11"
-                            height="11"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="#fff"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        </div>
-                        <div className="perm-card-titles">
-                          <h3 className="perm-card-title">{p.title}</h3>
-                          <span className="perm-card-scope">{p.scope}</span>
-                        </div>
-                      </div>
-                      {renderTypeBadge(p.type)}
-                    </div>
-
-                    <p className="perm-card-desc">{p.description}</p>
-
-                    <div className="perm-card-foot">
-                      <code className="perm-key-tag">
-                        <span className="perm-key-namespace">{ns}:</span>
-                        {action}
-                      </code>
-                      <span className="perm-state-tag">
-                        {isSelected ? "Selected" : "Unselected"}
-                      </span>
-                    </div>
+              return (
+                <section
+                  key={`${activeTab}-${cat.slug}`}
+                  className="pc-cat"
+                  id={`cat-${cat.slug}`}
+                  data-cat={cat.slug}
+                  aria-labelledby={`h-${cat.slug}`}
+                >
+                  <div className="pc-cat-h">
+                    <h2 id={`h-${cat.slug}`}>{cat.name}</h2>
+                    <span className={`pc-cat-s${selectedInCat > 0 ? " on" : ""}`}>
+                      {selectedInCat} of {cat.allPerms.length} selected
+                    </span>
+                    <button
+                      type="button"
+                      className="pc-link"
+                      onClick={() => {
+                        const nextOn = !allVisibleCatSelected;
+                        setPermissionsBulk(cat.visiblePerms, nextOn);
+                        showToast(
+                          `${nextOn ? "Selected" : "Deselected"} ${cat.visiblePerms.length} in ${cat.name}`,
+                          "info"
+                        );
+                      }}
+                    >
+                      {allVisibleCatSelected ? "Deselect all" : "Select all"}
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-    </>
+
+                  {ACCESS_GROUPS.map((groupMeta) => {
+                    const allInGroup = cat.allPerms.filter((p) => p.type === groupMeta.id);
+                    const visibleInGroup = cat.visiblePerms.filter((p) => p.type === groupMeta.id);
+                    if (visibleInGroup.length === 0) return null;
+
+                    const selectedInGroup = allInGroup.filter((p) => selectedKeys.has(p.key)).length;
+                    const allGroupOn =
+                      allInGroup.length > 0 && selectedInGroup === allInGroup.length;
+                    const indeterminateGroup =
+                      selectedInGroup > 0 && selectedInGroup < allInGroup.length;
+                    const allVisibleGroupOn = visibleInGroup.every((p) => selectedKeys.has(p.key));
+
+                    return (
+                      <div key={groupMeta.id} className={`pc-group ${groupMeta.id}`}>
+                        <div className="pc-g-h">
+                          <label
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "10px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              className="pc-g-in"
+                              aria-label={`Select all ${groupMeta.label.toLowerCase()} permissions in ${cat.name}`}
+                              checked={allGroupOn}
+                              ref={(el) => {
+                                if (el) el.indeterminate = indeterminateGroup;
+                              }}
+                              onChange={(e) => setPermissionsBulk(visibleInGroup, e.target.checked)}
+                            />
+                            <span className="pc-box">
+                              <CatalogSvg name="check" size={12} />
+                              <i />
+                            </span>
+                            <span className="pc-g-t">
+                              <CatalogSvg name={groupMeta.id} size={15} />
+                              {groupMeta.label}
+                            </span>
+                            <span className="pc-g-c">({allInGroup.length})</span>
+                          </label>
+                          <div className="pc-g-act">
+                            <span className={`pc-g-s${selectedInGroup > 0 ? " on" : ""}`}>
+                              {selectedInGroup} of {allInGroup.length} selected
+                            </span>
+                            <button
+                              type="button"
+                              className={`pc-g-btn${allGroupOn ? " on" : ""}`}
+                              onClick={() => {
+                                const nextOn = !allVisibleGroupOn;
+                                setPermissionsBulk(visibleInGroup, nextOn);
+                                showToast(
+                                  `${nextOn ? "Selected" : "Deselected"} ${visibleInGroup.length} ${groupMeta.label} permissions`,
+                                  "info"
+                                );
+                              }}
+                            >
+                              {allGroupOn
+                                ? `Deselect all ${groupMeta.label}`
+                                : `Select all ${groupMeta.label}`}
+                            </button>
+                          </div>
+                        </div>
+
+                        {visibleInGroup.map((perm) => {
+                          const isChecked = selectedKeys.has(perm.key);
+                          const isSensitive = /sensitive$/.test(perm.key);
+
+                          return (
+                            <label
+                              key={perm.key}
+                              className={`pc-row${isChecked ? " checked" : ""}`}
+                            >
+                              <input
+                                type="checkbox"
+                                className="pc-p-in"
+                                checked={isChecked}
+                                onChange={() => togglePermission(perm.key)}
+                              />
+                              <span className="pc-box">
+                                <CatalogSvg name="check" size={12} />
+                              </span>
+                              <span className="pc-main">
+                                <span className="pc-t">
+                                  {perm.title}
+                                  {isSensitive ? (
+                                    <span className="pc-flag">
+                                      <CatalogSvg name="lock" size={11} />
+                                      Sensitive
+                                    </span>
+                                  ) : null}
+                                </span>
+                                <span className="pc-d">{perm.description}</span>
+                              </span>
+                              <span className="pc-meta">
+                                <code>{perm.key}</code>
+                                <span>{perm.scope}</span>
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </section>
+              );
+            })
+          )}
+        </div>
+
+        {/* Right: Category Rail Navigation */}
+        <nav className="pc-rail" aria-label="Categories">
+          {visibleCategories.map((cat) => {
+            const selectedInCat = cat.allPerms.filter((p) => selectedKeys.has(p.key)).length;
+            const isRailActive = effectiveRailCategory === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                type="button"
+                className={`pc-rail-i${isRailActive ? " on" : ""}`}
+                onClick={() => {
+                  setActiveRailCategory(cat.slug);
+                  const target = document.getElementById(`cat-${cat.slug}`);
+                  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                <span>{cat.name}</span>
+                <span className={`pc-rc${selectedInCat > 0 ? " on" : ""}`}>
+                  {selectedInCat > 0 ? `${selectedInCat}/${cat.allPerms.length}` : cat.allPerms.length}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Floating Bottom Selection Summary Bar */}
+      <div
+        className={`pc-bar${selectedKeys.size > 0 ? " show" : ""}`}
+        role="region"
+        aria-label="Selection summary"
+      >
+        <span>
+          <b>{selectedKeys.size}</b>{" "}
+          <span>{selectedKeys.size === 1 ? "permission selected" : "permissions selected"}</span>
+        </span>
+        {destructiveSelectedCount > 0 ? (
+          <span className="pc-bar-d">{destructiveSelectedCount} destructive</span>
+        ) : null}
+        <button type="button" onClick={handleClearAll}>
+          Clear
+        </button>
+        <button type="button" className="pri" onClick={handleCopyKeys}>
+          Copy keys
+        </button>
+      </div>
+    </div>
   );
 }

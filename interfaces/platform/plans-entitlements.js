@@ -31,10 +31,11 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
 
     // Global summary numbers
     const totalTenants = allTenants.length;
-    const starterTenants = allTenants.filter(t => (t.plan || '').toLowerCase() === 'starter').length;
-    const standardTenants = allTenants.filter(t => (t.plan || '').toLowerCase() === 'standard').length;
     const proTenants = allTenants.filter(t => (t.plan || '').toLowerCase() === 'professional').length;
     const enterpriseTenants = allTenants.filter(t => (t.plan || 'enterprise').toLowerCase() === 'enterprise').length;
+    const otherTenants = Math.max(0, totalTenants - enterpriseTenants - proTenants);
+    const customPlansCount = plans.filter(p => p.isCustom).length;
+    const tierNamesSummary = plans.map(p => QrewUI.escapeHtml(p.name)).join(' &bull; ');
 
     // Monthly recurring estimate
     let estimatedMRR = 0;
@@ -57,7 +58,7 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
               Plans & Entitlements
             </h1>
             <p style="font-size:14px;color:var(--color-text-muted);max-width:760px;margin:0;line-height:1.5;">
-              Manage subscription pricing tiers, feature gates, and operational quotas across all enterprise tenants. Adjust baseline monthly and annual rates or fine-tune seat and office allocations with instant global synchronization.
+              Manage subscription pricing tiers, feature gates, and operational quotas across all enterprise tenants. Add bespoke custom tiers, adjust monthly and annual rates, or fine-tune seat and office allocations with instant global synchronization.
             </p>
           </div>
 
@@ -66,9 +67,13 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
               ${QrewUI.getIcon('refresh')}
               <span>Reset Defaults</span>
             </button>
-            <button class="btn btn-primary" onclick="Qrew.actions.openEditPlanModal('plan_professional')" style="font-size:13px;height:38px;background:var(--color-secondary);border-color:var(--color-secondary);color:#ffffff;">
+            <button class="btn btn-secondary" onclick="Qrew.actions.openEditPlanModal('${plans[0] ? (plans.find(p => p.id === 'plan_professional') || plans[0]).id : 'plan_professional'}')" style="font-size:13px;height:38px;">
               ${QrewUI.getIcon('edit')}
               <span>Edit Quick Pricing</span>
+            </button>
+            <button class="btn btn-primary" onclick="Qrew.actions.openCreatePlanModal()" style="font-size:13px;height:38px;background:var(--color-secondary);border-color:var(--color-secondary);color:#ffffff;">
+              ${QrewUI.getIcon('plus')}
+              <span>Add Custom Tier</span>
             </button>
           </div>
         </div>
@@ -90,7 +95,9 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
               <span style="color:var(--color-secondary);">${QrewUI.getIcon('layers')}</span>
             </div>
             <div style="font-size:24px;font-weight:700;color:var(--color-text-primary);line-height:1.2;">${plans.length} Tiers</div>
-            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">Starter &bull; Standard &bull; Pro &bull; Enterprise</div>
+            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${plans.map(p => QrewUI.escapeHtml(p.name)).join(', ')}">
+              ${customPlansCount > 0 ? `${plans.length - customPlansCount} Standard &bull; ${customPlansCount} Custom` : tierNamesSummary}
+            </div>
           </div>
 
           <div class="card" style="padding:16px 20px;border-radius:var(--radius-md);background:var(--color-surface-white);border:1px solid var(--color-border);box-shadow:var(--shadow-xs);">
@@ -101,7 +108,7 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             <div style="display:flex;align-items:baseline;gap:8px;">
               <span style="font-size:24px;font-weight:700;color:var(--color-text-primary);line-height:1.2;">${totalTenants} Tenants</span>
             </div>
-            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">${enterpriseTenants} Enterprise &bull; ${proTenants} Pro &bull; ${standardTenants + starterTenants} Other</div>
+            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">${enterpriseTenants} Enterprise &bull; ${proTenants} Pro &bull; ${otherTenants} Other</div>
           </div>
 
           <div class="card" style="padding:16px 20px;border-radius:var(--radius-md);background:var(--color-surface-white);border:1px solid var(--color-border);box-shadow:var(--shadow-xs);">
@@ -267,9 +274,16 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
                 <div>
                   <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;margin-top:${isPop ? '6px' : '0'};">
                     <div>
-                      <h3 style="font-size:20px;font-weight:700;color:var(--color-text-primary);margin:0 0 4px 0;">
-                        ${QrewUI.escapeHtml(plan.name)}
-                      </h3>
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 4px 0;">
+                        <h3 style="font-size:20px;font-weight:700;color:var(--color-text-primary);margin:0;">
+                          ${QrewUI.escapeHtml(plan.name)}
+                        </h3>
+                        ${plan.isCustom ? `
+                          <span class="badge" style="background:var(--color-surface-nested);color:var(--color-secondary);border:1px solid var(--color-border);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;padding:2px 7px;">
+                            Custom
+                          </span>
+                        ` : ''}
+                      </div>
                       <div style="font-size:12.5px;color:var(--color-text-muted);min-height:36px;line-height:1.4;">
                         ${QrewUI.escapeHtml(plan.tagline || '')}
                       </div>
@@ -353,6 +367,12 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
                   <button class="btn btn-ghost" onclick="Qrew.actions.viewTenantsOnPlan('${plan.key}')" style="width:100%;height:32px;font-size:12px;color:var(--color-text-muted);justify-content:center;">
                     <span>View ${tenantsCount} Enrolled Tenant${tenantsCount === 1 ? '' : 's'} &rarr;</span>
                   </button>
+                  ${plan.isCustom ? `
+                    <button class="btn btn-ghost" onclick="Qrew.actions.confirmDeletePlan('${plan.id}')" style="width:100%;height:32px;font-size:12px;color:var(--color-danger);border:1px solid rgba(220,38,38,0.22);justify-content:center;">
+                      ${QrewUI.getIcon('trash')}
+                      <span>Remove Custom Tier</span>
+                    </button>
+                  ` : ''}
                 </div>
 
               </div>
@@ -364,7 +384,7 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
   }
 
   function renderEntitlementMatrix(plans) {
-    // Unique list of features across all plans
+    // Core rows + any additional custom entitlements defined on any plan
     const featureNames = [
       { category: 'Offices & Locations', name: 'Max Regional Offices / Ports', getter: p => p.quotas.offices >= 999 ? 'Unlimited' : p.quotas.offices },
       { category: 'User Management', name: 'Staff & Operational Seats', getter: p => p.quotas.staff >= 999 ? 'Unlimited' : p.quotas.staff },
@@ -373,11 +393,54 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
       { category: 'Billing & Invoicing', name: 'Dynamic Formula Invoicing', entitlement: 'Advanced Dynamic Formula Invoicing' },
       { category: 'Billing & Invoicing', name: 'Multi-Currency & FX Engine', entitlement: 'Multi-Currency & Real-Time FX Conversion' },
       { category: 'Security & Access', name: 'Granular RBAC Matrix Builder', entitlement: 'Custom RBAC Role Matrix Builder' },
-      { category: 'Security & Access', name: 'Audit Trail Retention', getter: p => p.key === 'Starter' ? '30 Days' : p.key === 'Standard' ? '90 Days' : p.key === 'Professional' ? '1 Year' : 'Unlimited Vault' },
+      { category: 'Security & Access', name: 'Audit Trail Retention', getter: p => p.auditRetention || (p.key === 'Starter' ? '30 Days' : p.key === 'Standard' ? '90 Days' : p.key === 'Professional' ? '1 Year' : 'Unlimited Vault') },
       { category: 'Integration & API', name: 'REST API & Webhooks Access', entitlement: 'REST API & Webhooks Access' },
       { category: 'Branding & SLA', name: 'Custom Domain & White-labeling', entitlement: 'Custom Domain & Tenant White-labeling' },
-      { category: 'Support & SLA', name: 'Support Response SLA', getter: p => p.key === 'Starter' ? '24h Standard' : p.key === 'Standard' ? '8h Business' : p.key === 'Professional' ? '2h Expedited' : '15m Dedicated TAM' }
+      { category: 'Support & SLA', name: 'Support Response SLA', getter: p => p.supportSla || (p.key === 'Starter' ? '24h Standard' : p.key === 'Standard' ? '8h Business' : p.key === 'Professional' ? '2h Expedited' : '15m Dedicated TAM') }
     ];
+
+    const baselineCanonicalNames = [
+      'up to ',
+      'staff seats',
+      'standard invoice',
+      'standard & sectioned',
+      'unlimited custom',
+      'operational files',
+      'dedicated secure cloud',
+      'standard email',
+      'priority support',
+      'expedited 24/7',
+      'dedicated technical account',
+      '30-day audit',
+      '90-day audit',
+      '1-year comprehensive',
+      'unlimited immutable audit',
+      'dedicated account manager',
+      '99.99% uptime',
+      'full rest api',
+      'custom domain, ssl',
+      ...featureNames.filter(f => f.entitlement).map(f => f.entitlement.toLowerCase())
+    ];
+
+    const extraEntitlements = [];
+    const seenExtra = new Set();
+    plans.forEach(p => {
+      (p.entitlements || []).forEach(ent => {
+        const lower = (ent.name || '').trim().toLowerCase();
+        if (!lower || seenExtra.has(lower)) return;
+        const isBaseline = baselineCanonicalNames.some(prefix => lower.includes(prefix));
+        if (!isBaseline) {
+          seenExtra.add(lower);
+          extraEntitlements.push({
+            category: 'Custom Capability',
+            name: ent.name,
+            entitlement: ent.name
+          });
+        }
+      });
+    });
+
+    const allMatrixRows = [...featureNames, ...extraEntitlements];
 
     return `
       <div class="card" style="background:var(--color-surface-white);border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-xs);">
@@ -392,9 +455,9 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
           <table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px;">
             <thead>
               <tr style="border-bottom:1px solid var(--color-border);background:var(--color-surface);">
-                <th style="padding:12px 18px;font-weight:600;color:var(--color-text-primary);width:32%;">Feature / Capability</th>
+                <th style="padding:12px 18px;font-weight:600;color:var(--color-text-primary);min-width:240px;">Feature / Capability</th>
                 ${plans.map(p => `
-                  <th style="padding:12px 16px;font-weight:700;color:var(--color-text-primary);text-align:center;width:17%;${p.isPopular ? 'background:var(--color-surface-hover);' : ''}">
+                  <th style="padding:12px 16px;font-weight:700;color:var(--color-text-primary);text-align:center;min-width:130px;${p.isPopular ? 'background:var(--color-surface-hover);' : ''}">
                     <div>${QrewUI.escapeHtml(p.name)}</div>
                     <div style="font-size:11.5px;font-weight:500;color:var(--color-text-muted);">$${p.monthlyPrice}/mo</div>
                   </th>
@@ -402,12 +465,12 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
               </tr>
             </thead>
             <tbody>
-              ${featureNames.map((feat, idx) => {
+              ${allMatrixRows.map((feat, idx) => {
                 return `
                   <tr style="border-bottom:1px solid var(--color-border-subtle);background:${idx % 2 === 0 ? 'transparent' : 'var(--color-surface-nested)'};">
                     <td style="padding:12px 18px;color:var(--color-text-primary);font-weight:500;">
-                      <div>${feat.name}</div>
-                      <div style="font-size:11px;color:var(--color-text-muted);">${feat.category}</div>
+                      <div>${QrewUI.escapeHtml(feat.name)}</div>
+                      <div style="font-size:11px;color:var(--color-text-muted);">${QrewUI.escapeHtml(feat.category)}</div>
                     </td>
                     ${plans.map(p => {
                       let cellContent = '';
@@ -503,25 +566,89 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
     `;
   }
 
-  // Admin Modal to Edit Plan Pricing & Quotas
-  function openEditPlanModal(planIdOrKey) {
-    if (!window.QrewStore) return;
-    const plan = window.QrewStore.getSubscriptionPlan(planIdOrKey);
-    if (!plan) {
-      QrewUI.showToast('Subscription plan not found', 'danger');
-      return;
+  function getBaselineEntitlementsForNewTier() {
+    const plans = window.QrewStore ? window.QrewStore.getSubscriptionPlans() : [];
+    const starter = plans.find(p => p.key === 'Starter') || plans[0];
+    if (starter && Array.isArray(starter.entitlements) && starter.entitlements.length > 0) {
+      return starter.entitlements.map((e, idx) => ({
+        name: e.name,
+        included: idx < 6
+      }));
     }
+    return [
+      { name: 'Advanced Dynamic Formula Invoicing', included: true },
+      { name: 'Multi-Currency & Real-Time FX Conversion', included: true },
+      { name: 'Custom RBAC Role Matrix Builder', included: true },
+      { name: 'REST API & Webhooks Access', included: false },
+      { name: 'Custom Domain & Tenant White-labeling', included: false },
+      { name: 'Dedicated Account Manager & 99.99% SLA', included: false }
+    ];
+  }
+
+  // Shared Admin Modal to Create a Custom Tier or Edit Any Plan
+  function openPlanEditorModal(existingPlan) {
+    if (!window.QrewStore) return;
+    const isCreate = !existingPlan;
+    const plan = existingPlan ? JSON.parse(JSON.stringify(existingPlan)) : {
+      id: '',
+      key: '',
+      name: '',
+      tagline: '',
+      badge: 'Custom Tier',
+      monthlyPrice: 249,
+      annualPrice: 199,
+      isPopular: false,
+      isCustom: true,
+      auditRetention: '1 Year',
+      supportSla: '4h Priority',
+      quotas: {
+        offices: 10,
+        staff: 50,
+        storageGB: 250,
+        invoicesPerMonth: 2500
+      },
+      entitlements: getBaselineEntitlementsForNewTier()
+    };
+
+    const canEditName = isCreate || !!plan.isCustom;
+    const entitlementsState = (plan.entitlements || []).map(e => ({ name: e.name, included: !!e.included }));
 
     const modalBodyHtml = `
-      <form id="edit-plan-form" onsubmit="event.preventDefault();" style="display:flex;flex-direction:column;gap:18px;width:100%;box-sizing:border-box;">
-        <div style="background:var(--color-surface-nested);padding:14px 18px;border-radius:var(--radius-sm);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;">
-          <div>
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--color-text-muted);letter-spacing:0.04em;">Subscription Tier</div>
-            <div style="font-size:17px;font-weight:700;color:var(--color-text-primary);">${QrewUI.escapeHtml(plan.name)}</div>
+      <form id="plan-editor-form" onsubmit="event.preventDefault();" style="display:flex;flex-direction:column;gap:18px;width:100%;box-sizing:border-box;">
+        ${!isCreate ? `
+          <div style="background:var(--color-surface-nested);padding:14px 18px;border-radius:var(--radius-sm);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;">
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--color-text-muted);letter-spacing:0.04em;">
+                ${plan.isCustom ? 'Custom Subscription Tier' : 'Subscription Tier'}
+              </div>
+              <div style="font-size:17px;font-weight:700;color:var(--color-text-primary);">${QrewUI.escapeHtml(plan.name)}</div>
+            </div>
+            <span class="badge" style="background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);font-size:11.5px;font-weight:600;">
+              ID: ${QrewUI.escapeHtml(plan.id)}
+            </span>
           </div>
-          <span class="badge" style="background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);font-size:11.5px;font-weight:600;">
-            ID: ${plan.id}
-          </span>
+        ` : `
+          <div style="background:var(--color-surface-nested);padding:12px 16px;border-radius:var(--radius-sm);border:1px solid var(--color-border);font-size:12.5px;color:var(--color-text-muted);line-height:1.45;">
+            Define a custom commercial tier with its own pricing, resource limits, SLA guarantees, and unlocked feature entitlements.
+          </div>
+        `}
+
+        <!-- Tier Name & Tagline -->
+        <div style="display:grid;grid-template-columns:${canEditName ? '1fr 1.5fr' : '1fr'};gap:14px;">
+          ${canEditName ? `
+            <div>
+              <label class="form-label" style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);display:block;margin-bottom:6px;">
+                Tier Name <span style="color:var(--color-danger);">*</span>
+              </label>
+              <input type="text" id="plan-form-name" class="form-input" value="${QrewUI.escapeHtml(plan.name)}" placeholder="e.g. Maritime VIP, Custom Fleet" style="width:100%;box-sizing:border-box;font-size:13.5px;font-weight:600;" required />
+            </div>
+          ` : ''}
+          <div>
+            <label class="form-label" style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);display:block;margin-bottom:6px;">
+              Tier Description & Target Audience
+            </label>
+            <input type="text" id="plan-form-tagline" class="form-input" value="${QrewUI.escapeHtml(plan.tagline || '')}" placeholder="e.g. Tailored for high-volume port operators." style="width:100%;box-sizing:border-box;font-size:13px;" />
+          </div>
         </div>
 
         <!-- Pricing Fields -->
@@ -532,7 +659,7 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             </label>
             <div style="position:relative;display:flex;align-items:center;">
               <span style="position:absolute;left:12px;color:var(--color-text-muted);font-weight:600;font-size:14px;">$</span>
-              <input type="number" id="edit-plan-monthly-price" class="form-input" value="${plan.monthlyPrice}" min="0" max="99999" step="1" style="padding-left:28px;width:100%;box-sizing:border-box;font-size:15px;font-weight:600;" required />
+              <input type="number" id="plan-form-monthly-price" class="form-input" value="${plan.monthlyPrice}" min="0" max="99999" step="1" style="padding-left:28px;width:100%;box-sizing:border-box;font-size:15px;font-weight:600;" required />
             </div>
             <div class="form-hint" style="margin-top:4px;">Billed every month</div>
           </div>
@@ -543,18 +670,10 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             </label>
             <div style="position:relative;display:flex;align-items:center;">
               <span style="position:absolute;left:12px;color:var(--color-text-muted);font-weight:600;font-size:14px;">$</span>
-              <input type="number" id="edit-plan-annual-price" class="form-input" value="${plan.annualPrice}" min="0" max="99999" step="1" style="padding-left:28px;width:100%;box-sizing:border-box;font-size:15px;font-weight:600;" required />
+              <input type="number" id="plan-form-annual-price" class="form-input" value="${plan.annualPrice}" min="0" max="99999" step="1" style="padding-left:28px;width:100%;box-sizing:border-box;font-size:15px;font-weight:600;" required />
             </div>
             <div class="form-hint" style="margin-top:4px;">Discounted annual rate (per month)</div>
           </div>
-        </div>
-
-        <!-- Tagline / Description -->
-        <div>
-          <label class="form-label" style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);display:block;margin-bottom:6px;">
-            Tier Description & Target Audience
-          </label>
-          <input type="text" id="edit-plan-tagline" class="form-input" value="${QrewUI.escapeHtml(plan.tagline || '')}" style="width:100%;box-sizing:border-box;font-size:13px;" />
         </div>
 
         <!-- Badge & Popular Check -->
@@ -563,11 +682,11 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             <label class="form-label" style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);display:block;margin-bottom:6px;">
               Badge Label (optional)
             </label>
-            <input type="text" id="edit-plan-badge" class="form-input" value="${QrewUI.escapeHtml(plan.badge || '')}" placeholder="e.g. Most Popular, Best Value" style="width:100%;box-sizing:border-box;font-size:13px;" />
+            <input type="text" id="plan-form-badge" class="form-input" value="${QrewUI.escapeHtml(plan.badge || '')}" placeholder="e.g. Custom Tier, Most Popular, Best Value" style="width:100%;box-sizing:border-box;font-size:13px;" />
           </div>
           <div style="padding-top:22px;">
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer;user-select:none;">
-              <input type="checkbox" id="edit-plan-popular" ${plan.isPopular ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;" />
+              <input type="checkbox" id="plan-form-popular" ${plan.isPopular ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;" />
               <span>Mark Popular</span>
             </label>
           </div>
@@ -578,37 +697,60 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
           <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--color-text-muted);margin-bottom:12px;">
             Resource Limits & Quotas
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+          <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:12px;">
             <div>
               <label class="form-label" style="font-size:12px;font-weight:500;color:var(--color-text-muted);display:block;margin-bottom:4px;">
                 Max Offices
               </label>
-              <input type="number" id="edit-plan-offices" class="form-input" value="${plan.quotas.offices}" min="1" max="999" style="width:100%;box-sizing:border-box;font-size:13px;" />
+              <input type="number" id="plan-form-offices" class="form-input" value="${plan.quotas.offices}" min="1" max="999" style="width:100%;box-sizing:border-box;font-size:13px;" />
             </div>
             <div>
               <label class="form-label" style="font-size:12px;font-weight:500;color:var(--color-text-muted);display:block;margin-bottom:4px;">
                 Max Staff Seats
               </label>
-              <input type="number" id="edit-plan-staff" class="form-input" value="${plan.quotas.staff}" min="1" max="9999" style="width:100%;box-sizing:border-box;font-size:13px;" />
+              <input type="number" id="plan-form-staff" class="form-input" value="${plan.quotas.staff}" min="1" max="9999" style="width:100%;box-sizing:border-box;font-size:13px;" />
             </div>
             <div>
               <label class="form-label" style="font-size:12px;font-weight:500;color:var(--color-text-muted);display:block;margin-bottom:4px;">
                 Storage (GB)
               </label>
-              <input type="number" id="edit-plan-storage" class="form-input" value="${plan.quotas.storageGB}" min="1" max="10000" style="width:100%;box-sizing:border-box;font-size:13px;" />
+              <input type="number" id="plan-form-storage" class="form-input" value="${plan.quotas.storageGB}" min="1" max="10000" style="width:100%;box-sizing:border-box;font-size:13px;" />
+            </div>
+            <div>
+              <label class="form-label" style="font-size:12px;font-weight:500;color:var(--color-text-muted);display:block;margin-bottom:4px;">
+                Invoices / mo
+              </label>
+              <input type="number" id="plan-form-invoices" class="form-input" value="${plan.quotas.invoicesPerMonth || 1000}" min="1" max="99999" style="width:100%;box-sizing:border-box;font-size:13px;" />
             </div>
           </div>
+
+          ${plan.isCustom ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+              <div>
+                <label class="form-label" style="font-size:12px;font-weight:500;color:var(--color-text-muted);display:block;margin-bottom:4px;">
+                  Audit Trail Retention
+                </label>
+                <input type="text" id="plan-form-audit-retention" class="form-input" value="${QrewUI.escapeHtml(plan.auditRetention || '1 Year')}" placeholder="e.g. 1 Year, Unlimited Vault" style="width:100%;box-sizing:border-box;font-size:13px;" />
+              </div>
+              <div>
+                <label class="form-label" style="font-size:12px;font-weight:500;color:var(--color-text-muted);display:block;margin-bottom:4px;">
+                  Support Response SLA
+                </label>
+                <input type="text" id="plan-form-support-sla" class="form-input" value="${QrewUI.escapeHtml(plan.supportSla || '4h Priority')}" placeholder="e.g. 2h Expedited, 15m Dedicated TAM" style="width:100%;box-sizing:border-box;font-size:13px;" />
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         <!-- Feature Entitlements Checklist & Toggles -->
         <div style="padding-top:16px;border-top:1px solid var(--color-border);">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
             <div>
               <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--color-text-muted);">
                 Feature & Capability Entitlements
               </div>
               <div style="font-size:11.5px;color:var(--color-text-muted);margin-top:2px;">
-                Toggle which system capabilities are unlocked for this subscription tier.
+                Toggle capabilities or add custom feature lines for this tier.
               </div>
             </div>
             <div style="display:flex;gap:6px;">
@@ -617,90 +759,286 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;background:var(--color-surface-nested);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--color-border);max-height:260px;overflow-y:auto;">
-            ${(plan.entitlements || []).map((ent, idx) => `
-              <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--color-text-primary);cursor:pointer;padding:6px 8px;border-radius:var(--radius-xs);background:var(--color-surface-white);border:1px solid var(--color-border-subtle);transition:var(--transition-fast);user-select:none;">
-                <input type="checkbox" class="plan-entitlement-checkbox" data-index="${idx}" ${ent.included ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;margin-top:2px;flex-shrink:0;" />
-                <span style="line-height:1.35;font-weight:${ent.included ? '600' : '400'};">${QrewUI.escapeHtml(ent.name)}</span>
-              </label>
-            `).join('')}
+          <div id="plan-entitlements-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;background:var(--color-surface-nested);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--color-border);max-height:240px;overflow-y:auto;"></div>
+
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input type="text" id="new-entitlement-input" class="form-input" placeholder="Add custom feature / entitlement (e.g. Dedicated VPN Tunnel)" style="flex:1;font-size:12.5px;height:34px;" />
+            <button type="button" class="btn btn-secondary" id="btn-add-entitlement" style="height:34px;font-size:12px;white-space:nowrap;">
+              ${QrewUI.getIcon('plus')}
+              <span>Add Feature</span>
+            </button>
           </div>
         </div>
       </form>
     `;
 
     const modalFooterHtml = `
-      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%;">
-        <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
-        <button class="btn btn-primary" id="save-plan-btn" style="background:var(--color-secondary);border-color:var(--color-secondary);color:#ffffff;">
-          ${QrewUI.getIcon('check')}
-          <span>Save Changes</span>
-        </button>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;">
+        <div>
+          ${!isCreate && plan.isCustom ? `
+            <button type="button" class="btn btn-ghost" id="delete-plan-modal-btn" style="color:var(--color-danger);border:1px solid rgba(220,38,38,0.25);font-size:12.5px;">
+              ${QrewUI.getIcon('trash')}
+              <span>Remove Tier</span>
+            </button>
+          ` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
+          <button class="btn btn-primary" id="save-plan-btn" style="background:var(--color-secondary);border-color:var(--color-secondary);color:#ffffff;">
+            ${QrewUI.getIcon('check')}
+            <span>${isCreate ? 'Create Custom Tier' : 'Save Changes'}</span>
+          </button>
+        </div>
       </div>
     `;
 
     QrewUI.openModal({
-      title: `Edit Subscription Plan: ${plan.name}`,
+      title: isCreate ? 'Add Custom Subscription Tier' : `Edit Subscription Plan: ${plan.name}`,
       bodyHtml: modalBodyHtml,
       footerHtml: modalFooterHtml,
-      maxWidth: '680px',
+      maxWidth: '700px',
       className: 'modal-lg',
       onOpen: (modalEl) => {
+        const listEl = modalEl.querySelector('#plan-entitlements-list');
+
+        const renderEntitlementsChecklist = () => {
+          if (!listEl) return;
+          listEl.innerHTML = entitlementsState.map((ent, idx) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:var(--radius-xs);background:var(--color-surface-white);border:1px solid var(--color-border-subtle);">
+              <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--color-text-primary);cursor:pointer;flex:1;user-select:none;">
+                <input type="checkbox" class="plan-entitlement-checkbox" data-index="${idx}" ${ent.included ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;margin-top:2px;flex-shrink:0;" />
+                <span style="line-height:1.35;font-weight:${ent.included ? '600' : '400'};">${QrewUI.escapeHtml(ent.name)}</span>
+              </label>
+              ${plan.isCustom ? `
+                <button type="button" class="btn btn-ghost btn-remove-entitlement" data-index="${idx}" title="Remove feature line" style="padding:2px 4px;height:auto;color:var(--color-text-muted);flex-shrink:0;">
+                  ${QrewUI.getIcon('close')}
+                </button>
+              ` : ''}
+            </div>
+          `).join('');
+
+          listEl.querySelectorAll('.plan-entitlement-checkbox').forEach(cb => {
+            cb.onchange = () => {
+              const i = parseInt(cb.getAttribute('data-index'), 10);
+              if (!Number.isNaN(i) && entitlementsState[i]) {
+                entitlementsState[i].included = cb.checked;
+              }
+            };
+          });
+
+          listEl.querySelectorAll('.btn-remove-entitlement').forEach(btn => {
+            btn.onclick = () => {
+              const i = parseInt(btn.getAttribute('data-index'), 10);
+              if (!Number.isNaN(i)) {
+                entitlementsState.splice(i, 1);
+                renderEntitlementsChecklist();
+              }
+            };
+          });
+        };
+
+        renderEntitlementsChecklist();
+
         const selectAllBtn = modalEl.querySelector('#btn-select-all-features');
         const deselectAllBtn = modalEl.querySelector('#btn-deselect-all-features');
-        const checkboxes = modalEl.querySelectorAll('.plan-entitlement-checkbox');
-
         if (selectAllBtn) {
           selectAllBtn.onclick = () => {
-            checkboxes.forEach(cb => { cb.checked = true; });
+            entitlementsState.forEach(e => { e.included = true; });
+            renderEntitlementsChecklist();
           };
         }
         if (deselectAllBtn) {
           deselectAllBtn.onclick = () => {
-            checkboxes.forEach(cb => { cb.checked = false; });
+            entitlementsState.forEach(e => { e.included = false; });
+            renderEntitlementsChecklist();
+          };
+        }
+
+        const newFeatureInput = modalEl.querySelector('#new-entitlement-input');
+        const addFeatureBtn = modalEl.querySelector('#btn-add-entitlement');
+        const addCustomFeature = () => {
+          const val = newFeatureInput ? newFeatureInput.value.trim() : '';
+          if (!val) return;
+          if (entitlementsState.some(e => e.name.toLowerCase() === val.toLowerCase())) {
+            QrewUI.showToast('That feature is already in the list', 'warning');
+            return;
+          }
+          entitlementsState.push({ name: val, included: true });
+          newFeatureInput.value = '';
+          renderEntitlementsChecklist();
+          if (listEl) listEl.scrollTop = listEl.scrollHeight;
+        };
+        if (addFeatureBtn) addFeatureBtn.onclick = addCustomFeature;
+        if (newFeatureInput) {
+          newFeatureInput.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addCustomFeature();
+            }
+          };
+        }
+
+        const deleteBtn = modalEl.querySelector('#delete-plan-modal-btn');
+        if (deleteBtn && !isCreate && plan.isCustom) {
+          deleteBtn.onclick = () => {
+            QrewUI.closeModal();
+            setTimeout(() => confirmDeletePlan(plan.id), 220);
           };
         }
 
         const saveBtn = modalEl.querySelector('#save-plan-btn');
         if (saveBtn) {
           saveBtn.onclick = () => {
-            const monthlyPrice = parseFloat(modalEl.querySelector('#edit-plan-monthly-price').value) || 0;
-            const annualPrice = parseFloat(modalEl.querySelector('#edit-plan-annual-price').value) || 0;
-            const tagline = modalEl.querySelector('#edit-plan-tagline').value.trim();
-            const badge = modalEl.querySelector('#edit-plan-badge').value.trim();
-            const isPopular = modalEl.querySelector('#edit-plan-popular').checked;
-            const offices = parseInt(modalEl.querySelector('#edit-plan-offices').value, 10) || 1;
-            const staff = parseInt(modalEl.querySelector('#edit-plan-staff').value, 10) || 1;
-            const storageGB = parseInt(modalEl.querySelector('#edit-plan-storage').value, 10) || 1;
+            const nameInput = modalEl.querySelector('#plan-form-name');
+            const name = nameInput ? nameInput.value.trim() : plan.name;
+            if (canEditName && !name) {
+              QrewUI.showToast('Please enter a tier name', 'danger');
+              if (nameInput) nameInput.focus();
+              return;
+            }
 
-            // Gather updated entitlements
-            const updatedEntitlements = (plan.entitlements || []).map((ent, idx) => {
-              const cb = modalEl.querySelector(`.plan-entitlement-checkbox[data-index="${idx}"]`);
-              return {
-                ...ent,
-                included: cb ? cb.checked : ent.included
-              };
-            });
+            const monthlyRaw = parseFloat(modalEl.querySelector('#plan-form-monthly-price').value);
+            const annualRaw = parseFloat(modalEl.querySelector('#plan-form-annual-price').value);
+            const monthlyPrice = Number.isFinite(monthlyRaw) ? Math.max(0, monthlyRaw) : 0;
+            const annualPrice = Number.isFinite(annualRaw) ? Math.max(0, annualRaw) : 0;
+            const tagline = modalEl.querySelector('#plan-form-tagline').value.trim();
+            const badge = modalEl.querySelector('#plan-form-badge').value.trim();
+            const isPopular = modalEl.querySelector('#plan-form-popular').checked;
+            const offices = Math.max(1, parseInt(modalEl.querySelector('#plan-form-offices').value, 10) || 1);
+            const staff = Math.max(1, parseInt(modalEl.querySelector('#plan-form-staff').value, 10) || 1);
+            const storageGB = Math.max(1, parseInt(modalEl.querySelector('#plan-form-storage').value, 10) || 1);
+            const invoicesPerMonth = Math.max(1, parseInt(modalEl.querySelector('#plan-form-invoices').value, 10) || 100);
+            const auditRetentionEl = modalEl.querySelector('#plan-form-audit-retention');
+            const supportSlaEl = modalEl.querySelector('#plan-form-support-sla');
 
-            window.QrewStore.updateSubscriptionPlan(plan.id, {
+            const payload = {
+              ...(canEditName ? { name, key: name } : {}),
               monthlyPrice,
               annualPrice,
               tagline,
               badge,
               isPopular,
+              ...(auditRetentionEl ? { auditRetention: auditRetentionEl.value.trim() || '1 Year' } : {}),
+              ...(supportSlaEl ? { supportSla: supportSlaEl.value.trim() || '4h Priority' } : {}),
               quotas: {
                 offices,
                 staff,
-                storageGB
+                storageGB,
+                invoicesPerMonth
               },
-              entitlements: updatedEntitlements
-            });
+              entitlements: entitlementsState.map(e => ({ name: e.name, included: !!e.included }))
+            };
 
-            QrewUI.closeModal();
-            QrewUI.showToast(`Updated pricing, quotas & features for ${plan.name} ($${monthlyPrice}/mo)`, 'success');
+            try {
+              if (isCreate) {
+                const created = window.QrewStore.createSubscriptionPlan(payload);
+                QrewUI.closeModal();
+                QrewUI.showToast(`Created custom tier "${created.name}" ($${created.monthlyPrice}/mo)`, 'success');
+              } else {
+                window.QrewStore.updateSubscriptionPlan(plan.id, payload);
+                QrewUI.closeModal();
+                QrewUI.showToast(`Updated pricing, quotas & features for ${name} ($${monthlyPrice}/mo)`, 'success');
+              }
+              refreshView();
+            } catch (err) {
+              QrewUI.showToast(err.message || 'Could not save subscription tier', 'danger');
+            }
+          };
+        }
+      }
+    });
+  }
 
-            // Re-render view reactively
-            refreshView();
+  function openCreatePlanModal() {
+    openPlanEditorModal(null);
+  }
+
+  function openEditPlanModal(planIdOrKey) {
+    if (!window.QrewStore) return;
+    const plan = window.QrewStore.getSubscriptionPlan(planIdOrKey);
+    if (!plan) {
+      QrewUI.showToast('Subscription plan not found', 'danger');
+      return;
+    }
+    openPlanEditorModal(plan);
+  }
+
+  function confirmDeletePlan(planIdOrKey) {
+    if (!window.QrewStore) return;
+    const plan = window.QrewStore.getSubscriptionPlan(planIdOrKey);
+    if (!plan) {
+      QrewUI.showToast('Subscription plan not found', 'danger');
+      return;
+    }
+    if (!plan.isCustom) {
+      QrewUI.showToast('Built-in subscription tiers cannot be removed.', 'warning');
+      return;
+    }
+
+    const allPlans = window.QrewStore.getSubscriptionPlans();
+    const remainingPlans = allPlans.filter(p => p.id !== plan.id);
+    const enrolledTenants = getTenantsUsingPlan(plan.key);
+    const defaultFallback = (remainingPlans.find(p => p.key === 'Enterprise') || remainingPlans[0] || { key: 'Enterprise' }).key;
+
+    QrewUI.openModal({
+      title: `Remove Custom Tier: ${plan.name}`,
+      bodyHtml: `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="color:var(--color-danger);flex-shrink:0;margin-top:2px;">
+              ${QrewUI.getIcon('alert')}
+            </div>
+            <div style="font-size:13.5px;color:var(--color-text-primary);line-height:1.5;">
+              Are you sure you want to remove the custom tier <strong>${QrewUI.escapeHtml(plan.name)}</strong> ($${formatPrice(plan.monthlyPrice)}/mo)? This action removes the tier from the catalog.
+            </div>
+          </div>
+          ${enrolledTenants.length > 0 ? `
+            <div style="background:var(--color-surface-nested);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:12px 14px;">
+              <div style="font-size:12.5px;font-weight:600;color:var(--color-text-primary);margin-bottom:6px;">
+                ${enrolledTenants.length} ${enrolledTenants.length === 1 ? 'tenant is' : 'tenants are'} currently assigned to this tier
+              </div>
+              <label class="form-label" style="font-size:12px;color:var(--color-text-muted);display:block;margin-bottom:6px;">
+                Reassign affected tenant${enrolledTenants.length === 1 ? '' : 's'} to:
+              </label>
+              <select id="delete-plan-fallback-select" class="form-select" style="width:100%;">
+                ${remainingPlans.map(p => `
+                  <option value="${QrewUI.escapeHtml(p.key)}" ${p.key === defaultFallback ? 'selected' : ''}>
+                    ${QrewUI.escapeHtml(p.name)} ($${formatPrice(p.monthlyPrice)}/mo)
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+          ` : ''}
+        </div>
+      `,
+      footerHtml: `
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%;">
+          <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
+          <button class="btn btn-danger" id="confirm-delete-plan-btn">
+            ${QrewUI.getIcon('trash')}
+            <span>Remove Custom Tier</span>
+          </button>
+        </div>
+      `,
+      maxWidth: '500px',
+      onOpen: (modalEl) => {
+        const confirmBtn = modalEl.querySelector('#confirm-delete-plan-btn');
+        if (confirmBtn) {
+          confirmBtn.onclick = () => {
+            const fallbackEl = modalEl.querySelector('#delete-plan-fallback-select');
+            const fallbackKey = fallbackEl ? fallbackEl.value : defaultFallback;
+            try {
+              const res = window.QrewStore.deleteSubscriptionPlan(plan.id, fallbackKey);
+              QrewUI.closeModal();
+              if (res && res.reassignedCount > 0) {
+                QrewUI.showToast(`Removed "${plan.name}" and reassigned ${res.reassignedCount} tenant(s) to ${res.fallbackPlanKey}`, 'success');
+              } else {
+                QrewUI.showToast(`Removed custom tier "${plan.name}"`, 'success');
+              }
+              refreshView();
+            } catch (err) {
+              QrewUI.showToast(err.message || 'Could not remove tier', 'danger');
+            }
           };
         }
       }
@@ -708,9 +1046,15 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
   }
 
   function resetSubscriptionPlansPrompt() {
+    const plans = window.QrewStore ? window.QrewStore.getSubscriptionPlans() : [];
+    const customCount = plans.filter(p => p.isCustom).length;
+    const customNotice = customCount > 0
+      ? ` This will also remove ${customCount} custom ${customCount === 1 ? 'tier' : 'tiers'}.`
+      : '';
+
     QrewUI.confirmDialog({
       title: 'Reset Subscription Pricing Tiers?',
-      message: 'This will reset all 4 pricing tiers (Starter, Standard, Professional, Enterprise) and their feature quotas back to the initial commercial baseline values. Existing tenants will remain unaffected.',
+      message: `This will reset all 4 baseline pricing tiers (Starter, Standard, Professional, Enterprise) and their feature quotas back to factory defaults.${customNotice} Existing tenants will remain unaffected.`,
       confirmText: 'Reset to Factory Defaults',
       confirmClass: 'btn-danger',
       icon: 'refresh',
@@ -740,7 +1084,9 @@ window.Qrew.views.platform = window.Qrew.views.platform || {};
     refreshView();
   };
 
+  window.Qrew.actions.openCreatePlanModal = openCreatePlanModal;
   window.Qrew.actions.openEditPlanModal = openEditPlanModal;
+  window.Qrew.actions.confirmDeletePlan = confirmDeletePlan;
   window.Qrew.actions.resetSubscriptionPlansPrompt = resetSubscriptionPlansPrompt;
   window.Qrew.actions.viewTenantsOnPlan = function(planKey) {
     activeTab = 'tenants';

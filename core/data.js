@@ -2165,6 +2165,70 @@ getSubscriptionPlans() {
     return plans.find(p => p.id === planIdOrKey || p.key.toLowerCase() === (planIdOrKey || '').toLowerCase()) || null;
   }
 
+  createSubscriptionPlan(planData) {
+    if (!this.data.subscriptionPlans || this.data.subscriptionPlans.length === 0) {
+      this.data.subscriptionPlans = JSON.parse(JSON.stringify(DEFAULT_DATA.subscriptionPlans || []));
+    }
+    const name = (planData && planData.name ? String(planData.name) : '').trim();
+    if (!name) {
+      throw new Error('Tier name is required.');
+    }
+
+    const key = (planData.key ? String(planData.key) : name).trim();
+    const duplicate = this.data.subscriptionPlans.some(
+      p => p.key.toLowerCase() === key.toLowerCase() || p.name.toLowerCase() === name.toLowerCase()
+    );
+    if (duplicate) {
+      throw new Error(`A subscription tier named "${name}" already exists.`);
+    }
+
+    const slug = key.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'custom';
+    let id = `plan_custom_${slug}`;
+    if (this.data.subscriptionPlans.some(p => p.id === id)) {
+      id = `${id}_${Date.now().toString(36)}`;
+    }
+
+    const baselineEntitlements = (DEFAULT_DATA.subscriptionPlans[0] && DEFAULT_DATA.subscriptionPlans[0].entitlements) || [];
+    const entitlements = Array.isArray(planData.entitlements) && planData.entitlements.length > 0
+      ? planData.entitlements
+          .map(e => ({ name: String(e && e.name ? e.name : '').trim(), included: !!(e && e.included) }))
+          .filter(e => e.name)
+      : baselineEntitlements.map(e => ({ name: e.name, included: false }));
+
+    const newPlan = {
+      id,
+      key,
+      name,
+      tagline: (planData.tagline || '').trim(),
+      badge: (planData.badge !== undefined ? String(planData.badge) : 'Custom Tier').trim(),
+      monthlyPrice: Math.max(0, Number(planData.monthlyPrice) || 0),
+      annualPrice: Math.max(0, Number(planData.annualPrice) || 0),
+      isPopular: !!planData.isPopular,
+      isCustom: true,
+      auditRetention: (planData.auditRetention || '1 Year').trim(),
+      supportSla: (planData.supportSla || '4h Priority').trim(),
+      quotas: {
+        offices: Math.max(1, parseInt(planData.quotas && planData.quotas.offices, 10) || 10),
+        staff: Math.max(1, parseInt(planData.quotas && planData.quotas.staff, 10) || 50),
+        clients: Math.max(1, parseInt(planData.quotas && planData.quotas.clients, 10) || 500),
+        storageGB: Math.max(1, parseInt(planData.quotas && planData.quotas.storageGB, 10) || 250),
+        invoicesPerMonth: Math.max(1, parseInt(planData.quotas && planData.quotas.invoicesPerMonth, 10) || 2500)
+      },
+      entitlements
+    };
+
+    this.data.subscriptionPlans.push(newPlan);
+    this.addAuditLog(
+      (this.data.currentUser && this.data.currentUser.name) || 'Platform Admin',
+      'CREATE_SUBSCRIPTION_PLAN',
+      'Subscription Plan',
+      id,
+      `Created custom subscription tier "${name}" ($${newPlan.monthlyPrice}/mo)`
+    );
+    this.save();
+    return JSON.parse(JSON.stringify(newPlan));
+  }
+
   updateSubscriptionPlan(planId, updates) {
     if (!this.data.subscriptionPlans) {
       this.data.subscriptionPlans = JSON.parse(JSON.stringify(DEFAULT_DATA.subscriptionPlans || []));
@@ -2173,30 +2237,113 @@ getSubscriptionPlans() {
     if (idx === -1) return null;
 
     const old = this.data.subscriptionPlans[idx];
+    const nextUpdates = { ...updates };
+
+    if (old.isCustom && typeof nextUpdates.name === 'string') {
+      const trimmedName = nextUpdates.name.trim();
+      if (!trimmedName) {
+        throw new Error('Tier name is required.');
+      }
+      const nextKey = (nextUpdates.key ? String(nextUpdates.key) : trimmedName).trim();
+      const collision = this.data.subscriptionPlans.some(
+        (p, i) => i !== idx && (p.key.toLowerCase() === nextKey.toLowerCase() || p.name.toLowerCase() === trimmedName.toLowerCase())
+      );
+      if (collision) {
+        throw new Error(`Another subscription tier named "${trimmedName}" already exists.`);
+      }
+      nextUpdates.name = trimmedName;
+      nextUpdates.key = nextKey;
+
+      if (old.key.toLowerCase() !== nextKey.toLowerCase() && Array.isArray(this.data.tenants)) {
+        this.data.tenants.forEach(t => {
+          if ((t.plan || '').toLowerCase() === old.key.toLowerCase()) {
+            t.plan = nextKey;
+          }
+        });
+      }
+    } else {
+      delete nextUpdates.name;
+      delete nextUpdates.key;
+    }
+
     this.data.subscriptionPlans[idx] = {
       ...old,
-      ...updates,
+      ...nextUpdates,
       quotas: {
         ...(old.quotas || {}),
-        ...(updates.quotas || {})
+        ...(nextUpdates.quotas || {})
       },
-      entitlements: Array.isArray(updates.entitlements) ? updates.entitlements : old.entitlements
+      entitlements: Array.isArray(nextUpdates.entitlements) ? nextUpdates.entitlements : old.entitlements
     };
 
     this.addAuditLog(
+      (this.data.currentUser && this.data.currentUser.name) || 'Platform Admin',
       'UPDATE_SUBSCRIPTION_PLAN',
       'Subscription Plan',
-      planId,
-      `Updated pricing and entitlement configuration for plan "${old.name}"`
+      old.id,
+      `Updated pricing and entitlement configuration for plan "${this.data.subscriptionPlans[idx].name}"`
     );
     this.save();
     return JSON.parse(JSON.stringify(this.data.subscriptionPlans[idx]));
+  }
+
+  deleteSubscriptionPlan(planIdOrKey, fallbackPlanKey = null) {
+    if (!this.data.subscriptionPlans || this.data.subscriptionPlans.length === 0) {
+      this.data.subscriptionPlans = JSON.parse(JSON.stringify(DEFAULT_DATA.subscriptionPlans || []));
+    }
+    const idx = this.data.subscriptionPlans.findIndex(
+      p => p.id === planIdOrKey || p.key.toLowerCase() === (planIdOrKey || '').toLowerCase()
+    );
+    if (idx === -1) return null;
+
+    const target = this.data.subscriptionPlans[idx];
+    if (!target.isCustom) {
+      throw new Error('Built-in subscription tiers cannot be removed. Use Reset Defaults to restore baseline pricing.');
+    }
+
+    this.data.subscriptionPlans.splice(idx, 1);
+
+    const remaining = this.data.subscriptionPlans;
+    let resolvedFallback = null;
+    if (fallbackPlanKey) {
+      const match = remaining.find(p => p.key.toLowerCase() === String(fallbackPlanKey).toLowerCase() || p.id === fallbackPlanKey);
+      if (match) resolvedFallback = match.key;
+    }
+    if (!resolvedFallback) {
+      const enterprisePlan = remaining.find(p => p.key.toLowerCase() === 'enterprise');
+      resolvedFallback = enterprisePlan ? enterprisePlan.key : (remaining[0] ? remaining[0].key : 'Enterprise');
+    }
+
+    let reassignedCount = 0;
+    if (Array.isArray(this.data.tenants)) {
+      this.data.tenants.forEach(t => {
+        if ((t.plan || '').toLowerCase() === target.key.toLowerCase()) {
+          t.plan = resolvedFallback;
+          reassignedCount += 1;
+        }
+      });
+    }
+
+    this.addAuditLog(
+      (this.data.currentUser && this.data.currentUser.name) || 'Platform Admin',
+      'DELETE_SUBSCRIPTION_PLAN',
+      'Subscription Plan',
+      target.id,
+      `Removed custom subscription tier "${target.name}"${reassignedCount > 0 ? ` and reassigned ${reassignedCount} tenant(s) to ${resolvedFallback}` : ''}`
+    );
+    this.save();
+    return {
+      deleted: JSON.parse(JSON.stringify(target)),
+      reassignedCount,
+      fallbackPlanKey: resolvedFallback
+    };
   }
 
   resetSubscriptionPlans() {
     this.data.subscriptionPlans = JSON.parse(JSON.stringify(DEFAULT_DATA.subscriptionPlans || []));
     this.save();
     this.addAuditLog(
+      (this.data.currentUser && this.data.currentUser.name) || 'Platform Admin',
       'RESET_SUBSCRIPTION_PLANS',
       'Subscription Plan',
       'all',

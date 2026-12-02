@@ -777,12 +777,18 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
   transform: translateY(8px);
   transition: var(--transition-fast);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.modal-container.modal-lg {
+  max-width: 680px;
 }
 
 .modal-overlay.show .modal-container {

@@ -14,7 +14,6 @@ export const WORKSPACE_BLANK_TITLES: Record<string, Record<string, string>> = {
     "permission-access": "Permission Access",
     "template-defaults": "Template & Defaults",
     "templates-defaults": "Template & Defaults",
-    "plans-entitlements": "Plans and Entitlements",
     "usage-analytics": "Usage & Analytics",
     "audit-log": "Audit log",
     "audit-logs": "Audit log",
@@ -38,8 +37,6 @@ export const WORKSPACE_BLANK_TITLES: Record<string, Record<string, string>> = {
     "roles-permissions": "Roles and Permissions",
     roles: "Roles and Permissions",
     "customize-fields": "Customize fields",
-    "plans-entitlements": "Plans and Entitlement",
-    plans: "Plans and Entitlement",
   },
   office: {
     dashboard: "Dashboard",
@@ -66,7 +63,12 @@ export function getWorkspacePageTitle(workspace: WorkspaceId, view: string): str
   const map = WORKSPACE_BLANK_TITLES[workspace];
   if (!map) return null;
   if (view in map) return map[view];
-  if (workspace === "platform" && view !== "tenants" && view !== "archive") {
+  if (
+    workspace === "platform" &&
+    view !== "tenants" &&
+    view !== "archive" &&
+    view !== "plans-entitlements"
+  ) {
     return "Platform Dashboard";
   }
   if (workspace === "office") {
@@ -75,7 +77,12 @@ export function getWorkspacePageTitle(workspace: WorkspaceId, view: string): str
   if (workspace === "office-admin") {
     return "Overview";
   }
-  if (workspace === "office-config" && view !== "invoice-templates") {
+  if (
+    workspace === "office-config" &&
+    view !== "invoice-templates" &&
+    view !== "plans-entitlements" &&
+    view !== "plans"
+  ) {
     return "Overview";
   }
   if (workspace === "tenant-super-admin") {

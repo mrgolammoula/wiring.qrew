@@ -1,7 +1,9 @@
 import { DEFAULT_DATA, STORAGE_KEY } from "./seed-data";
 import type {
   AuditLogEntry,
+  CreateSubscriptionPlanInput,
   CurrentUser,
+  DeleteSubscriptionPlanResult,
   Department,
   DepartmentMember,
   DepartmentMemberWithUser,
@@ -19,11 +21,13 @@ import type {
   PremadeDeliverable,
   RoleDefinition,
   RolesByLevel,
+  SubscriptionPlan,
   Tenant,
   TenantMember,
   TenantMemberWithUser,
   TenantWithCounts,
   TenantWithDetails,
+  UpdateSubscriptionPlanInput,
   User,
   UserDetails,
   UserWithCounts,
@@ -93,6 +97,10 @@ export class LocalStorageQrewRepository implements QrewRepository {
             parsed.invoiceTemplates && parsed.invoiceTemplates.length > 0
               ? parsed.invoiceTemplates
               : clone(DEFAULT_DATA.invoiceTemplates),
+          subscriptionPlans:
+            parsed.subscriptionPlans && parsed.subscriptionPlans.length > 0
+              ? parsed.subscriptionPlans
+              : clone(DEFAULT_DATA.subscriptionPlans || []),
         };
         return merged;
       }
@@ -1461,5 +1469,245 @@ export class DataStore {
       `Set invoice template ${id} as default for office ${officeId}`
     );
     this.save();
+  }
+
+  // --- Subscription Plans & Entitlements ---
+  getSubscriptionPlans(): SubscriptionPlan[] {
+    if (!this.data.subscriptionPlans || this.data.subscriptionPlans.length === 0) {
+      this.data.subscriptionPlans = clone(DEFAULT_DATA.subscriptionPlans || []);
+      this.save();
+    }
+    return clone(this.data.subscriptionPlans);
+  }
+
+  getSubscriptionPlan(planIdOrKey: string): SubscriptionPlan | null {
+    const plans = this.getSubscriptionPlans();
+    const target = (planIdOrKey || "").toLowerCase();
+    return plans.find((p) => p.id === planIdOrKey || p.key.toLowerCase() === target) || null;
+  }
+
+  createSubscriptionPlan(planData: CreateSubscriptionPlanInput): SubscriptionPlan {
+    if (!this.data.subscriptionPlans || this.data.subscriptionPlans.length === 0) {
+      this.data.subscriptionPlans = clone(DEFAULT_DATA.subscriptionPlans || []);
+    }
+
+    const name = (planData?.name ? String(planData.name) : "").trim();
+    if (!name) {
+      throw new Error("Tier name is required.");
+    }
+
+    const key = (planData.key ? String(planData.key) : name).trim();
+    const duplicate = this.data.subscriptionPlans.some(
+      (p) =>
+        p.key.toLowerCase() === key.toLowerCase() || p.name.toLowerCase() === name.toLowerCase()
+    );
+    if (duplicate) {
+      throw new Error(`A subscription tier named "${name}" already exists.`);
+    }
+
+    const slug =
+      key
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "custom";
+    let id = `plan_custom_${slug}`;
+    if (this.data.subscriptionPlans.some((p) => p.id === id)) {
+      id = `${id}_${Date.now().toString(36)}`;
+    }
+
+    const baselineEntitlements =
+      (DEFAULT_DATA.subscriptionPlans && DEFAULT_DATA.subscriptionPlans[0]?.entitlements) || [];
+    const entitlements =
+      Array.isArray(planData.entitlements) && planData.entitlements.length > 0
+        ? planData.entitlements
+            .map((e) => ({
+              name: String(e?.name || "").trim(),
+              included: Boolean(e?.included),
+            }))
+            .filter((e) => e.name)
+        : baselineEntitlements.map((e) => ({ name: e.name, included: false }));
+
+    const newPlan: SubscriptionPlan = {
+      id,
+      key,
+      name,
+      tagline: (planData.tagline || "").trim(),
+      badge: (planData.badge !== undefined ? String(planData.badge) : "Custom Tier").trim(),
+      monthlyPrice: Math.max(0, Number(planData.monthlyPrice) || 0),
+      annualPrice: Math.max(0, Number(planData.annualPrice) || 0),
+      isPopular: Boolean(planData.isPopular),
+      isCustom: true,
+      auditRetention: (planData.auditRetention || "1 Year").trim(),
+      supportSla: (planData.supportSla || "4h Priority").trim(),
+      quotas: {
+        offices: Math.max(1, parseInt(String(planData.quotas?.offices ?? 10), 10) || 10),
+        staff: Math.max(1, parseInt(String(planData.quotas?.staff ?? 50), 10) || 50),
+        clients: Math.max(1, parseInt(String(planData.quotas?.clients ?? 500), 10) || 500),
+        storageGB: Math.max(1, parseInt(String(planData.quotas?.storageGB ?? 250), 10) || 250),
+        invoicesPerMonth: Math.max(
+          1,
+          parseInt(String(planData.quotas?.invoicesPerMonth ?? 2500), 10) || 2500
+        ),
+      },
+      entitlements,
+    };
+
+    this.data.subscriptionPlans.push(newPlan);
+    this.addAuditLog(
+      this.data.currentUser?.name || "Platform Admin",
+      "CREATE_SUBSCRIPTION_PLAN",
+      "Subscription Plan",
+      id,
+      `Created custom subscription tier "${name}" ($${newPlan.monthlyPrice}/mo)`
+    );
+    this.save();
+    return clone(newPlan);
+  }
+
+  updateSubscriptionPlan(
+    planId: string,
+    updates: UpdateSubscriptionPlanInput
+  ): SubscriptionPlan | null {
+    if (!this.data.subscriptionPlans || this.data.subscriptionPlans.length === 0) {
+      this.data.subscriptionPlans = clone(DEFAULT_DATA.subscriptionPlans || []);
+    }
+    const target = (planId || "").toLowerCase();
+    const idx = this.data.subscriptionPlans.findIndex(
+      (p) => p.id === planId || p.key.toLowerCase() === target
+    );
+    if (idx === -1) return null;
+
+    const old = this.data.subscriptionPlans[idx];
+    const nextUpdates: UpdateSubscriptionPlanInput = { ...updates };
+
+    if (old.isCustom && typeof nextUpdates.name === "string") {
+      const trimmedName = nextUpdates.name.trim();
+      if (!trimmedName) {
+        throw new Error("Tier name is required.");
+      }
+      const nextKey = (nextUpdates.key ? String(nextUpdates.key) : trimmedName).trim();
+      const collision = this.data.subscriptionPlans.some(
+        (p, i) =>
+          i !== idx &&
+          (p.key.toLowerCase() === nextKey.toLowerCase() ||
+            p.name.toLowerCase() === trimmedName.toLowerCase())
+      );
+      if (collision) {
+        throw new Error(`Another subscription tier named "${trimmedName}" already exists.`);
+      }
+      nextUpdates.name = trimmedName;
+      nextUpdates.key = nextKey;
+
+      if (old.key.toLowerCase() !== nextKey.toLowerCase() && Array.isArray(this.data.tenants)) {
+        this.data.tenants.forEach((t) => {
+          if ((t.plan || "").toLowerCase() === old.key.toLowerCase()) {
+            t.plan = nextKey;
+          }
+        });
+      }
+    } else {
+      delete nextUpdates.name;
+      delete nextUpdates.key;
+    }
+
+    this.data.subscriptionPlans[idx] = {
+      ...old,
+      ...nextUpdates,
+      quotas: {
+        ...old.quotas,
+        ...(nextUpdates.quotas || {}),
+      },
+      entitlements: Array.isArray(nextUpdates.entitlements)
+        ? nextUpdates.entitlements
+        : old.entitlements,
+    };
+
+    this.addAuditLog(
+      this.data.currentUser?.name || "Platform Admin",
+      "UPDATE_SUBSCRIPTION_PLAN",
+      "Subscription Plan",
+      old.id,
+      `Updated pricing and entitlement configuration for plan "${this.data.subscriptionPlans[idx].name}"`
+    );
+    this.save();
+    return clone(this.data.subscriptionPlans[idx]);
+  }
+
+  deleteSubscriptionPlan(
+    planIdOrKey: string,
+    fallbackPlanKey: string | null = null
+  ): DeleteSubscriptionPlanResult | null {
+    if (!this.data.subscriptionPlans || this.data.subscriptionPlans.length === 0) {
+      this.data.subscriptionPlans = clone(DEFAULT_DATA.subscriptionPlans || []);
+    }
+    const needle = (planIdOrKey || "").toLowerCase();
+    const idx = this.data.subscriptionPlans.findIndex(
+      (p) => p.id === planIdOrKey || p.key.toLowerCase() === needle
+    );
+    if (idx === -1) return null;
+
+    const target = this.data.subscriptionPlans[idx];
+    if (!target.isCustom) {
+      throw new Error(
+        "Built-in subscription tiers cannot be removed. Use Reset Defaults to restore baseline pricing."
+      );
+    }
+
+    this.data.subscriptionPlans.splice(idx, 1);
+
+    const remaining = this.data.subscriptionPlans;
+    let resolvedFallback: string | null = null;
+    if (fallbackPlanKey) {
+      const fbLower = String(fallbackPlanKey).toLowerCase();
+      const match = remaining.find(
+        (p) => p.key.toLowerCase() === fbLower || p.id === fallbackPlanKey
+      );
+      if (match) resolvedFallback = match.key;
+    }
+    if (!resolvedFallback) {
+      const enterprisePlan = remaining.find((p) => p.key.toLowerCase() === "enterprise");
+      resolvedFallback = enterprisePlan
+        ? enterprisePlan.key
+        : remaining[0]
+          ? remaining[0].key
+          : "Enterprise";
+    }
+
+    let reassignedCount = 0;
+    if (Array.isArray(this.data.tenants)) {
+      this.data.tenants.forEach((t) => {
+        if ((t.plan || "").toLowerCase() === target.key.toLowerCase()) {
+          t.plan = resolvedFallback as string;
+          reassignedCount += 1;
+        }
+      });
+    }
+
+    this.addAuditLog(
+      this.data.currentUser?.name || "Platform Admin",
+      "DELETE_SUBSCRIPTION_PLAN",
+      "Subscription Plan",
+      target.id,
+      `Removed custom subscription tier "${target.name}"${reassignedCount > 0 ? ` and reassigned ${reassignedCount} tenant(s) to ${resolvedFallback}` : ""}`
+    );
+    this.save();
+    return {
+      deleted: clone(target),
+      reassignedCount,
+      fallbackPlanKey: resolvedFallback,
+    };
+  }
+
+  resetSubscriptionPlans(): SubscriptionPlan[] {
+    this.data.subscriptionPlans = clone(DEFAULT_DATA.subscriptionPlans || []);
+    this.save();
+    this.addAuditLog(
+      this.data.currentUser?.name || "Platform Admin",
+      "RESET_SUBSCRIPTION_PLANS",
+      "Subscription Plan",
+      "all",
+      "Reset all subscription plans and pricing tiers to factory defaults"
+    );
+    return clone(this.data.subscriptionPlans);
   }
 }
