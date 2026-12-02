@@ -290,7 +290,14 @@
                 ` : ''}
                 ${reqVis('amount') ? `
                   <td class="ut-amount">
-                    ${formatMoney(req.amount)}
+                    <div style="display: inline-flex; align-items: center; gap: 6px;">
+                      <span>${formatMoney(req.amount)}</span>
+                      ${(req.status === 'Pending' || req.status === 'Approved' || req.status === 'Accepted') ? `
+                        <button type="button" onclick="Qrew.views.office.openEditRequisitionAmountModal('${req.id}')" title="Edit Amount" style="background: transparent; border: none; padding: 3px; cursor: pointer; color: var(--color-text-muted, #64748B); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; transition: color 0.15s ease, background-color 0.15s ease;" onmouseover="this.style.color='#059669';this.style.backgroundColor='#ECFDF5'" onmouseout="this.style.color='var(--color-text-muted, #64748B)';this.style.backgroundColor='transparent'">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        </button>
+                      ` : ''}
+                    </div>
                     ${req.originalAmount && req.originalAmount !== req.amount ? `
                       <div style="font-size: 10px; color: var(--color-text-muted); text-decoration: line-through; font-weight: 400;">
                         orig: ${formatMoney(req.originalAmount)}
@@ -763,6 +770,69 @@
     QrewUI.showToast(`Requisition ${req.requisitionNo} rejected.`, 'info');
     state.activeTab = 'requisitions';
     Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+  };
+
+  /**
+   * Edit Requisition Amount Modal (triggered by pen icon beside amount)
+   */
+  Qrew.views.office.openEditRequisitionAmountModal = (reqId) => {
+    const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
+    const req = requisitions.find(r => r.id === reqId);
+    if (!req) return;
+
+    const baseOriginal = (req.originalAmount !== undefined && req.originalAmount !== null) ? req.originalAmount : req.amount;
+
+    QrewUI.openModal({
+      title: `Edit Amount — ${req.requisitionNo}`,
+      bodyHtml: `
+        <div style="font-size: 13px; display: flex; flex-direction: column; gap: 12px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="edit-req-amount-input">Amount ($ USD)</label>
+            <div style="position: relative;">
+              <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--color-text-muted);">$</span>
+              <input type="number" step="0.01" min="0.01" id="edit-req-amount-input" class="form-input" style="padding-left: 24px; font-size: 15px; font-weight: 700; color: var(--color-text-primary);" value="${req.amount}" required>
+            </div>
+            <div id="edit-amount-notice" style="font-size: 11px; color: var(--color-text-muted); margin-top: 6px;">
+              Original: ${formatMoney(baseOriginal)}
+            </div>
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Cancel</button>
+        <button class="btn" id="btn-save-req-amount" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; font-weight: 600;">Save Amount</button>
+      `,
+      onOpen: (modalEl) => {
+        const input = modalEl.querySelector('#edit-req-amount-input');
+        const notice = modalEl.querySelector('#edit-amount-notice');
+        const saveBtn = modalEl.querySelector('#btn-save-req-amount');
+
+        input.focus();
+        input.select();
+
+        input.oninput = () => {
+          const val = parseFloat(input.value) || 0;
+          if (val !== baseOriginal) {
+            notice.innerHTML = `<span style="color:#D97706;font-weight:600;">Modified:</span> Original ${formatMoney(baseOriginal)} &rarr; ${formatMoney(val)}`;
+          } else {
+            notice.innerHTML = `Original: ${formatMoney(baseOriginal)}`;
+          }
+        };
+
+        saveBtn.onclick = () => {
+          const val = parseFloat(input.value);
+          if (isNaN(val) || val <= 0) {
+            alert('Please enter a valid amount greater than 0.');
+            return;
+          }
+          QrewStore.updateOfficeRequisitionAmount(req.id, val);
+          QrewUI.closeModal();
+          QrewUI.showToast(`Updated ${req.requisitionNo} amount to ${formatMoney(val)}.`, 'success');
+          state.activeTab = 'requisitions';
+          Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+        };
+      }
+    });
   };
 
   /**

@@ -2930,6 +2930,28 @@ class DataStore {
     return JSON.parse(JSON.stringify(this.data.officeRequisitions[idx]));
   }
 
+  updateOfficeRequisitionAmount(id, newAmount) {
+    if (!this.data.officeRequisitions) this.data.officeRequisitions = [];
+    const idx = this.data.officeRequisitions.findIndex(r => r.id === id);
+    if (idx === -1) return null;
+    const req = this.data.officeRequisitions[idx];
+    const parsed = parseFloat(newAmount);
+    if (isNaN(parsed) || parsed <= 0) return null;
+    if (req.originalAmount === undefined || req.originalAmount === null) {
+      req.originalAmount = req.amount;
+    }
+    const prev = req.amount;
+    req.amount = parsed;
+    this.addAuditLog(
+      'UPDATE_REQUISITION_AMOUNT',
+      'Fund Requisition',
+      id,
+      `Updated requisition "${req.requisitionNo}" amount from $${Number(prev).toLocaleString()} to $${parsed.toLocaleString()}`
+    );
+    this.save();
+    return JSON.parse(JSON.stringify(req));
+  }
+
   // Office Wallets
   getOfficeWallets(officeId = null) {
     if (!this.data.officeWallets) this.data.officeWallets = [];
