@@ -21,6 +21,8 @@ interface ToastItem {
 
 export interface ModalOptions {
   title: string;
+  size?: "md" | "lg";
+  containerClassName?: string;
   body?: React.ReactNode;
   footer?: React.ReactNode;
   content?: React.ReactNode;
@@ -318,7 +320,7 @@ export function UiFeedbackProvider({ children }: { children: React.ReactNode }) 
           }}
         >
           <div
-            className={`modal-container${modal.className ? ` ${modal.className}` : ""}`}
+            className={`modal-container${modal.size === "lg" ? " modal-lg" : ""}${modal.containerClassName ? ` ${modal.containerClassName}` : ""}${modal.className ? ` ${modal.className}` : ""}`}
             style={modal.maxWidth ? { maxWidth: modal.maxWidth } : undefined}
             role="dialog"
             aria-modal="true"

@@ -22,111 +22,111 @@ export interface PanelThemeDefinition {
 export const PANEL_THEMES: Record<string, PanelThemeDefinition> = {
   platform: {
     name: "Platform Admin Panel",
-    primaryAccent: "#2563EB",
-    darkAccent: "#60A5FA",
-    lightAccent: "#EFF6FF",
-    hoverAccent: "#DBEAFE",
-    darkLightAccent: "rgba(96, 165, 250, 0.18)",
-    darkHoverAccent: "rgba(96, 165, 250, 0.30)",
+    primaryAccent: "#4779B8",
+    darkAccent: "#7DAAE0",
+    lightAccent: "rgba(71, 121, 184, 0.12)",
+    hoverAccent: "rgba(71, 121, 184, 0.22)",
+    darkLightAccent: "rgba(125, 170, 224, 0.18)",
+    darkHoverAccent: "rgba(125, 170, 224, 0.30)",
   },
   "super-admin": {
-    name: "Super Admin",
-    primaryAccent: "#2563EB",
-    darkAccent: "#60A5FA",
-    lightAccent: "#EFF6FF",
-    hoverAccent: "#DBEAFE",
-    darkLightAccent: "rgba(96, 165, 250, 0.18)",
-    darkHoverAccent: "rgba(96, 165, 250, 0.30)",
+    name: "Platform Super Admin",
+    primaryAccent: "#247C73",
+    darkAccent: "#4EC2B4",
+    lightAccent: "rgba(36, 124, 115, 0.12)",
+    hoverAccent: "rgba(36, 124, 115, 0.22)",
+    darkLightAccent: "rgba(78, 194, 180, 0.18)",
+    darkHoverAccent: "rgba(78, 194, 180, 0.30)",
   },
   tenant: {
     name: "Tenant Workspace",
-    primaryAccent: "#7C3AED",
-    darkAccent: "#A78BFA",
-    lightAccent: "#F5F3FF",
-    hoverAccent: "#EDE9FE",
-    darkLightAccent: "rgba(167, 139, 250, 0.18)",
-    darkHoverAccent: "rgba(167, 139, 250, 0.30)",
+    primaryAccent: "#8871AC",
+    darkAccent: "#B8A5D6",
+    lightAccent: "rgba(136, 113, 172, 0.12)",
+    hoverAccent: "rgba(136, 113, 172, 0.22)",
+    darkLightAccent: "rgba(184, 165, 214, 0.18)",
+    darkHoverAccent: "rgba(184, 165, 214, 0.30)",
   },
   "tenant-landing": {
     name: "Tenant Portal",
-    primaryAccent: "#7C3AED",
-    darkAccent: "#A78BFA",
-    lightAccent: "#F5F3FF",
-    hoverAccent: "#EDE9FE",
-    darkLightAccent: "rgba(167, 139, 250, 0.18)",
-    darkHoverAccent: "rgba(167, 139, 250, 0.30)",
+    primaryAccent: "#8871AC",
+    darkAccent: "#B8A5D6",
+    lightAccent: "rgba(136, 113, 172, 0.12)",
+    hoverAccent: "rgba(136, 113, 172, 0.22)",
+    darkLightAccent: "rgba(184, 165, 214, 0.18)",
+    darkHoverAccent: "rgba(184, 165, 214, 0.30)",
   },
   "tenant-super-admin": {
     name: "Tenant Super Admin",
-    primaryAccent: "#7C3AED",
-    darkAccent: "#A78BFA",
-    lightAccent: "#F5F3FF",
-    hoverAccent: "#EDE9FE",
-    darkLightAccent: "rgba(167, 139, 250, 0.18)",
-    darkHoverAccent: "rgba(167, 139, 250, 0.30)",
+    primaryAccent: "#438A9C",
+    darkAccent: "#72B9CB",
+    lightAccent: "rgba(67, 138, 156, 0.12)",
+    hoverAccent: "rgba(67, 138, 156, 0.22)",
+    darkLightAccent: "rgba(114, 185, 203, 0.18)",
+    darkHoverAccent: "rgba(114, 185, 203, 0.30)",
   },
   office: {
     name: "Office Workspace",
-    primaryAccent: "#0F766E",
-    darkAccent: "#2DD4BF",
-    lightAccent: "#F0FDFA",
-    hoverAccent: "#CCFBF1",
-    darkLightAccent: "rgba(45, 212, 191, 0.18)",
-    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
+    primaryAccent: "#47856C",
+    darkAccent: "#79BFA4",
+    lightAccent: "rgba(71, 133, 108, 0.12)",
+    hoverAccent: "rgba(71, 133, 108, 0.22)",
+    darkLightAccent: "rgba(121, 191, 164, 0.18)",
+    darkHoverAccent: "rgba(121, 191, 164, 0.30)",
   },
   "office-admin": {
     name: "Office Admin Panel",
-    primaryAccent: "#EA580C",
-    darkAccent: "#FB923C",
-    lightAccent: "#FFF7ED",
-    hoverAccent: "#FFEDD5",
-    darkLightAccent: "rgba(251, 146, 60, 0.18)",
-    darkHoverAccent: "rgba(251, 146, 60, 0.30)",
+    primaryAccent: "#B38A4C",
+    darkAccent: "#E2B877",
+    lightAccent: "rgba(179, 138, 76, 0.12)",
+    hoverAccent: "rgba(179, 138, 76, 0.22)",
+    darkLightAccent: "rgba(226, 184, 119, 0.18)",
+    darkHoverAccent: "rgba(226, 184, 119, 0.30)",
   },
   "office-config": {
     name: "Office Config",
-    primaryAccent: "#EA580C",
-    darkAccent: "#FB923C",
-    lightAccent: "#FFF7ED",
-    hoverAccent: "#FFEDD5",
-    darkLightAccent: "rgba(251, 146, 60, 0.18)",
-    darkHoverAccent: "rgba(251, 146, 60, 0.30)",
+    primaryAccent: "#B66F79",
+    darkAccent: "#E49FA8",
+    lightAccent: "rgba(182, 111, 121, 0.12)",
+    hoverAccent: "rgba(182, 111, 121, 0.22)",
+    darkLightAccent: "rgba(228, 159, 168, 0.18)",
+    darkHoverAccent: "rgba(228, 159, 168, 0.30)",
   },
   department: {
     name: "Department Workspace",
-    primaryAccent: "#0F766E",
-    darkAccent: "#2DD4BF",
-    lightAccent: "#F0FDFA",
-    hoverAccent: "#CCFBF1",
-    darkLightAccent: "rgba(45, 212, 191, 0.18)",
-    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
+    primaryAccent: "#47856C",
+    darkAccent: "#79BFA4",
+    lightAccent: "rgba(71, 133, 108, 0.12)",
+    hoverAccent: "rgba(71, 133, 108, 0.22)",
+    darkLightAccent: "rgba(121, 191, 164, 0.18)",
+    darkHoverAccent: "rgba(121, 191, 164, 0.30)",
   },
   member: {
     name: "Member Workspace",
-    primaryAccent: "#0F766E",
-    darkAccent: "#2DD4BF",
-    lightAccent: "#F0FDFA",
-    hoverAccent: "#CCFBF1",
-    darkLightAccent: "rgba(45, 212, 191, 0.18)",
-    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
+    primaryAccent: "#47856C",
+    darkAccent: "#79BFA4",
+    lightAccent: "rgba(71, 133, 108, 0.12)",
+    hoverAccent: "rgba(71, 133, 108, 0.22)",
+    darkLightAccent: "rgba(121, 191, 164, 0.18)",
+    darkHoverAccent: "rgba(121, 191, 164, 0.30)",
   },
   "ui-components": {
     name: "UI Components",
-    primaryAccent: "#0F766E",
-    darkAccent: "#2DD4BF",
-    lightAccent: "#F0FDFA",
-    hoverAccent: "#CCFBF1",
-    darkLightAccent: "rgba(45, 212, 191, 0.18)",
-    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
+    primaryAccent: "#47856C",
+    darkAccent: "#79BFA4",
+    lightAccent: "rgba(71, 133, 108, 0.12)",
+    hoverAccent: "rgba(71, 133, 108, 0.22)",
+    darkLightAccent: "rgba(121, 191, 164, 0.18)",
+    darkHoverAccent: "rgba(121, 191, 164, 0.30)",
   },
 };
 
 export function hexToRgb(hex: string): string {
-  if (!hex || typeof hex !== "string") return "37, 99, 235";
+  if (!hex || typeof hex !== "string") return "71, 121, 184";
   let c = hex.replace("#", "");
   if (c.length === 3) c = c.split("").map((x) => x + x).join("");
   const num = parseInt(c, 16);
-  if (Number.isNaN(num)) return "37, 99, 235";
+  if (Number.isNaN(num)) return "71, 121, 184";
   const r = (num >> 16) & 255;
   const g = (num >> 8) & 255;
   const b = num & 255;
@@ -134,16 +134,22 @@ export function hexToRgb(hex: string): string {
 }
 
 const ACCENT_HOVER_MAP: Record<string, { light: string; dark: string }> = {
-  "#2563EB": { light: "#1D4ED8", dark: "#3B82F6" },
-  "#60A5FA": { light: "#2563EB", dark: "#93C5FD" },
-  "#7C3AED": { light: "#6D28D9", dark: "#8B5CF6" },
-  "#A78BFA": { light: "#7C3AED", dark: "#C4B5FD" },
+  "#247C73": { light: "#1C645C", dark: "#35968C" },
+  "#4EC2B4": { light: "#247C73", dark: "#6ED3C7" },
+  "#4779B8": { light: "#396399", dark: "#5C8EC9" },
+  "#7DAAE0": { light: "#4779B8", dark: "#9BBCF0" },
+  "#8871AC": { light: "#705A93", dark: "#9C86BF" },
+  "#B8A5D6": { light: "#8871AC", dark: "#CDBFE4" },
+  "#438A9C": { light: "#356F7E", dark: "#549EAF" },
+  "#72B9CB": { light: "#438A9C", dark: "#8DCADB" },
+  "#47856C": { light: "#386B56", dark: "#599C80" },
+  "#79BFA4": { light: "#47856C", dark: "#94CFB9" },
+  "#B38A4C": { light: "#946F38", dark: "#C79D5C" },
+  "#E2B877": { light: "#B38A4C", dark: "#ECC88F" },
+  "#B66F79": { light: "#995962", dark: "#C7818B" },
+  "#E49FA8": { light: "#B66F79", dark: "#EEB2BB" },
   "#0F766E": { light: "#115E59", dark: "#14B8A6" },
-  "#0D9488": { light: "#0F766E", dark: "#14B8A6" },
   "#2DD4BF": { light: "#0F766E", dark: "#5EEAD4" },
-  "#EA580C": { light: "#C2410C", dark: "#FB923C" },
-  "#F97316": { light: "#EA580C", dark: "#FB923C" },
-  "#FB923C": { light: "#EA580C", dark: "#FDBA74" },
   "#059669": { light: "#047857", dark: "#10B981" },
 };
 
@@ -410,7 +416,7 @@ export function getDomainBadge(
     } else if (workspace === "member") {
       domainText = `${officeDomain}/member/setting/${activeTab}`;
     }
-    return { text: `url: ${domainText}`, dotColor: "var(--panel-accent, #0D9488)" };
+    return { text: `url: ${domainText}`, dotColor: "var(--panel-accent, #247C73)" };
   }
 
   let badgePath = "app.qrew.com/admin";
@@ -701,6 +707,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
 
   if (workspace === "office") {
     const officesInTenant = tenant ? store.getOfficesByTenant(tenant.id) : [];
+    const isEcommerceOffice = office?.id === "off_ctg_port";
     return {
       brandHome: "tenant",
       brandHref: routes.tenantLanding(tenantId),
@@ -716,47 +723,96 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
         options: officesInTenant.map((o) => ({ value: o.id, label: o.name })),
         emptyLabel: "No offices created",
       },
-      items: [
-        {
-          label: "Dashboard",
-          href: routes.office(tenantId, officeId, "dashboard"),
-          icon: "overview",
-          active: view === "dashboard" || view === "overview",
-        },
-        {
-          label: "Clients",
-          href: routes.office(tenantId, officeId, "clients"),
-          icon: "users",
-          active: view === "clients",
-          dividerBefore: true,
-        },
-        {
-          label: "Files",
-          href: routes.office(tenantId, officeId, "files"),
-          icon: "file",
-          active: view === "files",
-        },
-        {
-          label: "Financials",
-          href: routes.office(tenantId, officeId, "financials"),
-          icon: "dollar",
-          active: view === "financials",
-        },
-        {
-          label: "Staffs",
-          href: routes.office(tenantId, officeId, "staffs"),
-          icon: "users",
-          active: view === "staffs" || view === "staff",
-          dividerBefore: true,
-        },
-      ],
-      footerAction: {
-        label: "Office Admin Panel →",
-        tooltip: "Office Admin",
-        icon: "settings",
-        href: routes.officeAdmin(tenantId, officeId, "overview"),
-        confirmKind: "office-admin",
-      },
+      items: isEcommerceOffice
+        ? [
+            {
+              label: "Dashboard",
+              href: routes.office(tenantId, officeId, "dashboard"),
+              icon: "overview",
+              active: view === "dashboard" || view === "overview",
+            },
+            {
+              label: "Customers",
+              href: routes.office(tenantId, officeId, "clients"),
+              icon: "users",
+              active: view === "clients",
+              dividerBefore: true,
+            },
+            {
+              label: "Products",
+              href: routes.office(tenantId, officeId, "products"),
+              icon: "layers",
+              active: view === "products",
+            },
+            {
+              label: "Inventory",
+              href: routes.office(tenantId, officeId, "inventory"),
+              icon: "archive",
+              active: view === "inventory",
+            },
+            {
+              label: "Suppliers",
+              href: routes.office(tenantId, officeId, "suppliers"),
+              icon: "building",
+              active: view === "suppliers",
+            },
+            {
+              label: "Orders",
+              href: routes.office(tenantId, officeId, "orders"),
+              icon: "invoice",
+              active: view === "orders",
+            },
+            {
+              label: "Staffs",
+              href: routes.office(tenantId, officeId, "staffs"),
+              icon: "users",
+              active: view === "staffs" || view === "staff",
+              dividerBefore: true,
+            },
+          ]
+        : [
+            {
+              label: "Dashboard",
+              href: routes.office(tenantId, officeId, "dashboard"),
+              icon: "overview",
+              active: view === "dashboard" || view === "overview",
+            },
+            {
+              label: "Clients",
+              href: routes.office(tenantId, officeId, "clients"),
+              icon: "users",
+              active: view === "clients",
+              dividerBefore: true,
+            },
+            {
+              label: "Files",
+              href: routes.office(tenantId, officeId, "files"),
+              icon: "file",
+              active: view === "files",
+            },
+            {
+              label: "Financials",
+              href: routes.office(tenantId, officeId, "financials"),
+              icon: "dollar",
+              active: view === "financials",
+            },
+            {
+              label: "Staffs",
+              href: routes.office(tenantId, officeId, "staffs"),
+              icon: "users",
+              active: view === "staffs" || view === "staff",
+              dividerBefore: true,
+            },
+          ],
+      footerAction: isEcommerceOffice
+        ? null
+        : {
+            label: "Office Admin Panel →",
+            tooltip: "Office Admin",
+            icon: "settings",
+            href: routes.officeAdmin(tenantId, officeId, "overview"),
+            confirmKind: "office-admin",
+          },
       backHref: routes.office(tenantId, officeId, "dashboard"),
     };
   }

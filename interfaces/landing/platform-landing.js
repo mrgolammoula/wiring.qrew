@@ -35,9 +35,9 @@
                   <span class="ws-tab-indicator tenant"></span>
                   <span class="ws-tab-text">Tenant</span>
                 </a>
-                <a href="#office/overview?tenantId=ten_sst&officeId=off_mgl_port" class="workspace-tab" role="tab" title="Office Workspace">
+                <a href="#office/overview?tenantId=ten_sst&officeId=off_ctg_port" class="workspace-tab" role="tab" title="Office / E-commerce">
                   <span class="ws-tab-indicator office"></span>
-                  <span class="ws-tab-text">Office</span>
+                  <span class="ws-tab-text">Office/E-commerce</span>
                 </a>
                 <a href="#office-config?tenantId=ten_sst&officeId=off_ctg_port" class="workspace-tab" role="tab" title="Office Configuration Centre">
                   <span class="ws-tab-indicator config"></span>

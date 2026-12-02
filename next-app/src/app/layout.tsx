@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { QrewChatbot } from "@/components/chatbot/QrewChatbot";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { UiFeedbackProvider } from "@/components/providers/UiFeedbackProvider";
@@ -15,10 +16,10 @@ export const metadata: Metadata = {
 
 const ANTI_FOWC_STYLE = `
   html {
-    background-color: #0B1220;
+    background-color: #0D0D0D;
   }
   html:not([data-theme="dark"]) {
-    background-color: #F8FAFC;
+    background-color: #F8F9FA;
   }
   body {
     background-color: inherit;
@@ -36,50 +37,23 @@ const ANTI_FOWC_SCRIPT = `
       var root = document.documentElement;
       if (isDark) {
         root.setAttribute('data-theme', 'dark');
-        root.style.backgroundColor = '#0B1220';
+        root.style.backgroundColor = '#0D0D0D';
         root.style.colorScheme = 'dark';
       } else {
         root.removeAttribute('data-theme');
-        root.style.backgroundColor = '#F8FAFC';
+        root.style.backgroundColor = '#F8F9FA';
         root.style.colorScheme = 'light';
       }
 
-      var p = (window.location.pathname || '/').replace(/\\/+$/, '') || '/';
-      var seg = p === '/' ? '' : decodeURIComponent(p.slice(1).split('/')[0] || '');
-      var ws = 'platform';
-      if (!seg) {
-        ws = 'landing';
-      } else if (seg === 'tenant-landing') {
-        ws = 'tenant-landing';
-      } else if (seg === 'profile') {
-        ws = sp.get('ws') || sp.get('workspace') || sp.get('from') || (window.sessionStorage && sessionStorage.getItem('qrew_active_workspace')) || 'platform';
-      } else if (
-        seg === 'platform' || seg === 'super-admin' || seg === 'tenant' ||
-        seg === 'tenant-super-admin' || seg === 'office-config' || seg === 'office-admin' ||
-        seg === 'office' || seg === 'department' || seg === 'member' || seg === 'ui-components'
-      ) {
-        ws = seg;
-      }
-
-      var THEMES = {
-        platform: { p: '#2563EB', d: '#60A5FA', l: '#EFF6FF', h: '#DBEAFE', dl: 'rgba(96, 165, 250, 0.18)', dh: 'rgba(96, 165, 250, 0.30)' },
-        'super-admin': { p: '#2563EB', d: '#60A5FA', l: '#EFF6FF', h: '#DBEAFE', dl: 'rgba(96, 165, 250, 0.18)', dh: 'rgba(96, 165, 250, 0.30)' },
-        tenant: { p: '#7C3AED', d: '#A78BFA', l: '#F5F3FF', h: '#EDE9FE', dl: 'rgba(167, 139, 250, 0.18)', dh: 'rgba(167, 139, 250, 0.30)' },
-        'tenant-landing': { p: '#7C3AED', d: '#A78BFA', l: '#F5F3FF', h: '#EDE9FE', dl: 'rgba(167, 139, 250, 0.18)', dh: 'rgba(167, 139, 250, 0.30)' },
-        'tenant-super-admin': { p: '#7C3AED', d: '#A78BFA', l: '#F5F3FF', h: '#EDE9FE', dl: 'rgba(167, 139, 250, 0.18)', dh: 'rgba(167, 139, 250, 0.30)' },
-        office: { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
-        department: { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
-        member: { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
-        'ui-components': { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
-        'office-admin': { p: '#EA580C', d: '#FB923C', l: '#FFF7ED', h: '#FFEDD5', dl: 'rgba(251, 146, 60, 0.18)', dh: 'rgba(251, 146, 60, 0.30)' },
-        'office-config': { p: '#EA580C', d: '#FB923C', l: '#FFF7ED', h: '#FFEDD5', dl: 'rgba(251, 146, 60, 0.18)', dh: 'rgba(251, 146, 60, 0.30)' }
-      };
       var HOVER = {
-        '#2563EB': ['#1D4ED8', '#3B82F6'], '#60A5FA': ['#2563EB', '#93C5FD'],
-        '#7C3AED': ['#6D28D9', '#8B5CF6'], '#A78BFA': ['#7C3AED', '#C4B5FD'],
-        '#0F766E': ['#115E59', '#14B8A6'], '#0D9488': ['#0F766E', '#14B8A6'],
-        '#2DD4BF': ['#0F766E', '#5EEAD4'], '#EA580C': ['#C2410C', '#FB923C'],
-        '#F97316': ['#EA580C', '#FB923C'], '#FB923C': ['#EA580C', '#FDBA74'],
+        '#247C73': ['#1C645C', '#35968C'], '#4EC2B4': ['#247C73', '#6ED3C7'],
+        '#4779B8': ['#396399', '#5C8EC9'], '#7DAAE0': ['#4779B8', '#9BBCF0'],
+        '#8871AC': ['#705A93', '#9C86BF'], '#B8A5D6': ['#8871AC', '#CDBFE4'],
+        '#438A9C': ['#356F7E', '#549EAF'], '#72B9CB': ['#438A9C', '#8DCADB'],
+        '#47856C': ['#386B56', '#599C80'], '#79BFA4': ['#47856C', '#94CFB9'],
+        '#B38A4C': ['#946F38', '#C79D5C'], '#E2B877': ['#B38A4C', '#ECC88F'],
+        '#B66F79': ['#995962', '#C7818B'], '#E49FA8': ['#B66F79', '#EEB2BB'],
+        '#0F766E': ['#115E59', '#14B8A6'], '#2DD4BF': ['#0F766E', '#5EEAD4'],
         '#059669': ['#047857', '#10B981']
       };
       function getHover(hex) {
@@ -88,7 +62,7 @@ const ANTI_FOWC_SCRIPT = `
         var c = hex.replace('#', '');
         if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
         var n = parseInt(c, 16);
-        if (isNaN(n)) return isDark ? '#3B82F6' : '#1D4ED8';
+        if (isNaN(n)) return isDark ? '#7DAAE0' : '#4779B8';
         var f = isDark ? 28 : -28;
         var r = Math.min(255, Math.max(0, ((n >> 16) & 255) + f));
         var g = Math.min(255, Math.max(0, ((n >> 8) & 255) + f));
@@ -99,7 +73,7 @@ const ANTI_FOWC_SCRIPT = `
         var c = String(hex || '').replace('#', '');
         if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
         var n = parseInt(c, 16);
-        if (isNaN(n)) return '37, 99, 235';
+        if (isNaN(n)) return '71, 121, 184';
         return ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255);
       }
 
@@ -113,14 +87,12 @@ const ANTI_FOWC_SCRIPT = `
         root.style.setProperty('--color-accent', secondary);
         root.style.setProperty('--color-accent-hover', getHover(secondary));
       } else {
-        var t = THEMES[ws] || THEMES.platform;
-        var acc = isDark ? (t.d || t.p) : t.p;
         root.style.removeProperty('--color-secondary');
-        root.style.setProperty('--panel-accent', acc);
-        root.style.setProperty('--panel-accent-light', isDark ? t.dl : t.l);
-        root.style.setProperty('--panel-accent-hover', isDark ? t.dh : t.h);
-        root.style.setProperty('--color-accent', acc);
-        root.style.setProperty('--color-accent-hover', getHover(acc));
+        root.style.removeProperty('--panel-accent');
+        root.style.removeProperty('--panel-accent-light');
+        root.style.removeProperty('--panel-accent-hover');
+        root.style.removeProperty('--color-accent');
+        root.style.removeProperty('--color-accent-hover');
       }
 
       var sw = parseInt(localStorage.getItem('qrew_sidebar_width') || '', 10);
@@ -146,7 +118,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body suppressHydrationWarning>
         <StoreProvider>
           <ThemeProvider>
-            <UiFeedbackProvider>{children}</UiFeedbackProvider>
+            <UiFeedbackProvider>
+              {children}
+              <QrewChatbot />
+            </UiFeedbackProvider>
           </ThemeProvider>
         </StoreProvider>
       </body>

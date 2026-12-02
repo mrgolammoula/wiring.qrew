@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import { RouteSuspenseFallback } from "@/components/shell/RouteSuspenseFallback";
-import { BlankTitledPage } from "@/components/ui/Badges";
-import { getWorkspacePageTitle, WORKSPACE_BLANK_TITLES } from "@/lib/routes";
+import { OfficeWorkspaceView } from "@/features/office/OfficeEcommerceViews";
+import { WORKSPACE_BLANK_TITLES } from "@/lib/routes";
 
 const STATIC_OFFICE_PARAMS = [
   { tenantId: "ten_sst", officeId: "off_ctg_port" },
@@ -21,8 +21,8 @@ async function OfficeViewContent({
 }: {
   params: Promise<{ tenantId: string; officeId: string; view: string }>;
 }) {
-  const { view } = await params;
-  return <BlankTitledPage title={getWorkspacePageTitle("office", view) || "Dashboard"} />;
+  const { tenantId, officeId, view } = await params;
+  return <OfficeWorkspaceView tenantId={tenantId} officeId={officeId} view={view} />;
 }
 
 export default function OfficeViewPage({

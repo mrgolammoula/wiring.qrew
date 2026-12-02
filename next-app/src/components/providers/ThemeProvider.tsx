@@ -13,7 +13,7 @@ import React, {
 import { usePathname } from "next/navigation";
 import { parseRouteFromPathname } from "@/lib/routes";
 import type { DensityMode, ThemeMode, WorkspaceId } from "@/lib/types";
-import { getAccentHover, hexToRgb, PANEL_THEMES } from "@/lib/workspace-config";
+import { getAccentHover, hexToRgb } from "@/lib/workspace-config";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -199,11 +199,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     if (resolvedDark) {
       root.setAttribute("data-theme", "dark");
-      root.style.backgroundColor = "#0B1220";
+      root.style.backgroundColor = "#0D0D0D";
       root.style.colorScheme = "dark";
     } else {
       root.removeAttribute("data-theme");
-      root.style.backgroundColor = "#F8FAFC";
+      root.style.backgroundColor = "#F8F9FA";
       root.style.colorScheme = "light";
     }
 
@@ -213,6 +213,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       "ws-super-admin",
       "ws-tenant",
       "ws-tenant-super-admin",
+      "ws-tenant-admin",
       "ws-office",
       "ws-office-admin",
       "ws-office-config",
@@ -227,34 +228,30 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     body.classList.toggle("profile-mode", shellFlags.isProfileMode);
     body.classList.toggle("density-compact", snap.density === "compact");
 
-    const panelTheme = PANEL_THEMES[shellFlags.workspace] || PANEL_THEMES.platform;
-
+    const targets = [root, body];
     if (snap.secondaryColor && snap.secondaryColor !== "default") {
       const rgb = hexToRgb(snap.secondaryColor);
       const lightTint = resolvedDark ? `rgba(${rgb}, 0.2)` : `rgba(${rgb}, 0.12)`;
       const hoverTint = resolvedDark ? `rgba(${rgb}, 0.32)` : `rgba(${rgb}, 0.2)`;
       const accentHover = getAccentHover(snap.secondaryColor, resolvedDark);
 
-      root.style.setProperty("--color-secondary", snap.secondaryColor);
-      root.style.setProperty("--panel-accent", snap.secondaryColor);
-      root.style.setProperty("--panel-accent-light", lightTint);
-      root.style.setProperty("--panel-accent-hover", hoverTint);
-      root.style.setProperty("--color-accent", snap.secondaryColor);
-      root.style.setProperty("--color-accent-hover", accentHover);
+      targets.forEach((el) => {
+        el.style.setProperty("--color-secondary", snap.secondaryColor);
+        el.style.setProperty("--panel-accent", snap.secondaryColor);
+        el.style.setProperty("--panel-accent-light", lightTint);
+        el.style.setProperty("--panel-accent-hover", hoverTint);
+        el.style.setProperty("--color-accent", snap.secondaryColor);
+        el.style.setProperty("--color-accent-hover", accentHover);
+      });
     } else {
-      const effectiveAccent = resolvedDark
-        ? panelTheme.darkAccent || panelTheme.primaryAccent
-        : panelTheme.primaryAccent;
-      const light = resolvedDark ? panelTheme.darkLightAccent : panelTheme.lightAccent;
-      const hover = resolvedDark ? panelTheme.darkHoverAccent : panelTheme.hoverAccent;
-      const accentHover = getAccentHover(effectiveAccent, resolvedDark);
-
-      root.style.removeProperty("--color-secondary");
-      root.style.setProperty("--panel-accent", effectiveAccent);
-      root.style.setProperty("--panel-accent-light", light);
-      root.style.setProperty("--panel-accent-hover", hover);
-      root.style.setProperty("--color-accent", effectiveAccent);
-      root.style.setProperty("--color-accent-hover", accentHover);
+      targets.forEach((el) => {
+        el.style.removeProperty("--color-secondary");
+        el.style.removeProperty("--panel-accent");
+        el.style.removeProperty("--panel-accent-light");
+        el.style.removeProperty("--panel-accent-hover");
+        el.style.removeProperty("--color-accent");
+        el.style.removeProperty("--color-accent-hover");
+      });
     }
   }, [resolvedDark, snap.secondaryColor, snap.density, shellFlags]);
 

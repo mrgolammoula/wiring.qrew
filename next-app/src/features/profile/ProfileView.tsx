@@ -13,20 +13,24 @@ import { buildWorkspaceContext, getPanelUserInfo } from "@/lib/workspace-config"
 import { BackupCodesModalContent, TwoFactorSetupModalContent } from "./TwoFactorModals";
 
 const AVATAR_SWATCHES = [
-  { color: "#0F766E", title: "Teal (Brand)", match: ["#0F766E", "#0D9488"] },
-  { color: "#2563EB", title: "Blue (Platform)", match: ["#2563EB"] },
-  { color: "#7C3AED", title: "Purple (Tenant)", match: ["#7C3AED"] },
-  { color: "#EA580C", title: "Orange (Config)", match: ["#EA580C", "#F97316"] },
-  { color: "#1E293B", title: "Dark Slate", match: ["#1E293B"] },
+  { color: "#247C73", title: "Deep Teal (Super Admin)", match: ["#247C73", "#0F766E", "#0D9488"] },
+  { color: "#4779B8", title: "Muted Blue (Platform)", match: ["#4779B8", "#2563EB"] },
+  { color: "#8871AC", title: "Muted Violet (Tenant)", match: ["#8871AC", "#7C3AED"] },
+  { color: "#47856C", title: "Sage Green (Office)", match: ["#47856C"] },
+  { color: "#B38A4C", title: "Muted Amber (Office Admin)", match: ["#B38A4C", "#EA580C", "#F97316"] },
+  { color: "#B66F79", title: "Dusty Rose (Office Config)", match: ["#B66F79"] },
+  { color: "#172B2A", title: "Forest Slate", match: ["#172B2A", "#1E293B"] },
 ];
 
 const SECONDARY_SWATCHES = [
-  { value: "default", label: "Default (Panel Preset)", title: "Default (Panel Preset)", isDefault: true },
-  { value: "#2563EB", label: "Blue", title: "Blue (Platform)" },
-  { value: "#7C3AED", label: "Purple", title: "Purple (Tenant)" },
-  { value: "#0F766E", label: "Teal", title: "Teal (Office)", legacy: "#0D9488" },
-  { value: "#EA580C", label: "Orange", title: "Orange (Config)", legacy: "#F97316" },
-  { value: "#059669", label: "Emerald", title: "Emerald Green" },
+  { value: "default", label: "Default (Preset)", title: "Default (Preset)", isDefault: true },
+  { value: "#247C73", label: "Deep Teal", title: "Deep Teal (Super Admin)", legacy: "#0F766E" },
+  { value: "#4779B8", label: "Muted Blue", title: "Muted Blue (Platform)", legacy: "#2563EB" },
+  { value: "#8871AC", label: "Muted Violet", title: "Muted Violet (Tenant)", legacy: "#7C3AED" },
+  { value: "#438A9C", label: "Muted Cyan", title: "Muted Cyan (Tenant Admin)" },
+  { value: "#47856C", label: "Sage Green", title: "Sage Green (Office)" },
+  { value: "#B38A4C", label: "Muted Amber", title: "Muted Amber (Office Admin)", legacy: "#EA580C" },
+  { value: "#B66F79", label: "Dusty Rose", title: "Dusty Rose (Office Config)" },
 ];
 
 function subscribeNoop() {
@@ -490,15 +494,16 @@ function ProfileTabForm({
 function AppearanceTab() {
   const { theme, secondaryColor, setTheme, setSecondaryColor } = useTheme();
   const { showToast } = useUiFeedback();
+  const [draftSecondary, setDraftSecondary] = useState<string | null>(null);
+  const pendingSecondary = draftSecondary ?? secondaryColor;
 
   const handleThemeSelect = (nextTheme: ThemeMode, label: string) => {
     setTheme(nextTheme);
     showToast(`Theme switched to ${label}.`, "info");
   };
 
-  const handleSecondarySelect = (val: string, label: string) => {
-    setSecondaryColor(val);
-    showToast(`Secondary color updated to ${label}.`, "info");
+  const handleSecondarySelect = (val: string) => {
+    setDraftSecondary(val);
   };
 
   return (
@@ -599,27 +604,50 @@ function AppearanceTab() {
             Secondary Color
           </label>
           <p style={{ fontSize: "13px", color: "var(--color-text-muted)", margin: "0 0 14px 0" }}>
-            By default, each workspace panel uses its dedicated color scheme (Platform: Blue, Tenant:
-            Purple, Office: Teal, Config: Orange). You can override the secondary color across panels
-            below.
+            By default, each workspace panel uses its dedicated Quiet Luxury preset color. You can override the secondary accent across panels below.
           </p>
-          <div className="accent-swatch-row">
+          <div className="secondary-theme-grid">
             {SECONDARY_SWATCHES.map((sw) => {
               const isActive =
-                secondaryColor === sw.value || (sw.legacy && secondaryColor === sw.legacy);
+                pendingSecondary === sw.value || (sw.legacy && pendingSecondary === sw.legacy);
               return (
                 <button
                   key={sw.value}
                   type="button"
-                  className={`accent-swatch-item${isActive ? " active" : ""}`}
+                  className={`appearance-theme-card accent-swatch-item${isActive ? " active" : ""}`}
                   title={sw.title}
-                  onClick={() => handleSecondarySelect(sw.value, sw.label)}
+                  onClick={() => handleSecondarySelect(sw.value)}
                 >
-                  <span
-                    className={`swatch-circle${sw.isDefault ? " swatch-default-preset" : ""}`}
-                    style={sw.isDefault ? undefined : { background: sw.value }}
-                  />
-                  <span className="swatch-label">{sw.label}</span>
+                  <div className="theme-preview-box preview-secondary">
+                    <div className="mock-topbar" />
+                    <div className="mock-body">
+                      <div className="mock-sidebar">
+                        <div
+                          className={`mock-nav-item active${sw.isDefault ? " active-preset" : ""}`}
+                          style={sw.isDefault ? undefined : { background: sw.value }}
+                        />
+                        <div className="mock-nav-item" />
+                      </div>
+                      <div className="mock-content">
+                        <div className="mock-line" style={{ width: "55%" }} />
+                        <div
+                          className={`mock-btn${sw.isDefault ? " mock-btn-preset" : ""}`}
+                          style={sw.isDefault ? undefined : { background: sw.value }}
+                        />
+                        <div className="mock-line" style={{ width: "80%" }} />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="theme-card-footer">
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <span
+                        className={`swatch-circle${sw.isDefault ? " swatch-default-preset" : ""}`}
+                        style={sw.isDefault ? undefined : { background: sw.value }}
+                      />
+                      <span className="theme-name swatch-label">{sw.label}</span>
+                    </div>
+                    <span className="theme-radio-dot" />
+                  </div>
                 </button>
               );
             })}
@@ -631,7 +659,11 @@ function AppearanceTab() {
             type="button"
             className="btn btn-primary"
             id="btn-save-appearance"
-            onClick={() => showToast("Appearance preferences saved successfully!", "success")}
+            onClick={() => {
+              setSecondaryColor(pendingSecondary);
+              setDraftSecondary(null);
+              showToast("Appearance preferences saved successfully!", "success");
+            }}
           >
             <QrewIcon name="check" /> Save Preferences
           </button>

@@ -216,7 +216,7 @@ export function Sidebar({
         confirmText: "Continue",
         confirmClass: "btn-blue",
         icon: "shield",
-        iconColor: "var(--color-secondary, #2563EB)",
+        iconColor: "var(--color-secondary, #4779B8)",
         showDoNotAskAgain: true,
         doNotAskAgainKey: "qrew_skip_confirm_switch_super_admin",
         onConfirm: () => {
@@ -231,12 +231,12 @@ export function Sidebar({
         confirmText: "Continue",
         confirmClass: "btn-purple",
         confirmStyle: {
-          backgroundColor: "var(--color-supporting-purple, #7C3AED)",
-          borderColor: "var(--color-supporting-purple, #7C3AED)",
+          backgroundColor: "var(--color-supporting-purple, #8871AC)",
+          borderColor: "var(--color-supporting-purple, #8871AC)",
           color: "#FFFFFF",
         },
         icon: "shield",
-        iconColor: "var(--color-supporting-purple, #7C3AED)",
+        iconColor: "var(--color-supporting-purple, #8871AC)",
         showDoNotAskAgain: true,
         doNotAskAgainKey: "qrew_skip_confirm_switch_tenant_super_admin",
         onConfirm: () => {
@@ -251,7 +251,7 @@ export function Sidebar({
         confirmText: "Continue",
         confirmClass: "btn-primary",
         icon: "settings",
-        iconColor: "var(--color-primary, #0D9488)",
+        iconColor: "var(--panel-accent, #B38A4C)",
         showDoNotAskAgain: true,
         doNotAskAgainKey: "qrew_skip_confirm_switch_office_admin",
         onConfirm: () => {

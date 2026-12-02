@@ -510,4 +510,10 @@ export type IconName =
   | "moreVertical"
   | "archive"
   | "sun"
-  | "moon";
+  | "moon"
+  | "eye"
+  | "camera"
+  | "grid"
+  | "list"
+  | "star"
+  | "minus";
