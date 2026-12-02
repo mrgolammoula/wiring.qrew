@@ -56,7 +56,7 @@ const ANTI_FOWC_SCRIPT = `
       } else if (
         seg === 'platform' || seg === 'super-admin' || seg === 'tenant' ||
         seg === 'tenant-super-admin' || seg === 'office-config' || seg === 'office-admin' ||
-        seg === 'office' || seg === 'department' || seg === 'member'
+        seg === 'office' || seg === 'department' || seg === 'member' || seg === 'ui-components'
       ) {
         ws = seg;
       }
@@ -70,6 +70,7 @@ const ANTI_FOWC_SCRIPT = `
         office: { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
         department: { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
         member: { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
+        'ui-components': { p: '#0F766E', d: '#2DD4BF', l: '#F0FDFA', h: '#CCFBF1', dl: 'rgba(45, 212, 191, 0.18)', dh: 'rgba(45, 212, 191, 0.30)' },
         'office-admin': { p: '#EA580C', d: '#FB923C', l: '#FFF7ED', h: '#FFEDD5', dl: 'rgba(251, 146, 60, 0.18)', dh: 'rgba(251, 146, 60, 0.30)' },
         'office-config': { p: '#EA580C', d: '#FB923C', l: '#FFF7ED', h: '#FFEDD5', dl: 'rgba(251, 146, 60, 0.18)', dh: 'rgba(251, 146, 60, 0.30)' }
       };

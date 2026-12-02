@@ -110,6 +110,15 @@ export const PANEL_THEMES: Record<string, PanelThemeDefinition> = {
     darkLightAccent: "rgba(45, 212, 191, 0.18)",
     darkHoverAccent: "rgba(45, 212, 191, 0.30)",
   },
+  "ui-components": {
+    name: "UI Components",
+    primaryAccent: "#0F766E",
+    darkAccent: "#2DD4BF",
+    lightAccent: "#F0FDFA",
+    hoverAccent: "#CCFBF1",
+    darkLightAccent: "rgba(45, 212, 191, 0.18)",
+    darkHoverAccent: "rgba(45, 212, 191, 0.30)",
+  },
 };
 
 export function hexToRgb(hex: string): string {
@@ -327,6 +336,15 @@ export function getPanelUserInfo(
       avatar: "J",
       avatarBg: "var(--panel-accent)",
     };
+  } else if (workspace === "ui-components") {
+    defaultInfo = {
+      name: "Sakib",
+      role: "UI Designer",
+      email: "sakib@qrew.io",
+      address: "Gulshan-2, Dhaka",
+      avatar: "S",
+      avatarBg: "var(--panel-accent)",
+    };
   } else if (workspace === "department") {
     const leadName = dept?.leadName || "Jack Rahman";
     defaultInfo = {
@@ -385,6 +403,8 @@ export function getDomainBadge(
       domainText = `${officeDomain}/office-admin/setting/${activeTab}`;
     } else if (workspace === "office-config") {
       domainText = `app.qrew.com/office-config/setting/${activeTab}`;
+    } else if (workspace === "ui-components") {
+      domainText = `app.qrew.com/ui-components/setting/${activeTab}`;
     } else if (workspace === "department") {
       domainText = `${officeDomain}/department/setting/${activeTab}`;
     } else if (workspace === "member") {
@@ -409,6 +429,9 @@ export function getDomainBadge(
   } else if (workspace === "office-config") {
     const subPath = view ? `/${view}` : "";
     badgePath = `app.qrew.com/office-config${subPath}`;
+  } else if (workspace === "ui-components") {
+    const subPath = view ? `/${view}` : "";
+    badgePath = `app.qrew.com/ui-components${subPath}`;
   } else if (workspace === "office") {
     const subPath = view && view !== "dashboard" && view !== "overview" ? `/${view}` : "";
     badgePath = `${officeDomain}${subPath}`;
@@ -853,6 +876,37 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       ],
       footerAction: null,
       backHref: routes.member(memberUser.id, "overview"),
+    };
+  }
+
+  if (workspace === "ui-components") {
+    const activeView = view === "table" ? "table" : "overview";
+    return {
+      brandHome: "platform",
+      brandHref: routes.landing(),
+      logoImg: "/assets/logo.png",
+      logoText: "Q",
+      logoBg: "transparent",
+      brandName: "Qrew",
+      brandBadge: "UI Components",
+      brandTitle: "Go to Platform Landing Page (qrew.com)",
+      picker: null,
+      items: [
+        {
+          label: "Overview",
+          href: routes.uiComponents("overview"),
+          icon: "overview",
+          active: activeView === "overview",
+        },
+        {
+          label: "Table",
+          href: routes.uiComponents("table"),
+          icon: "table",
+          active: activeView === "table",
+        },
+      ],
+      footerAction: null,
+      backHref: routes.uiComponents("overview"),
     };
   }
 

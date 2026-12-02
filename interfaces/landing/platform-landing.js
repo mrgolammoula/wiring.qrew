@@ -43,6 +43,10 @@
                   <span class="ws-tab-indicator config"></span>
                   <span class="ws-tab-text">Office Config</span>
                 </a>
+                <a href="#ui-components/table" class="workspace-tab" role="tab" title="UI Component">
+                  <span class="ws-tab-indicator ui-components"></span>
+                  <span class="ws-tab-text">UI Component</span>
+                </a>
               </div>
 
               <!-- Auth Buttons -->
