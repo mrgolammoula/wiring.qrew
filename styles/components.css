@@ -3111,3 +3111,299 @@
     justify-content: center;
   }
 }
+
+/* =========================================
+   Unified Table Format (Reference Design)
+   ========================================= */
+.ut-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ut-toolbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  min-width: 260px;
+}
+
+.ut-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ut-tabs {
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-surface, #F1F5F9);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.ut-tab {
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted, #64748B);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.ut-tab:hover {
+  color: var(--color-text-primary, #0F172A);
+}
+
+.ut-tab.active {
+  background: var(--color-surface-white, #FFFFFF);
+  color: var(--color-text-primary, #0F172A);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.ut-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 240px;
+  max-width: 320px;
+  flex: 1;
+}
+
+.ut-search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--color-text-muted, #94A3B8);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ut-search-input {
+  width: 100%;
+  padding: 7px 12px 7px 34px;
+  font-size: 13px;
+  color: var(--color-text-primary, #0F172A);
+  background: var(--color-surface-white, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.ut-search-input:focus {
+  border-color: var(--panel-accent, #059669);
+}
+
+.ut-count-pill {
+  background: var(--color-surface, #F1F5F9);
+  color: var(--color-text-secondary, #475569);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.ut-sort-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ut-sort-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-muted, #64748B);
+  white-space: nowrap;
+}
+
+.ut-sort-select {
+  padding: 6px 28px 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-primary, #0F172A);
+  background: var(--color-surface-white, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.ut-view-wrap {
+  position: relative;
+}
+
+.ut-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-primary, #0F172A);
+  background: var(--color-surface-white, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ut-view-btn:hover {
+  background: var(--color-surface, #F8FAFC);
+}
+
+.ut-view-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 170px;
+  background: var(--color-surface-white, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  padding: 8px 10px;
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ut-view-menu.open {
+  display: flex;
+}
+
+.ut-view-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--color-text-primary, #1E293B);
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+
+.ut-view-option:hover {
+  background: var(--color-surface, #F1F5F9);
+}
+
+.ut-card {
+  background: var(--color-surface-white, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.ut-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.ut-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  table-layout: fixed;
+  min-width: 920px;
+}
+
+.ut-table thead tr {
+  background: var(--color-surface, #F1F5F9);
+  border-bottom: 1px solid var(--color-border, #E2E8F0);
+}
+
+.ut-table thead th {
+  padding: 13px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary, #334155);
+  text-align: left;
+  white-space: nowrap;
+  position: relative;
+}
+
+.ut-table thead th:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 22%;
+  height: 56%;
+  width: 1px;
+  background: var(--color-border, #CBD5E1);
+}
+
+.ut-table tbody tr {
+  border-bottom: 1px solid var(--color-border-subtle, #F1F5F9);
+  transition: background-color 0.12s ease;
+}
+
+.ut-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.ut-table tbody tr:hover {
+  background: var(--color-surface, #F8FAFC);
+}
+
+.ut-table tbody td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  text-align: left;
+  color: var(--color-text-primary, #1E293B);
+}
+
+.ut-id-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--color-text-secondary, #475569);
+  background: var(--color-surface, #F1F5F9);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.ut-cat-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-primary, #334155);
+  background: var(--color-surface, #F1F5F9);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ut-amount {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-text-primary, #0F172A);
+  white-space: nowrap;
+}
+
+.ut-date {
+  font-size: 12.5px;
+  color: var(--color-text-muted, #64748B);
+  white-space: nowrap;
+}
+
+.ut-strong {
+  font-weight: 600;
+  color: var(--color-text-primary, #0F172A);
+}

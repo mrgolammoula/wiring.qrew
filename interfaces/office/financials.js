@@ -16,8 +16,25 @@
   const state = {
     activeTab: 'requisitions', // Default to requisitions or maintain current tab
     searchTerm: '',
+    reqSearchTerm: '',
+    expSortBy: 'date_desc',
+    reqSortBy: 'date_desc',
+    expHiddenCols: {},
+    reqHiddenCols: {},
     currentOfficeId: null,
     currentTenantId: null
+  };
+
+  /**
+   * Format date nicely (e.g. Nov 21, 2026) while preserving optional time
+   */
+  const formatDisplayDate = (dateStr) => {
+    if (!dateStr) return '—';
+    const parts = String(dateStr).trim().split(/\s+/);
+    const d = new Date(parts[0]);
+    if (isNaN(d.getTime())) return dateStr;
+    const formatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return parts.length > 1 ? `${formatted} ${parts.slice(1).join(' ')}` : formatted;
   };
 
   /**
@@ -56,15 +73,60 @@
     const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
     const wallets = QrewStore.getOfficeWallets(state.currentOfficeId);
 
-    // Filter expenses by search if present
-    const filteredExpenses = expenses.filter(exp => {
-      if (!state.searchTerm) return true;
-      const q = state.searchTerm.toLowerCase();
-      return (exp.fileProject && exp.fileProject.toLowerCase().includes(q)) ||
-        (exp.spentBy && exp.spentBy.toLowerCase().includes(q)) ||
-        (exp.category && exp.category.toLowerCase().includes(q)) ||
-        (exp.description && exp.description.toLowerCase().includes(q));
-    });
+    // Filter & sort expenses
+    const filteredExpenses = expenses
+      .filter(exp => {
+        if (!state.searchTerm) return true;
+        const q = state.searchTerm.toLowerCase();
+        return (exp.fileProject && exp.fileProject.toLowerCase().includes(q)) ||
+          (exp.spentBy && exp.spentBy.toLowerCase().includes(q)) ||
+          (exp.category && exp.category.toLowerCase().includes(q)) ||
+          (exp.description && exp.description.toLowerCase().includes(q)) ||
+          (exp.date && String(exp.date).toLowerCase().includes(q));
+      })
+      .sort((a, b) => {
+        if (state.expSortBy === 'date_asc') return String(a.date || '').localeCompare(String(b.date || ''));
+        if (state.expSortBy === 'amount_desc') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+        if (state.expSortBy === 'amount_asc') return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      });
+
+    // Filter & sort requisitions
+    const filteredRequisitions = requisitions
+      .filter(req => {
+        if (!state.reqSearchTerm) return true;
+        const q = state.reqSearchTerm.toLowerCase();
+        return (req.fileProject && req.fileProject.toLowerCase().includes(q)) ||
+          (req.requestedBy && req.requestedBy.toLowerCase().includes(q)) ||
+          (req.requisitionNo && req.requisitionNo.toLowerCase().includes(q)) ||
+          (req.purpose && req.purpose.toLowerCase().includes(q)) ||
+          (req.status && req.status.toLowerCase().includes(q)) ||
+          (req.date && String(req.date).toLowerCase().includes(q));
+      })
+      .sort((a, b) => {
+        if (state.reqSortBy === 'date_asc') return String(a.date || '').localeCompare(String(b.date || ''));
+        if (state.reqSortBy === 'amount_desc') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+        if (state.reqSortBy === 'amount_asc') return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      });
+
+    const expVis = (k) => !state.expHiddenCols[k];
+    const reqVis = (k) => !state.reqHiddenCols[k];
+    const expCols = [
+      { key: 'file', label: 'File' },
+      { key: 'spentBy', label: 'Spent By' },
+      { key: 'category', label: 'Category' },
+      { key: 'description', label: 'Description' },
+      { key: 'date', label: 'Date & Time' },
+      { key: 'amount', label: 'Amount' }
+    ];
+    const reqCols = [
+      { key: 'file', label: 'File' },
+      { key: 'requestedBy', label: 'Requested By' },
+      { key: 'date', label: 'Date' },
+      { key: 'status', label: 'Status' },
+      { key: 'amount', label: 'Amount' }
+    ];
 
     // Render HTML shell matching the reference image layout
     Qrew.dom.mainContent.innerHTML = `
@@ -107,78 +169,94 @@
           </button>
         </div>
 
-        <!-- TAB 1: EXPENSES TABLE -->
-        <!-- Titles order: 'File / Project' -> 'Spent By' -> 'Category' -> 'Description' -> 'Date' -> 'Amount' -->
+        <!-- TAB 1: EXPENSES TABLE (Unified Table Format) -->
         <div id="content-expenses" style="${state.activeTab === 'expenses' ? 'display:block;' : 'display:none;'}">
-          <div class="card" style="background: var(--color-surface-white, #FFFFFF); border: 1px solid var(--color-border, #E2E8F0); border-radius: var(--radius-md, 8px); overflow: hidden; box-shadow: var(--shadow-xs);">
+          <div class="ut-toolbar">
+            <div class="ut-toolbar-left">
+              <div class="ut-search-wrap">
+                <span class="ut-search-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <input type="text" id="exp-search-input" class="ut-search-input" value="${QrewUI.escapeHtml(state.searchTerm)}" placeholder="Search records across all fields...">
+              </div>
+            </div>
+            <div class="ut-toolbar-right">
+              <span class="ut-count-pill">Showing ${filteredExpenses.length} of ${expenses.length} active records</span>
+              <div class="ut-sort-wrap">
+                <span class="ut-sort-label">Sort by:</span>
+                <select id="exp-sort-select" class="ut-sort-select">
+                  <option value="date_desc" ${state.expSortBy === 'date_desc' ? 'selected' : ''}>Date (Newest)</option>
+                  <option value="date_asc" ${state.expSortBy === 'date_asc' ? 'selected' : ''}>Date (Oldest)</option>
+                  <option value="amount_desc" ${state.expSortBy === 'amount_desc' ? 'selected' : ''}>Amount (High–Low)</option>
+                  <option value="amount_asc" ${state.expSortBy === 'amount_asc' ? 'selected' : ''}>Amount (Low–High)</option>
+                </select>
+              </div>
+              <div class="ut-view-wrap">
+                <button type="button" class="ut-view-btn" id="exp-view-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  View
+                </button>
+                <div class="ut-view-menu" id="exp-view-menu">
+                  ${expCols.map(c => `
+                    <label class="ut-view-option">
+                      <input type="checkbox" class="exp-col-toggle" data-col="${c.key}" ${expVis(c.key) ? 'checked' : ''}>
+                      <span>${c.label}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ut-card">
             ${filteredExpenses.length === 0 ? `
-              <div style="padding: 80px 20px; text-align: center; color: var(--color-text-muted);">
+              <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
                 <p style="font-size: 14px; margin: 0; color: var(--color-text-muted);">No expenses found.</p>
               </div>
             ` : `
-              <div class="table-responsive" style="overflow-x: auto; width: 100%;">
-                <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; min-width: 980px;">
+              <div class="ut-table-wrap">
+                <table class="ut-table">
                   <thead>
-                    <tr style="border-bottom: 1px solid var(--color-border, #E2E8F0); background: var(--color-surface, #F8FAFC); font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--color-text-muted);">
-                      <th style="padding: 12px 16px; width: 21%; text-align: center;">File</th>
-                      <th style="padding: 12px 16px; width: 14%; text-align: center;">Spent By</th>
-                      <th style="padding: 12px 16px; width: 16%; text-align: center;">Category</th>
-                      <th style="padding: 12px 16px; width: 21%; text-align: center;">Description</th>
-                      <th style="padding: 12px 16px; width: 12%; text-align: center;">Date & Time</th>
-                      <th style="padding: 12px 16px; width: 10%; text-align: center;">Amount</th>
-                      <th style="padding: 12px 10px; width: 6%; text-align: center;">Action</th>
+                    <tr>
+                      ${expVis('file') ? `<th style="width: 21%;">File</th>` : ''}
+                      ${expVis('spentBy') ? `<th style="width: 14%;">Spent By</th>` : ''}
+                      ${expVis('category') ? `<th style="width: 16%;">Category</th>` : ''}
+                      ${expVis('description') ? `<th style="width: 21%;">Description</th>` : ''}
+                      ${expVis('date') ? `<th style="width: 12%;">Date & Time</th>` : ''}
+                      ${expVis('amount') ? `<th style="width: 10%;">Amount</th>` : ''}
+                      <th style="width: 6%; text-align: center;">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${filteredExpenses.map(exp => `
-                      <tr style="border-bottom: 1px solid var(--color-border-subtle, #F1F5F9); transition: background 0.15s ease;" onmouseover="this.style.backgroundColor='var(--color-surface)'" onmouseout="this.style.backgroundColor='transparent'">
-                        
-                        <!-- 1. File -->
-                        <td style="padding: 14px 16px; vertical-align: middle; overflow: hidden; text-align: left;">
-                          <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; overflow: hidden;">
-                            <span style="color: var(--panel-accent, var(--color-accent)); flex-shrink: 0;">${QrewUI.getIcon('folder')}</span>
-                            <span style="font-weight: 600; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${QrewUI.escapeHtml(exp.fileProject)}">
-                              ${QrewUI.escapeHtml(exp.fileProject)}
-                            </span>
-                          </div>
-                        </td>
-
-                        <!-- 2. Spent By -->
-                        <td style="padding: 14px 16px; vertical-align: middle; white-space: nowrap; text-align: left;">
-                          <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
-                            <div style="width: 26px; height: 26px; border-radius: 50%; background: var(--color-surface); border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--color-text-primary); flex-shrink: 0;">
-                              ${exp.spentBy ? exp.spentBy.charAt(0).toUpperCase() : 'U'}
-                            </div>
-                            <span style="font-weight: 500; color: var(--color-text-primary);">${QrewUI.escapeHtml(exp.spentBy)}</span>
-                          </div>
-                        </td>
-
-                        <!-- 3. Category -->
-                        <td style="padding: 14px 16px; vertical-align: middle; white-space: nowrap; text-align: left;">
-                          <span class="badge-role office" style="font-size: 11px; padding: 4px 10px; border-radius: 4px; background: var(--color-surface); border: 1px solid var(--color-border); white-space: nowrap; display: inline-block; text-align: left;">
-                            ${QrewUI.escapeHtml(exp.category)}
-                          </span>
-                        </td>
-
-                        <!-- 4. Description -->
-                        <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-secondary); line-height: 1.4; overflow: hidden; text-align: left;">
-                          <div style="overflow: hidden; text-overflow: ellipsis; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: left;" title="${QrewUI.escapeHtml(exp.description)}">
+                      <tr>
+                        ${expVis('file') ? `
+                          <td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(exp.fileProject)}">
+                            <span class="ut-strong">${QrewUI.escapeHtml(exp.fileProject)}</span>
+                          </td>
+                        ` : ''}
+                        ${expVis('spentBy') ? `
+                          <td style="white-space: nowrap;">
+                            <span class="ut-strong">${QrewUI.escapeHtml(exp.spentBy)}</span>
+                          </td>
+                        ` : ''}
+                        ${expVis('category') ? `
+                          <td style="white-space: nowrap;">
+                            <span class="ut-cat-pill">${QrewUI.escapeHtml(exp.category)}</span>
+                          </td>
+                        ` : ''}
+                        ${expVis('description') ? `
+                          <td style="color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(exp.description)}">
                             ${QrewUI.escapeHtml(exp.description)}
-                          </div>
-                        </td>
-
-                        <!-- 5. Date & Time -->
-                        <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-muted); font-size: 12px; white-space: nowrap; text-align: left;">
-                          ${exp.date}
-                        </td>
-
-                        <!-- 6. Amount (Left Aligned) -->
-                        <td style="padding: 14px 16px; vertical-align: middle; text-align: left; font-weight: 700; color: var(--color-text-primary); font-size: 13px; white-space: nowrap;">
-                          ${formatMoney(exp.amount, '$')}
-                        </td>
-
-                        <!-- 7. Action / Delete (Dedicated Column on Right) -->
-                        <td style="padding: 14px 10px; vertical-align: middle; text-align: center;">
+                          </td>
+                        ` : ''}
+                        ${expVis('date') ? `
+                          <td class="ut-date">${formatDisplayDate(exp.date)}</td>
+                        ` : ''}
+                        ${expVis('amount') ? `
+                          <td class="ut-amount">${formatMoney(exp.amount, '$')}</td>
+                        ` : ''}
+                        <td style="text-align: center; padding: 10px;">
                           <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteExpensePrompt('${exp.id}')" title="Delete Expense">
                             ${QrewUI.getIcon('trash')}
                           </button>
@@ -192,83 +270,104 @@
           </div>
         </div>
 
-        <!-- TAB 2: REQUISITIONS TABLE -->
-        <!-- Titles order matching screenshot: 'Requested By' -> 'Amount' -> 'Date' -> 'File / Project' -> 'Status' -> 'Actions' -->
+        <!-- TAB 2: REQUISITIONS TABLE (Unified Table Format) -->
         <div id="content-requisitions" style="${state.activeTab === 'requisitions' ? 'display:block;' : 'display:none;'}">
-          <div class="card" style="background: var(--color-surface-white, #FFFFFF); border: 1px solid var(--color-border, #E2E8F0); border-radius: var(--radius-md, 8px); overflow: hidden; box-shadow: var(--shadow-xs);">
-            ${requisitions.length === 0 ? `
-              <div style="padding: 80px 20px; text-align: center; color: var(--color-text-muted);">
+          <div class="ut-toolbar">
+            <div class="ut-toolbar-left">
+              <div class="ut-search-wrap">
+                <span class="ut-search-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <input type="text" id="req-search-input" class="ut-search-input" value="${QrewUI.escapeHtml(state.reqSearchTerm)}" placeholder="Search records across all fields...">
+              </div>
+            </div>
+            <div class="ut-toolbar-right">
+              <span class="ut-count-pill">Showing ${filteredRequisitions.length} of ${requisitions.length} active records</span>
+              <div class="ut-sort-wrap">
+                <span class="ut-sort-label">Sort by:</span>
+                <select id="req-sort-select" class="ut-sort-select">
+                  <option value="date_desc" ${state.reqSortBy === 'date_desc' ? 'selected' : ''}>Date (Newest)</option>
+                  <option value="date_asc" ${state.reqSortBy === 'date_asc' ? 'selected' : ''}>Date (Oldest)</option>
+                  <option value="amount_desc" ${state.reqSortBy === 'amount_desc' ? 'selected' : ''}>Amount (High–Low)</option>
+                  <option value="amount_asc" ${state.reqSortBy === 'amount_asc' ? 'selected' : ''}>Amount (Low–High)</option>
+                </select>
+              </div>
+              <div class="ut-view-wrap">
+                <button type="button" class="ut-view-btn" id="req-view-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  View
+                </button>
+                <div class="ut-view-menu" id="req-view-menu">
+                  ${reqCols.map(c => `
+                    <label class="ut-view-option">
+                      <input type="checkbox" class="req-col-toggle" data-col="${c.key}" ${reqVis(c.key) ? 'checked' : ''}>
+                      <span>${c.label}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ut-card">
+            ${filteredRequisitions.length === 0 ? `
+              <div style="padding: 64px 20px; text-align: center; color: var(--color-text-muted);">
                 <p style="font-size: 14px; margin: 0; color: var(--color-text-muted);">No requisitions found.</p>
               </div>
             ` : `
-              <div class="table-responsive" style="overflow-x: auto; width: 100%;">
-                <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; min-width: 980px;">
+              <div class="ut-table-wrap">
+                <table class="ut-table">
                   <thead>
-                    <tr style="border-bottom: 1px solid var(--color-border, #E2E8F0); background: var(--color-surface, #F8FAFC); font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--color-text-muted);">
-                      <th style="padding: 12px 16px; width: 24%; text-align: center;">File</th>
-                      <th style="padding: 12px 16px; width: 18%; text-align: center;">Requested BY</th>
-                      <th style="padding: 12px 16px; width: 11%; text-align: center;">Date</th>
-                      <th style="padding: 12px 16px; width: 11%; text-align: center;">Status</th>
-                      <th style="padding: 12px 16px; width: 13%; text-align: center;">Amount</th>
-                      <th style="padding: 12px 16px; width: 23%; text-align: center;">Action</th>
+                    <tr>
+                      ${reqVis('file') ? `<th style="width: 24%;">File</th>` : ''}
+                      ${reqVis('requestedBy') ? `<th style="width: 18%;">Requested BY</th>` : ''}
+                      ${reqVis('date') ? `<th style="width: 12%;">Date</th>` : ''}
+                      ${reqVis('status') ? `<th style="width: 12%;">Status</th>` : ''}
+                      ${reqVis('amount') ? `<th style="width: 13%;">Amount</th>` : ''}
+                      <th style="width: 21%;">Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${requisitions.map(req => `
-                      <tr style="border-bottom: 1px solid var(--color-border-subtle, #F1F5F9); transition: background 0.15s ease;" onmouseover="this.style.backgroundColor='var(--color-surface)'" onmouseout="this.style.backgroundColor='transparent'">
-                        
-                        <!-- 1. File -->
-                        <td style="padding: 14px 16px; vertical-align: middle; overflow: hidden; text-align: left;">
-                          <div style="font-weight: 600; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;" title="${QrewUI.escapeHtml(req.fileProject || 'General Operations')}">
-                            ${QrewUI.escapeHtml(req.fileProject || 'General Operations')}
-                          </div>
-                          <div style="font-size: 11px; color: var(--color-text-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;" title="${QrewUI.escapeHtml(req.purpose || req.category)}">
-                            ${QrewUI.escapeHtml(req.purpose || req.category)}
-                          </div>
-                        </td>
-
-                        <!-- 2. Requested BY -->
-                        <td style="padding: 14px 16px; vertical-align: middle; white-space: nowrap; text-align: left;">
-                          <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
-                            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--color-surface); border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--color-text-primary); flex-shrink: 0;">
-                              ${req.requestedBy ? req.requestedBy.charAt(0).toUpperCase() : 'U'}
+                    ${filteredRequisitions.map(req => `
+                      <tr>
+                        ${reqVis('file') ? `
+                          <td style="overflow: hidden;">
+                            <div class="ut-strong" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${QrewUI.escapeHtml(req.fileProject || 'General Operations')}">
+                              ${QrewUI.escapeHtml(req.fileProject || 'General Operations')}
                             </div>
-                            <div style="text-align: left;">
-                              <div style="font-weight: 600; color: var(--color-text-primary); font-size: 13px;">${QrewUI.escapeHtml(req.requestedBy)}</div>
-                              <div style="font-size: 11px; color: var(--color-text-muted); font-family: monospace;">${QrewUI.escapeHtml(req.requisitionNo)}</div>
+                            <div style="font-size: 11px; color: var(--color-text-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${QrewUI.escapeHtml(req.purpose || req.category)}">
+                              ${QrewUI.escapeHtml(req.purpose || req.category)}
                             </div>
-                          </div>
-                        </td>
-
-                        <!-- 3. Date -->
-                        <td style="padding: 14px 16px; vertical-align: middle; color: var(--color-text-muted); font-size: 12px; white-space: nowrap; text-align: left;">
-                          ${req.date}
-                        </td>
-
-                        <!-- 4. Status -->
-                        <td style="padding: 14px 16px; vertical-align: middle; text-align: left; white-space: nowrap;">
-                          ${getRequisitionBadge(req.status)}
-                        </td>
-
-                        <!-- 5. Amount -->
-                        <td style="padding: 14px 16px; vertical-align: middle; font-weight: 700; color: var(--color-text-primary); font-size: 14px; white-space: nowrap; text-align: left;">
-                          ${formatMoney(req.amount)}
-                          ${req.originalAmount && req.originalAmount !== req.amount ? `
-                            <div style="font-size: 10px; color: var(--color-text-muted); text-decoration: line-through; font-weight: 400; text-align: left;">
-                              orig: ${formatMoney(req.originalAmount)}
-                            </div>
-                          ` : ''}
-                        </td>
-
-                        <!-- 6. Action ('Approve' & 'Reject' -> 'Mark Disbursed' -> 'Disbursed' / 'Rejected') -->
-                        <td style="padding: 14px 16px; vertical-align: middle; text-align: left; white-space: nowrap;">
+                          </td>
+                        ` : ''}
+                        ${reqVis('requestedBy') ? `
+                          <td style="white-space: nowrap;">
+                            <div class="ut-strong">${QrewUI.escapeHtml(req.requestedBy)}</div>
+                            <div style="margin-top: 2px;"><span class="ut-id-pill" style="padding: 2px 7px; font-size: 10.5px;">${QrewUI.escapeHtml(req.requisitionNo)}</span></div>
+                          </td>
+                        ` : ''}
+                        ${reqVis('date') ? `
+                          <td class="ut-date">${formatDisplayDate(req.date)}</td>
+                        ` : ''}
+                        ${reqVis('status') ? `
+                          <td style="white-space: nowrap;">${getRequisitionBadge(req.status)}</td>
+                        ` : ''}
+                        ${reqVis('amount') ? `
+                          <td class="ut-amount">
+                            ${formatMoney(req.amount)}
+                            ${req.originalAmount && req.originalAmount !== req.amount ? `
+                              <div style="font-size: 10px; color: var(--color-text-muted); text-decoration: line-through; font-weight: 400;">
+                                orig: ${formatMoney(req.originalAmount)}
+                              </div>
+                            ` : ''}
+                          </td>
+                        ` : ''}
+                        <td style="white-space: nowrap;">
                           <div style="display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;">
                             ${req.status === 'Pending' ? `
-                              <!-- Button 1: Approve (sets status to Approved; money not added to wallet until Mark Disbursed) -->
                               <button class="btn" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directAcceptRequisition('${req.id}')" title="Approve Requisition">
                                 Approve
                               </button>
-                              <!-- Button 2: Direct Reject -->
                               <button class="btn btn-danger-light" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directRejectRequisition('${req.id}')" title="Reject Requisition">
                                 Reject
                               </button>
@@ -381,6 +480,68 @@
     if (requestFundsBtn) {
       requestFundsBtn.onclick = () => openRequestFundsModal();
     }
+
+    // Expenses unified toolbar handlers
+    const expSearch = document.getElementById('exp-search-input');
+    if (expSearch) {
+      expSearch.oninput = (e) => {
+        state.searchTerm = e.target.value;
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+        const el = document.getElementById('exp-search-input');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      };
+    }
+    const expSort = document.getElementById('exp-sort-select');
+    if (expSort) {
+      expSort.onchange = (e) => {
+        state.expSortBy = e.target.value;
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+      };
+    }
+    const expViewBtn = document.getElementById('exp-view-btn');
+    const expViewMenu = document.getElementById('exp-view-menu');
+    if (expViewBtn && expViewMenu) {
+      expViewBtn.onclick = (e) => { e.stopPropagation(); expViewMenu.classList.toggle('open'); };
+      document.addEventListener('click', () => expViewMenu.classList.remove('open'), { once: true });
+      expViewMenu.onclick = (e) => e.stopPropagation();
+    }
+    document.querySelectorAll('.exp-col-toggle').forEach(cb => {
+      cb.onchange = () => {
+        state.expHiddenCols[cb.dataset.col] = !cb.checked;
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+      };
+    });
+
+    // Requisitions unified toolbar handlers
+    const reqSearch = document.getElementById('req-search-input');
+    if (reqSearch) {
+      reqSearch.oninput = (e) => {
+        state.reqSearchTerm = e.target.value;
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+        const el = document.getElementById('req-search-input');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      };
+    }
+    const reqSort = document.getElementById('req-sort-select');
+    if (reqSort) {
+      reqSort.onchange = (e) => {
+        state.reqSortBy = e.target.value;
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+      };
+    }
+    const reqViewBtn = document.getElementById('req-view-btn');
+    const reqViewMenu = document.getElementById('req-view-menu');
+    if (reqViewBtn && reqViewMenu) {
+      reqViewBtn.onclick = (e) => { e.stopPropagation(); reqViewMenu.classList.toggle('open'); };
+      document.addEventListener('click', () => reqViewMenu.classList.remove('open'), { once: true });
+      reqViewMenu.onclick = (e) => e.stopPropagation();
+    }
+    document.querySelectorAll('.req-col-toggle').forEach(cb => {
+      cb.onchange = () => {
+        state.reqHiddenCols[cb.dataset.col] = !cb.checked;
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+      };
+    });
   };
 
   /**
