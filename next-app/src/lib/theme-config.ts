@@ -379,6 +379,15 @@ export const QREW_DEFAULT_RULES: ThemeRule[] = [
     mode: "inherit",
     enabled: true,
   },
+  {
+    id: "qrew-ws-ui-components",
+    label: "UI Components",
+    matchType: "workspace",
+    pattern: "ui-components",
+    presetId: "qrew-office-teal",
+    mode: "inherit",
+    enabled: true,
+  },
 ];
 
 export const QREW_THEME_PROFILES: UserThemeEntitlement[] = [

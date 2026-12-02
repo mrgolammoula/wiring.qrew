@@ -1,6 +1,6 @@
-
 /* App Shell Base Typography & Body Metrics (reset handled in src/theme/styles/reset.css @layer base) */
 @layer base {
+
   html,
   body {
     height: 100%;
@@ -392,7 +392,7 @@ html[data-sidebar-collapsed="true"] .sidebar .brand-wrapper {
 .sidebar.collapsed .nav-section-title,
 .sidebar.collapsed .nav-label,
 .sidebar.collapsed .system-status span,
-.sidebar.collapsed .sidebar-footer > div:last-child,
+.sidebar.collapsed .sidebar-footer>div:last-child,
 .sidebar.collapsed .sidebar-context-picker,
 .sidebar.collapsed .sidebar-toggle-btn,
 .sidebar.collapsed .footer-action-label,
@@ -401,7 +401,7 @@ html[data-sidebar-collapsed="true"] .sidebar .brand-info,
 html[data-sidebar-collapsed="true"] .sidebar .nav-section-title,
 html[data-sidebar-collapsed="true"] .sidebar .nav-label,
 html[data-sidebar-collapsed="true"] .sidebar .system-status span,
-html[data-sidebar-collapsed="true"] .sidebar .sidebar-footer > div:last-child,
+html[data-sidebar-collapsed="true"] .sidebar .sidebar-footer>div:last-child,
 html[data-sidebar-collapsed="true"] .sidebar .sidebar-context-picker,
 html[data-sidebar-collapsed="true"] .sidebar .sidebar-toggle-btn,
 html[data-sidebar-collapsed="true"] .sidebar .footer-action-label,
@@ -538,6 +538,7 @@ html[data-sidebar-collapsed="true"] .sidebar .footer-action-link:hover {
     opacity: 0;
     transform: translate(-4px, -50%);
   }
+
   to {
     opacity: 1;
     transform: translate(0, -50%);
@@ -557,8 +558,8 @@ html[data-sidebar-collapsed="true"] .sidebar .footer-action-link:hover {
   min-height: 100vh;
 }
 
-.sidebar.collapsed ~ .main-wrapper,
-html[data-sidebar-collapsed="true"] .sidebar ~ .main-wrapper {
+.sidebar.collapsed~.main-wrapper,
+html[data-sidebar-collapsed="true"] .sidebar~.main-wrapper {
   margin-left: var(--sidebar-collapsed-width);
 }
 
@@ -798,13 +799,15 @@ html[data-mode="dark"] .ws-tab-indicator.tenant {
 
 .ws-tab-indicator.office,
 .ws-tab-indicator.department,
-.ws-tab-indicator.member {
+.ws-tab-indicator.member,
+.ws-tab-indicator.ui-components {
   background-color: #0F766E;
 }
 
 html[data-mode="dark"] .ws-tab-indicator.office,
 html[data-mode="dark"] .ws-tab-indicator.department,
-html[data-mode="dark"] .ws-tab-indicator.member {
+html[data-mode="dark"] .ws-tab-indicator.member,
+html[data-mode="dark"] .ws-tab-indicator.ui-components {
   background-color: #2DD4BF;
 }
 
@@ -1004,7 +1007,7 @@ html[data-mode="dark"] .theme-toggle-icon-moon {
 }
 
 .user-profile-trigger .user-meta,
-.user-profile-trigger > svg {
+.user-profile-trigger>svg {
   display: none !important;
 }
 
@@ -1074,8 +1077,15 @@ html[data-mode="dark"] .theme-toggle-icon-moon {
 }
 
 @keyframes dropdownIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .dropdown-header {
@@ -1274,6 +1284,7 @@ html[data-mode="dark"] .theme-toggle-icon-moon {
   .topbar {
     padding: 0 16px;
   }
+
   .content-area {
     padding: 20px 18px;
   }
@@ -1315,7 +1326,7 @@ html[data-mode="dark"] .theme-toggle-icon-moon {
   .sidebar.collapsed .nav-section-title,
   .sidebar.collapsed .nav-label,
   .sidebar.collapsed .system-status span,
-  .sidebar.collapsed .sidebar-footer > div:last-child {
+  .sidebar.collapsed .sidebar-footer>div:last-child {
     display: flex !important;
   }
 
@@ -1464,17 +1475,19 @@ body.density-compact .data-table th,
 body.density-compact .data-table td {
   padding: 6px 12px;
 }
+
 body.density-compact .nav-item {
   padding: 6px 10px;
   min-height: 34px;
 }
+
 body.density-compact .form-input,
 body.density-compact .form-select {
   padding: 6px 10px;
   font-size: 13px;
   min-height: 32px;
 }
+
 body.density-compact .btn {
   padding: 6px 12px;
 }
-

@@ -56,6 +56,15 @@
       hoverAccent: '#FFEDD5',
       darkLightAccent: 'rgba(251, 146, 60, 0.18)',
       darkHoverAccent: 'rgba(251, 146, 60, 0.30)'
+    },
+    'ui-components': {
+      name: 'UI Components',
+      primaryAccent: '#0F766E',
+      darkAccent: '#2DD4BF',
+      lightAccent: '#F0FDFA',
+      hoverAccent: '#CCFBF1',
+      darkLightAccent: 'rgba(45, 212, 191, 0.18)',
+      darkHoverAccent: 'rgba(45, 212, 191, 0.30)'
     }
   };
 
@@ -175,7 +184,7 @@
     applyPanelTheme(workspace) {
       const theme = PANEL_THEMES[workspace] || PANEL_THEMES['platform'];
       document.body.setAttribute('data-workspace', workspace);
-      document.body.classList.remove('ws-platform', 'ws-super-admin', 'ws-tenant', 'ws-office', 'ws-office-admin', 'ws-office-config');
+      document.body.classList.remove('ws-platform', 'ws-super-admin', 'ws-tenant', 'ws-office', 'ws-office-admin', 'ws-office-config', 'ws-ui-components');
       document.body.classList.add(`ws-${workspace}`);
 
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
