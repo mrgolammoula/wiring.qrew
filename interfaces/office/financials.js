@@ -34,8 +34,8 @@
     const s = (status || 'Pending').toLowerCase();
     if (s === 'disbursed') {
       return `<span class="badge badge-active" style="color:var(--color-success);font-weight:700;"><span class="badge-dot"></span>Disbursed</span>`;
-    } else if (s === 'accepted' || s === 'approved') {
-      return `<span class="badge badge-active"><span class="badge-dot"></span>Accepted</span>`;
+    } else if (s === 'approved' || s === 'accepted') {
+      return `<span class="badge badge-active"><span class="badge-dot"></span>Approved</span>`;
     } else if (s === 'pending') {
       return `<span class="badge badge-pending"><span class="badge-dot"></span>Pending</span>`;
     } else if (s === 'rejected') {
@@ -245,14 +245,9 @@
                           ${req.date}
                         </td>
 
-                        <!-- 4. Status (Shows Disburse button once Accepted) -->
+                        <!-- 4. Status -->
                         <td style="padding: 14px 16px; vertical-align: middle; text-align: left; white-space: nowrap;">
-                          ${(req.status === 'Accepted' || req.status === 'Approved') ? `
-                            <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 5px 12px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap; cursor: pointer;" onclick="Qrew.views.office.openActionDisburseModal('${req.id}')" title="Disburse Funds to Staff Wallet">
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-                              Disburse
-                            </button>
-                          ` : getRequisitionBadge(req.status)}
+                          ${getRequisitionBadge(req.status)}
                         </td>
 
                         <!-- 5. Amount -->
@@ -265,31 +260,30 @@
                           ` : ''}
                         </td>
 
-                        <!-- 6. Action ('Accept' & 'Reject') -->
+                        <!-- 6. Action ('Approve' & 'Reject' -> 'Mark Disbursed' -> 'Disbursed' / 'Rejected') -->
                         <td style="padding: 14px 16px; vertical-align: middle; text-align: left; white-space: nowrap;">
                           <div style="display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;">
                             ${req.status === 'Pending' ? `
-                              <!-- Button 1: Accept (moves Status to Disburse button; money not added yet) -->
-                              <button class="btn" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directAcceptRequisition('${req.id}')" title="Accept Requisition">
-                                Accept
+                              <!-- Button 1: Approve (sets status to Approved; money not added to wallet until Mark Disbursed) -->
+                              <button class="btn" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directAcceptRequisition('${req.id}')" title="Approve Requisition">
+                                Approve
                               </button>
                               <!-- Button 2: Direct Reject -->
                               <button class="btn btn-danger-light" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directRejectRequisition('${req.id}')" title="Reject Requisition">
                                 Reject
                               </button>
-                            ` : (req.status === 'Accepted' || req.status === 'Approved') ? `
-                              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; font-weight: 600; color: #059669; opacity: 0.85; cursor: default; white-space: nowrap;" disabled>
-                                Accepted
+                            ` : (req.status === 'Approved' || req.status === 'Accepted') ? `
+                              <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap; cursor: pointer;" onclick="Qrew.views.office.openActionDisburseModal('${req.id}')" title="Mark Disbursed and Credit Staff Wallet">
+                                Mark Disbursed
                               </button>
                             ` : req.status === 'Disbursed' ? `
-                              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; color: var(--color-success, #059669); font-weight: 600; cursor: default; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;" disabled>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                Accepted
-                              </button>
+                              <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500; white-space: nowrap;">
+                                Disbursed
+                              </span>
                             ` : req.status === 'Rejected' ? `
-                              <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 11px; color: var(--color-danger, #DC2626); font-weight: 600; cursor: default; white-space: nowrap;" disabled>
+                              <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500; white-space: nowrap;">
                                 Rejected
-                              </button>
+                              </span>
                             ` : ''}
                           </div>
                         </td>
@@ -390,15 +384,15 @@
   };
 
   /**
-   * Action Section 1: Direct "Accept" (no modal; funds are NOT added to wallet until Disbursed)
+   * Action Section 1: Direct "Approve" (no modal; funds are NOT added to wallet until Mark Disbursed)
    */
   Qrew.views.office.directAcceptRequisition = (reqId) => {
     const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
     const req = requisitions.find(r => r.id === reqId);
     if (!req) return;
 
-    QrewStore.updateOfficeRequisitionStatus(req.id, 'Accepted');
-    QrewUI.showToast(`Requisition ${req.requisitionNo} accepted. Click Disburse to release funds to ${req.requestedBy}'s wallet.`, 'info');
+    QrewStore.updateOfficeRequisitionStatus(req.id, 'Approved');
+    QrewUI.showToast(`Requisition ${req.requisitionNo} approved. Click "Mark Disbursed" to release funds to ${req.requestedBy}'s wallet.`, 'info');
     state.activeTab = 'requisitions';
     Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
   };
