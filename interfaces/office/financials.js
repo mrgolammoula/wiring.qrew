@@ -273,7 +273,7 @@
                                 Reject
                               </button>
                             ` : (req.status === 'Approved' || req.status === 'Accepted') ? `
-                              <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap; cursor: pointer;" onclick="Qrew.views.office.openActionDisburseModal('${req.id}')" title="Disburse Funds and Credit Staff Wallet">
+                              <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap; cursor: pointer;" onclick="Qrew.views.office.directDisburseRequisition('${req.id}')" title="Disburse Funds and Credit Staff Wallet">
                                 Disbursed
                               </button>
                             ` : req.status === 'Disbursed' ? `
@@ -412,8 +412,25 @@
   };
 
   /**
-   * Status Action: "Disburse" Modal
-   * Finalizes disbursement and adds the approved amount to the staff/user's wallet.
+   * Direct "Disbursed" Action (no modal)
+   * Finalizes disbursement immediately and adds the approved amount to the staff/user's wallet.
+   */
+  Qrew.views.office.directDisburseRequisition = (reqId) => {
+    const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
+    const req = requisitions.find(r => r.id === reqId);
+    if (!req) return;
+
+    const wallets = QrewStore.getOfficeWallets(state.currentOfficeId);
+    const selectedWalletName = req.wallet || (wallets.length ? wallets[0].name : 'Operations Petty Cash');
+
+    QrewStore.disburseOfficeRequisition(req.id, req.amount, selectedWalletName, 'Authorized for immediate disbursement.');
+    QrewUI.showToast(`Disbursed $${Number(req.amount || 0).toLocaleString()} — added to ${req.requestedBy}'s wallet.`, 'success');
+    state.activeTab = 'requisitions';
+    Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+  };
+
+  /**
+   * Status Action: "Disburse" Modal (retained for optional override use)
    */
   Qrew.views.office.openActionDisburseModal = (reqId) => {
     const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
