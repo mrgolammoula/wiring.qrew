@@ -90,6 +90,9 @@
           }
           return Qrew.renderBlankTitledPage('Clients');
         case 'files':
+          if (Qrew.views.office && Qrew.views.office.renderFiles) {
+            return Qrew.views.office.renderFiles(Qrew.state.currentOfficeId, Qrew.state.currentTenantId);
+          }
           return Qrew.renderBlankTitledPage('Files');
         case 'financials':
           if (Qrew.views.office && Qrew.views.office.renderFinancials) {
