@@ -23,6 +23,9 @@
     reqHiddenCols: {},
     expColFilters: {},
     reqColFilters: {},
+    expStatusFilter: 'active',
+    reqStatusFilter: 'active',
+    walletStatusFilter: 'active',
     editingAmountReqId: null,
     currentOfficeId: null,
     currentTenantId: null
@@ -113,9 +116,14 @@
     { key: 'action', label: 'Action' }
   ];
 
+  const getExpenseStatusPool = (expenses) => {
+    const isArchived = state.expStatusFilter === 'archived';
+    return expenses.filter(exp => isArchived ? !!exp.archived : !exp.archived);
+  };
+
   const getFilteredExpenses = (expenses) => {
     const q = (state.searchTerm || '').trim().toLowerCase();
-    return expenses
+    return getExpenseStatusPool(expenses)
       .filter(exp => {
         const amtStr = formatMoney(exp.amount, '$');
         const dispDate = formatDisplayDate(exp.date);
@@ -153,9 +161,16 @@
       });
   };
 
+  const getRequisitionStatusPool = (requisitions) => {
+    const isArchived = state.reqStatusFilter === 'archived';
+    return requisitions.filter(req => isArchived
+      ? (!!req.archived || req.status === 'Rejected')
+      : (!req.archived && req.status !== 'Rejected'));
+  };
+
   const getFilteredRequisitions = (requisitions) => {
     const q = (state.reqSearchTerm || '').trim().toLowerCase();
-    return requisitions
+    return getRequisitionStatusPool(requisitions)
       .filter(req => {
         const amtStr = formatMoney(req.amount, '$');
         const dispDate = formatDisplayDate(req.date);
@@ -382,6 +397,8 @@
     const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
     const wallets = QrewStore.getOfficeWallets(state.currentOfficeId);
 
+    const expStatusPool = getExpenseStatusPool(expenses);
+    const reqStatusPool = getRequisitionStatusPool(requisitions);
     const filteredExpenses = getFilteredExpenses(expenses);
     const filteredRequisitions = getFilteredRequisitions(requisitions);
 
@@ -402,29 +419,32 @@
             </p>
           </div>
 
-          <!-- Top-right Action Buttons -->
-          <div class="header-actions" style="display: flex; align-items: center; gap: 12px;">
-            <button class="btn btn-secondary" id="btn-request-funds" style="padding: 8px 16px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+          <!-- Top-right Action Buttons + View Tabs (One Line) -->
+          <div class="header-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;">
+            <div class="ut-tabs" style="margin: 0;">
+              <button class="ut-tab ${state.activeTab === 'expenses' ? 'active' : ''}" id="tab-expenses">Expenses</button>
+              <button class="ut-tab ${state.activeTab === 'requisitions' ? 'active' : ''}" id="tab-requisitions">Requisitions</button>
+              <button class="ut-tab ${state.activeTab === 'wallets' ? 'active' : ''}" id="tab-wallets">Wallets</button>
+            </div>
+            <button class="btn btn-secondary" id="btn-request-funds" style="padding: 8px 16px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Request Funds
             </button>
-            <button class="btn" id="btn-log-expense" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-xs);">
+            <button class="btn" id="btn-log-expense" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-xs); white-space: nowrap;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Log Expense
             </button>
           </div>
         </div>
 
-        <!-- Single-Line Unified Toolbar: Tabs + Search + Count + Sort + View -->
+        <!-- Single-Line Unified Toolbar: Status Pills + Search + Count + Sort + View -->
         <div class="ut-toolbar">
           <div class="ut-toolbar-left">
-            <div class="ut-tabs">
-              <button class="ut-tab ${state.activeTab === 'expenses' ? 'active' : ''}" id="tab-expenses">Expenses</button>
-              <button class="ut-tab ${state.activeTab === 'requisitions' ? 'active' : ''}" id="tab-requisitions">Requisitions</button>
-              <button class="ut-tab ${state.activeTab === 'wallets' ? 'active' : ''}" id="tab-wallets">Wallets</button>
-            </div>
-
             ${state.activeTab === 'expenses' ? `
+              <div class="ut-tabs">
+                <button type="button" class="ut-tab exp-status-pill ${state.expStatusFilter === 'active' ? 'active' : ''}" data-status="active">Active</button>
+                <button type="button" class="ut-tab exp-status-pill ${state.expStatusFilter === 'archived' ? 'active' : ''}" data-status="archived">Archived</button>
+              </div>
               <div class="ut-search-wrap">
                 <span class="ut-search-icon">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -432,18 +452,27 @@
                 <input type="text" id="exp-search-input" class="ut-search-input" value="${QrewUI.escapeHtml(state.searchTerm)}" placeholder="Search records across all fields...">
               </div>
             ` : state.activeTab === 'requisitions' ? `
+              <div class="ut-tabs">
+                <button type="button" class="ut-tab req-status-pill ${state.reqStatusFilter === 'active' ? 'active' : ''}" data-status="active">Active</button>
+                <button type="button" class="ut-tab req-status-pill ${state.reqStatusFilter === 'archived' ? 'active' : ''}" data-status="archived">Archived</button>
+              </div>
               <div class="ut-search-wrap">
                 <span class="ut-search-icon">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </span>
                 <input type="text" id="req-search-input" class="ut-search-input" value="${QrewUI.escapeHtml(state.reqSearchTerm)}" placeholder="Search records across all fields...">
               </div>
-            ` : ''}
+            ` : `
+              <div class="ut-tabs">
+                <button type="button" class="ut-tab wallet-status-pill ${state.walletStatusFilter === 'active' ? 'active' : ''}" data-status="active">Active</button>
+                <button type="button" class="ut-tab wallet-status-pill ${state.walletStatusFilter === 'on_leave' ? 'active' : ''}" data-status="on_leave">On Leave</button>
+              </div>
+            `}
           </div>
 
           ${state.activeTab === 'expenses' ? `
             <div class="ut-toolbar-right">
-              <span class="ut-count-pill" id="exp-count-pill">Showing ${filteredExpenses.length} of ${expenses.length} active records</span>
+              <span class="ut-count-pill" id="exp-count-pill">Showing ${filteredExpenses.length} of ${expStatusPool.length} ${state.expStatusFilter === 'archived' ? 'archived' : 'active'} records</span>
               <div class="ut-sort-wrap">
                 <span class="ut-sort-label">Sort by:</span>
                 <div class="ut-dropdown-wrap">
@@ -478,7 +507,7 @@
             </div>
           ` : state.activeTab === 'requisitions' ? `
             <div class="ut-toolbar-right">
-              <span class="ut-count-pill" id="req-count-pill">Showing ${filteredRequisitions.length} of ${requisitions.length} active records</span>
+              <span class="ut-count-pill" id="req-count-pill">Showing ${filteredRequisitions.length} of ${reqStatusPool.length} ${state.reqStatusFilter === 'archived' ? 'archived' : 'active'} records</span>
               <div class="ut-sort-wrap">
                 <span class="ut-sort-label">Sort by:</span>
                 <div class="ut-dropdown-wrap">
@@ -542,7 +571,7 @@
             const orgRows = [];
             const seenNames = new Set();
 
-            const pushMember = (name, email, role) => {
+            const pushMember = (name, email, role, status) => {
               const key = (name || '').trim().toLowerCase();
               if (!key || seenNames.has(key)) return;
               seenNames.add(key);
@@ -551,15 +580,18 @@
                 name,
                 email: email || '',
                 role: role || 'Staff',
+                status: status || 'Active',
                 balance: w ? Number(w.balance || 0) : 0
               });
             };
 
-            pushMember(currentUser.name, currentUser.email, currentUser.platformRole === 'Platform Owner' ? 'Owner' : (currentUser.platformRole || 'Owner'));
+            pushMember(currentUser.name, currentUser.email, currentUser.platformRole === 'Platform Owner' ? 'Owner' : (currentUser.platformRole || 'Owner'), 'Active');
             officeStaff.forEach(s => {
               const u = s.user || {};
-              pushMember(u.name || 'Staff Member', u.email || '', s.officeRole || 'Office Staff');
+              pushMember(u.name || 'Staff Member', u.email || '', s.officeRole || 'Office Staff', s.status || 'Active');
             });
+
+            const filteredOrgRows = orgRows.filter(r => state.walletStatusFilter === 'on_leave' ? r.status !== 'Active' : r.status === 'Active');
 
             return `
               <!-- Top Card: My Wallet Balance + Right-Side History Button -->
@@ -597,7 +629,13 @@
                       </tr>
                     </thead>
                     <tbody>
-                      ${orgRows.map(row => `
+                      ${filteredOrgRows.length === 0 ? `
+                        <tr>
+                          <td colspan="3" style="text-align: center; padding: 32px 16px; color: var(--color-text-muted, #64748B); font-size: 13.5px;">
+                            No ${state.walletStatusFilter === 'on_leave' ? 'on-leave' : 'active'} staff members found.
+                          </td>
+                        </tr>
+                      ` : filteredOrgRows.map(row => `
                         <tr style="cursor: pointer;" onclick="Qrew.views.office.openWalletHistoryModal('${QrewUI.escapeHtml(row.name)}', '${QrewUI.escapeHtml(row.role)}', '${QrewUI.escapeHtml(row.email)}')" title="Click to view ${QrewUI.escapeHtml(row.name)}'s wallet history">
                           <td>
                             <div class="ut-strong" style="font-size: 13.5px;">${QrewUI.escapeHtml(row.name)}</div>
@@ -654,6 +692,26 @@
       };
     }
 
+    // Status filter pills (Active / Archived for Expenses & Requisitions, Active / On Leave for Wallets)
+    document.querySelectorAll('.exp-status-pill').forEach(btn => {
+      btn.onclick = () => {
+        state.expStatusFilter = btn.dataset.status || 'active';
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+      };
+    });
+    document.querySelectorAll('.req-status-pill').forEach(btn => {
+      btn.onclick = () => {
+        state.reqStatusFilter = btn.dataset.status || 'active';
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+      };
+    });
+    document.querySelectorAll('.wallet-status-pill').forEach(btn => {
+      btn.onclick = () => {
+        state.walletStatusFilter = btn.dataset.status || 'active';
+        Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
+      };
+    });
+
     // Top action buttons
     const logExpenseBtn = document.getElementById('btn-log-expense');
     if (logExpenseBtn) {
@@ -673,12 +731,13 @@
 
     const refreshExpensesTable = (focusCol = null, caretPos = null) => {
       const expenses = QrewStore.getOfficeExpenses(state.currentOfficeId);
+      const expPool = getExpenseStatusPool(expenses);
       const filtered = getFilteredExpenses(expenses);
       const card = document.getElementById('expenses-table-card');
       const pill = document.getElementById('exp-count-pill');
       const resetWrap = document.getElementById('exp-reset-bar-wrap');
       if (card) card.innerHTML = renderExpensesTableInner(filtered);
-      if (pill) pill.textContent = `Showing ${filtered.length} of ${expenses.length} active records`;
+      if (pill) pill.textContent = `Showing ${filtered.length} of ${expPool.length} ${state.expStatusFilter === 'archived' ? 'archived' : 'active'} records`;
       if (resetWrap) {
         resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(state.expColFilters, state.searchTerm, 'exp');
         bindResetBtn('exp', () => {
@@ -701,12 +760,13 @@
 
     const refreshRequisitionsTable = (focusCol = null, caretPos = null) => {
       const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId);
+      const reqPool = getRequisitionStatusPool(requisitions);
       const filtered = getFilteredRequisitions(requisitions);
       const card = document.getElementById('requisitions-table-card');
       const pill = document.getElementById('req-count-pill');
       const resetWrap = document.getElementById('req-reset-bar-wrap');
       if (card) card.innerHTML = renderRequisitionsTableInner(filtered);
-      if (pill) pill.textContent = `Showing ${filtered.length} of ${requisitions.length} active records`;
+      if (pill) pill.textContent = `Showing ${filtered.length} of ${reqPool.length} ${state.reqStatusFilter === 'archived' ? 'archived' : 'active'} records`;
       if (resetWrap) {
         resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(state.reqColFilters, state.reqSearchTerm, 'req');
         bindResetBtn('req', () => {
