@@ -530,44 +530,93 @@
           </div>
         </div>
 
-        <!-- TAB 3: WALLETS -->
+        <!-- TAB 3: WALLETS (Reference Structure: My Wallet Balance + History button, Organization Wallets table with clickable rows) -->
         <div id="content-wallets" style="${state.activeTab === 'wallets' ? 'display:block;' : 'display:none;'}">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
-            ${wallets.map(w => {
-              const percent = w.monthlyLimit > 0 ? Math.min(100, Math.round((w.spentThisMonth / w.monthlyLimit) * 100)) : 0;
-              return `
-                <div class="card" style="background: var(--color-surface-white, #FFFFFF); border: 1px solid var(--color-border, #E2E8F0); border-radius: var(--radius-md, 8px); padding: 20px; box-shadow: var(--shadow-xs);">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <div style="font-weight: 700; font-size: 15px; color: var(--color-text-primary);">${QrewUI.escapeHtml(w.name)}</div>
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: ${w.color}15; color: ${w.color}; display: flex; align-items: center; justify-content: center;">
-                      ${QrewUI.getIcon(w.icon || 'dollar')}
-                    </div>
-                  </div>
+          ${(() => {
+            const currentUser = QrewStore.getCurrentUser() || { name: 'Sakib', email: 'sakib@qrew.io', platformRole: 'Owner' };
+            const myWallet = QrewStore.getUserWallet(state.currentOfficeId, currentUser.name);
+            const myBalance = myWallet ? Number(myWallet.balance || 0) : 0;
 
-                  <div style="margin-bottom: 16px;">
-                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-muted); font-weight: 600;">Available Balance</span>
-                    <div style="font-size: 26px; font-weight: 800; color: var(--color-text-primary); margin-top: 2px;">
-                      ${formatMoney(w.balance)}
-                    </div>
-                  </div>
+            // Build organization wallet rows: current user first + all office staff (deduplicated)
+            const officeStaff = QrewStore.getOfficeStaff(state.currentOfficeId) || [];
+            const orgRows = [];
+            const seenNames = new Set();
 
-                  <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 14px; margin-bottom: 14px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
-                      <span style="color: var(--color-text-muted);">Monthly Spent</span>
-                      <span style="font-weight: 600;">${formatMoney(w.spentThisMonth)} / ${formatMoney(w.monthlyLimit)}</span>
-                    </div>
-                    <div style="width: 100%; height: 6px; background: var(--color-border); border-radius: 3px; overflow: hidden;">
-                      <div style="width: ${percent}%; height: 100%; background: ${w.color}; border-radius: 3px;"></div>
-                    </div>
-                  </div>
+            const pushMember = (name, email, role) => {
+              const key = (name || '').trim().toLowerCase();
+              if (!key || seenNames.has(key)) return;
+              seenNames.add(key);
+              const w = QrewStore.getUserWallet(state.currentOfficeId, name);
+              orgRows.push({
+                name,
+                email: email || '',
+                role: role || 'Staff',
+                balance: w ? Number(w.balance || 0) : 0
+              });
+            };
 
-                  <button class="btn btn-secondary" style="width: 100%; font-size: 12px; padding: 7px 12px;" onclick="Qrew.views.office.topUpWalletPrompt('${w.id}', '${QrewUI.escapeHtml(w.name)}')">
-                    ${QrewUI.getIcon('plus')} Top Up Balance
-                  </button>
+            pushMember(currentUser.name, currentUser.email, currentUser.platformRole === 'Platform Owner' ? 'Owner' : (currentUser.platformRole || 'Owner'));
+            officeStaff.forEach(s => {
+              const u = s.user || {};
+              pushMember(u.name || 'Staff Member', u.email || '', s.officeRole || 'Office Staff');
+            });
+
+            return `
+              <!-- Top Card: My Wallet Balance + Right-Side History Button -->
+              <div style="background: var(--color-surface-white, #FFFFFF); border: 1px solid var(--color-border, #E2E8F0); border-radius: 12px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); margin-bottom: 24px;">
+                <div>
+                  <div style="font-size: 13px; color: var(--color-text-muted, #64748B); font-weight: 500; margin-bottom: 6px;">
+                    My Wallet Balance
+                  </div>
+                  <div style="font-size: 32px; font-weight: 800; color: var(--color-text-primary, #0F172A); letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 6px;">
+                    ${formatMoney(myBalance)}
+                  </div>
+                  <div style="font-size: 12.5px; color: var(--color-text-muted, #64748B);">
+                    Funds available for office expenses.
+                  </div>
                 </div>
-              `;
-            }).join('')}
-          </div>
+                <button type="button" class="btn btn-secondary" onclick="Qrew.views.office.openWalletHistoryModal('${QrewUI.escapeHtml(currentUser.name)}', '${QrewUI.escapeHtml(currentUser.platformRole === 'Platform Owner' ? 'Owner' : (currentUser.platformRole || 'Owner'))}', '${QrewUI.escapeHtml(currentUser.email || '')}')" style="padding: 8px 16px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; border-radius: 8px; cursor: pointer;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  History
+                </button>
+              </div>
+
+              <!-- Bottom Section: Organization Wallets -->
+              <h2 style="font-size: 16px; font-weight: 700; color: var(--color-text-primary, #0F172A); margin: 0 0 12px 0;">
+                Organization Wallets
+              </h2>
+
+              <div class="ut-card">
+                <div class="ut-table-wrap">
+                  <table class="ut-table" style="min-width: 640px;">
+                    <thead>
+                      <tr>
+                        <th style="width: 45%;">Staff Member</th>
+                        <th style="width: 30%;">Role</th>
+                        <th style="width: 25%; text-align: right;">Wallet Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${orgRows.map(row => `
+                        <tr style="cursor: pointer;" onclick="Qrew.views.office.openWalletHistoryModal('${QrewUI.escapeHtml(row.name)}', '${QrewUI.escapeHtml(row.role)}', '${QrewUI.escapeHtml(row.email)}')" title="Click to view ${QrewUI.escapeHtml(row.name)}'s wallet history">
+                          <td>
+                            <div class="ut-strong" style="font-size: 13.5px;">${QrewUI.escapeHtml(row.name)}</div>
+                            <div style="font-size: 12px; color: var(--color-text-muted, #64748B); margin-top: 2px;">${QrewUI.escapeHtml(row.email)}</div>
+                          </td>
+                          <td style="color: var(--color-text-secondary, #334155); font-weight: 500;">
+                            ${QrewUI.escapeHtml(row.role)}
+                          </td>
+                          <td class="ut-amount" style="text-align: right; font-size: 13.5px;">
+                            ${formatMoney(row.balance)}
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          })()}
         </div>
 
       </div>
@@ -1492,6 +1541,102 @@
         QrewUI.showToast('Expense record deleted.', 'info');
         Qrew.views.office.renderFinancials(state.currentOfficeId, state.currentTenantId);
       }
+    });
+  };
+
+  /**
+   * Modal: Staff Wallet History (opens from My Wallet History button or clicking any Organization Wallets row)
+   */
+  Qrew.views.office.openWalletHistoryModal = (staffName, staffRole = '', staffEmail = '') => {
+    const target = (staffName || '').trim().toLowerCase();
+    const wallet = QrewStore.getUserWallet(state.currentOfficeId, staffName);
+    const balance = wallet ? Number(wallet.balance || 0) : 0;
+
+    const expenses = QrewStore.getOfficeExpenses(state.currentOfficeId) || [];
+    const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId) || [];
+
+    const history = [];
+
+    // Credits from disbursed requisitions
+    requisitions.forEach(req => {
+      if ((req.requestedBy || '').trim().toLowerCase() === target && req.status === 'Disbursed') {
+        history.push({
+          type: 'Credit',
+          date: req.disbursedAt || req.date || '',
+          title: `Disbursed (${req.requisitionNo})`,
+          subtitle: `${req.fileProject || 'General Operations'} — ${req.purpose || req.category || ''}`,
+          amount: Number(req.amount || 0)
+        });
+      }
+    });
+
+    // Debits from logged expenses
+    expenses.forEach(exp => {
+      if ((exp.spentBy || '').trim().toLowerCase() === target) {
+        history.push({
+          type: 'Debit',
+          date: exp.date || '',
+          title: `Expense (${exp.category || 'Operational'})`,
+          subtitle: `${exp.fileProject || 'General Operations'} — ${exp.description || ''}`,
+          amount: Number(exp.amount || 0)
+        });
+      }
+    });
+
+    // Sort newest first
+    history.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+    QrewUI.openModal({
+      title: `${staffName} — Wallet History`,
+      bodyHtml: `
+        <div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; background: var(--color-surface, #F8FAFC); border: 1px solid var(--color-border, #E2E8F0); border-radius: 8px; padding: 14px 16px;">
+            <div>
+              <div style="font-weight: 700; font-size: 14px; color: var(--color-text-primary);">${QrewUI.escapeHtml(staffName)}</div>
+              <div style="font-size: 12px; color: var(--color-text-muted);">${QrewUI.escapeHtml(staffRole)}${staffEmail ? ` · ${QrewUI.escapeHtml(staffEmail)}` : ''}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 11px; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Current Balance</div>
+              <div class="ut-amount" style="font-size: 18px; margin-top: 2px;">${formatMoney(balance)}</div>
+            </div>
+          </div>
+
+          ${history.length === 0 ? `
+            <div style="padding: 36px 16px; text-align: center; color: var(--color-text-muted); border: 1px dashed var(--color-border, #CBD5E1); border-radius: 8px;">
+              No wallet transactions recorded yet for ${QrewUI.escapeHtml(staffName)}.
+            </div>
+          ` : `
+            <div style="max-height: 340px; overflow-y: auto; border: 1px solid var(--color-border, #E2E8F0); border-radius: 8px;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
+                <thead>
+                  <tr style="background: var(--color-surface, #F1F5F9); border-bottom: 1px solid var(--color-border, #E2E8F0); text-align: left; color: var(--color-text-secondary);">
+                    <th style="padding: 9px 12px; font-weight: 600;">Date</th>
+                    <th style="padding: 9px 12px; font-weight: 600;">Details</th>
+                    <th style="padding: 9px 12px; font-weight: 600; text-align: right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${history.map(item => `
+                    <tr style="border-bottom: 1px solid var(--color-border-subtle, #F1F5F9);">
+                      <td class="ut-date" style="padding: 10px 12px;">${formatDisplayDate(item.date)}</td>
+                      <td style="padding: 10px 12px;">
+                        <div style="font-weight: 600; color: var(--color-text-primary);">${QrewUI.escapeHtml(item.title)}</div>
+                        <div style="font-size: 11px; color: var(--color-text-muted); margin-top: 2px;">${QrewUI.escapeHtml(item.subtitle)}</div>
+                      </td>
+                      <td class="ut-amount" style="padding: 10px 12px; text-align: right; color: ${item.type === 'Credit' ? '#059669' : '#DC2626'};">
+                        ${item.type === 'Credit' ? '+' : '-'}${formatMoney(item.amount)}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `,
+      footerHtml: `
+        <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Close</button>
+      `
     });
   };
 
