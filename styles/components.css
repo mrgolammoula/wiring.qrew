@@ -3644,3 +3644,12 @@
   border-radius: 3px;
   font-weight: inherit;
 }
+
+.staff-name-link:hover,
+.staff-balance-link:hover {
+  text-decoration: underline;
+  text-decoration-color: #059669;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  color: #059669;
+}
