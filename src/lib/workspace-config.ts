@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/asset-path";
 import type { DataStore } from "./data-store";
 import { DEFAULT_CONTEXT_IDS, routes } from "./routes";
 import type {
@@ -338,7 +339,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
     return {
       brandHome: "platform",
       brandHref: routes.landing(),
-      logoImg: "/assets/logo.png",
+      logoImg: assetPath("/assets/logo.png"),
       logoText: "Q",
       logoBg: "transparent",
       brandName: "Qrew",
@@ -883,7 +884,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
     return {
       brandHome: "platform",
       brandHref: routes.landing(),
-      logoImg: "/assets/logo.png",
+      logoImg: assetPath("/assets/logo.png"),
       logoText: "Q",
       logoBg: "transparent",
       brandName: "Qrew",
@@ -913,7 +914,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
   return {
     brandHome: "platform",
     brandHref: routes.landing(),
-    logoImg: "/assets/logo.png",
+    logoImg: assetPath("/assets/logo.png"),
     logoText: "Q",
     logoBg: "transparent",
     brandName: "Qrew",
