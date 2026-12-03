@@ -1,3 +1,5 @@
+import { assetPath } from "@/lib/asset-path";
+
 export const ECOMMERCE_OFFICE_ID = "off_ctg_port";
 export const ECOMMERCE_STORAGE_KEY = "qrew_office_ecommerce_v1";
 export const PRODUCTS_PAGE_SIZE = 10;
@@ -570,7 +572,7 @@ export function productImage(kind?: string | null): string {
     tote: "/assets/products/jute-tote.png",
     bamboo: "/assets/products/bamboo-organizer.png",
   };
-  return catalogPhotos[kind] || "";
+  return catalogPhotos[kind] ? assetPath(catalogPhotos[kind]) : "";
 }
 
 export function reviewMetrics(productId: string, reviews: EcommerceReview[]) {
