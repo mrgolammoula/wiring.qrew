@@ -1581,13 +1581,82 @@
       }
     });
 
-    // Sort newest first
+    // Sort newest first by default
     history.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+    const colFilters = {};
+    let sortBy = 'date_desc';
+
+    const getFilteredHistory = () => {
+      return history
+        .filter(item => {
+          const dispDate = formatDisplayDate(item.date);
+          const amtStr = `${item.type === 'Debit' ? '-' : ''}${formatMoney(item.amount)}`;
+          const colVals = {
+            date: dispDate,
+            type: item.type,
+            amount: amtStr,
+            description: item.description || ''
+          };
+          return QrewUI.tableFilter.matches(colVals, colFilters);
+        })
+        .sort((a, b) => {
+          switch (sortBy) {
+            case 'date_asc': return String(a.date || '').localeCompare(String(b.date || ''));
+            case 'type_asc': return String(a.type || '').localeCompare(String(b.type || ''));
+            case 'type_desc': return String(b.type || '').localeCompare(String(a.type || ''));
+            case 'amount_asc': return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+            case 'amount_desc': return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+            case 'description_asc': return String(a.description || '').localeCompare(String(b.description || ''));
+            case 'description_desc': return String(b.description || '').localeCompare(String(a.description || ''));
+            default: return String(b.date || '').localeCompare(String(a.date || ''));
+          }
+        });
+    };
+
+    const renderHistoryTableInner = (rows) => {
+      const tf = QrewUI.tableFilter;
+      const hl = (val, col) => tf.highlightMatch(val, (colFilters[col] && !colFilters[col].exclude && colFilters[col].value) ? colFilters[col].value : '');
+      const cellCls = (col) => `ut-cell-clickable${colFilters[col] && colFilters[col].value ? ' ut-cell-selected' : ''}`;
+
+      return `
+        <div class="ut-table-wrap">
+          <table class="ut-table" style="min-width: 560px;">
+            <thead>
+              <tr>
+                ${tf.renderTh('Date', 'date', colFilters, 'width: 18%;', 'wh')}
+                ${tf.renderTh('Type', 'type', colFilters, 'width: 14%;', 'wh')}
+                ${tf.renderTh('Amount', 'amount', colFilters, 'width: 20%;', 'wh')}
+                ${tf.renderTh('Description', 'description', colFilters, 'width: 48%;', 'wh')}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length === 0 ? `
+                <tr><td colspan="4" style="padding: 36px 16px; text-align: center; color: var(--color-text-muted);">No matching wallet transactions found.</td></tr>
+              ` : rows.map(item => {
+                const dispDate = formatDisplayDate(item.date);
+                const amtStr = `${item.type === 'Debit' ? '-' : ''}${formatMoney(item.amount)}`;
+                return `
+                  <tr>
+                    <td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}" title="Click to filter by ${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>
+                    <td class="${cellCls('type')}" data-filter-col="type" data-filter-val="${QrewUI.escapeHtml(item.type)}" style="white-space: nowrap;" title="Click to filter only ${QrewUI.escapeHtml(item.type)}">
+                      <span class="ut-cat-pill" style="${item.type === 'Credit' ? 'background:#ECFDF5;color:#059669;' : 'background:#FEF2F2;color:#DC2626;'}">${hl(item.type, 'type')}</span>
+                    </td>
+                    <td class="ut-amount ${cellCls('amount')}" data-filter-col="amount" data-filter-val="${QrewUI.escapeHtml(amtStr)}" title="Click to filter by ${QrewUI.escapeHtml(amtStr)}">${hl(amtStr, 'amount')}</td>
+                    <td class="${cellCls('description')}" data-filter-col="description" data-filter-val="${QrewUI.escapeHtml(item.description)}" style="color: var(--color-text-secondary);" title="Click to filter by ${QrewUI.escapeHtml(item.description)}">${hl(item.description, 'description')}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    };
 
     QrewUI.openModal({
       title: `Wallet History - ${staffName}`,
       bodyHtml: `
-        <div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px;">
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
           <div style="font-size: 13px; color: var(--color-text-muted, #64748B);">
             Current Balance: <strong style="color: var(--color-text-primary, #0F172A);">${formatMoney(balance)}</strong>
           </div>
@@ -1597,33 +1666,80 @@
               No wallet transactions recorded yet for ${QrewUI.escapeHtml(staffName)}.
             </div>
           ` : `
-            <div style="max-height: 360px; overflow-y: auto; border: 1px solid var(--color-border, #E2E8F0); border-radius: 8px;">
-              <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
-                <thead>
-                  <tr style="background: var(--color-surface, #F1F5F9); border-bottom: 1px solid var(--color-border, #E2E8F0); text-align: left; color: var(--color-text-secondary, #475569);">
-                    <th style="padding: 10px 14px; font-weight: 600;">Date</th>
-                    <th style="padding: 10px 14px; font-weight: 600;">Type</th>
-                    <th style="padding: 10px 14px; font-weight: 600;">Amount</th>
-                    <th style="padding: 10px 14px; font-weight: 600;">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${history.map(item => `
-                    <tr style="border-bottom: 1px solid var(--color-border-subtle, #F1F5F9);">
-                      <td class="ut-date" style="padding: 10px 14px; white-space: nowrap;">${formatDisplayDate(item.date)}</td>
-                      <td style="padding: 10px 14px; color: var(--color-text-primary, #1E293B); white-space: nowrap;">${item.type}</td>
-                      <td style="padding: 10px 14px; font-weight: 700; color: var(--color-text-primary, #0F172A); white-space: nowrap;">
-                        ${item.type === 'Debit' ? '-' : ''}${formatMoney(item.amount)}
-                      </td>
-                      <td style="padding: 10px 14px; color: var(--color-text-secondary, #334155);">${QrewUI.escapeHtml(item.description)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
+            <div id="wh-reset-bar-wrap">${QrewUI.tableFilter.renderResetBar(colFilters, '', 'wh')}</div>
+            <div class="ut-card" id="wh-table-card" style="max-height: 360px; overflow-y: auto;">
+              ${renderHistoryTableInner(getFilteredHistory())}
             </div>
           `}
         </div>
-      `
+      `,
+      onOpen: (modalEl) => {
+        const card = modalEl.querySelector('#wh-table-card');
+        if (!card) return;
+
+        const bindResetBtn = () => {
+          const btn = modalEl.querySelector('#wh-reset-filters');
+          if (btn) {
+            btn.onclick = () => {
+              Object.keys(colFilters).forEach(k => delete colFilters[k]);
+              refreshHistoryTable();
+            };
+          }
+        };
+
+        const refreshHistoryTable = (focusCol = null, caretPos = null) => {
+          const rows = getFilteredHistory();
+          card.innerHTML = renderHistoryTableInner(rows);
+          const resetWrap = modalEl.querySelector('#wh-reset-bar-wrap');
+          if (resetWrap) {
+            resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(colFilters, '', 'wh');
+            bindResetBtn();
+          }
+          if (focusCol) {
+            const inp = card.querySelector(`.ut-th-filter-input[data-col="${focusCol}"]`);
+            if (inp) {
+              inp.focus();
+              const pos = caretPos != null ? caretPos : inp.value.length;
+              inp.setSelectionRange(pos, pos);
+            }
+          }
+        };
+
+        bindResetBtn();
+
+        QrewUI.tableFilter.bindTableEvents(card, {
+          prefix: 'wh',
+          colFilters,
+          onToggleCell: (col, val) => {
+            if (colFilters[col] && colFilters[col].value === val && !colFilters[col].exclude) {
+              delete colFilters[col];
+            } else {
+              colFilters[col] = { value: val, exclude: false };
+            }
+            refreshHistoryTable();
+          },
+          onEditFilter: (col, val, caret) => {
+            colFilters[col] = { value: val, exclude: !!(colFilters[col] && colFilters[col].exclude) };
+            refreshHistoryTable(col, caret);
+          },
+          onClearFilter: (col) => {
+            delete colFilters[col];
+            refreshHistoryTable();
+          },
+          onToggleExclude: (col) => {
+            if (colFilters[col]) {
+              colFilters[col].exclude = !colFilters[col].exclude;
+              refreshHistoryTable();
+            }
+          },
+          onToggleSort: (col) => {
+            const ascKey = `${col}_asc`;
+            const descKey = `${col}_desc`;
+            sortBy = sortBy === ascKey ? descKey : ascKey;
+            refreshHistoryTable();
+          }
+        });
+      }
     });
   };
 
