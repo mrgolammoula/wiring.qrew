@@ -3646,7 +3646,8 @@
 }
 
 .staff-name-link:hover,
-.staff-balance-link:hover {
+.staff-balance-link:hover,
+.client-detail-link:hover {
   text-decoration: underline;
   text-decoration-color: #059669;
   text-underline-offset: 3px;

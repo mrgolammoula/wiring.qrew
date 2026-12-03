@@ -53,6 +53,13 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
+  const formatFullDate = (dateStr) => {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  };
+
   const getFilteredData = () => {
     const allClients = QrewStore.getOfficeClients(state.currentOfficeId) || [];
     const pool = allClients.filter(c => {
@@ -131,10 +138,10 @@
               const dispDate = formatDisplayDate(client.createdAt);
               return `
                 <tr>
-                  ${isVis('code') ? `<td class="${cellCls('code')}" data-filter-col="code" data-filter-val="${QrewUI.escapeHtml(codeVal)}"><span class="ut-id-pill">${hl(codeVal, 'code')}</span></td>` : ''}
-                  ${isVis('name') ? `<td class="${cellCls('name')}" data-filter-col="name" data-filter-val="${QrewUI.escapeHtml(client.name)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(client.name)}"><span class="ut-strong">${hl(client.name, 'name')}</span></td>` : ''}
-                  ${isVis('category') ? `<td class="${cellCls('category')}" data-filter-col="category" data-filter-val="${QrewUI.escapeHtml(catVal)}"><span class="ut-cat-pill">${hl(catVal, 'category')}</span></td>` : ''}
-                  ${isVis('contact') ? `<td class="${cellCls('contact')}" data-filter-col="contact" data-filter-val="${QrewUI.escapeHtml(contactVal)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${hl(contactVal, 'contact')}</td>` : ''}
+                  ${isVis('code') ? `<td class="${cellCls('code')}" data-filter-col="code" data-filter-val="${QrewUI.escapeHtml(codeVal)}"><span class="ut-id-pill client-detail-link" style="cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openClientProfileModal('${QrewUI.escapeHtml(client.id)}')" title="View client details">${hl(codeVal, 'code')}</span></td>` : ''}
+                  ${isVis('name') ? `<td class="${cellCls('name')}" data-filter-col="name" data-filter-val="${QrewUI.escapeHtml(client.name)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${QrewUI.escapeHtml(client.name)}"><span class="ut-strong client-detail-link" style="cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openClientProfileModal('${QrewUI.escapeHtml(client.id)}')" title="View client details">${hl(client.name, 'name')}</span></td>` : ''}
+                  ${isVis('category') ? `<td class="${cellCls('category')}" data-filter-col="category" data-filter-val="${QrewUI.escapeHtml(catVal)}"><span class="ut-cat-pill client-detail-link" style="cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openClientProfileModal('${QrewUI.escapeHtml(client.id)}')" title="View client details">${hl(catVal, 'category')}</span></td>` : ''}
+                  ${isVis('contact') ? `<td class="${cellCls('contact')}" data-filter-col="contact" data-filter-val="${QrewUI.escapeHtml(contactVal)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><span class="client-detail-link" style="cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openClientProfileModal('${QrewUI.escapeHtml(client.id)}')" title="View client details">${hl(contactVal, 'contact')}</span></td>` : ''}
                   ${isVis('phone') ? `<td class="ut-date ${cellCls('phone')}" data-filter-col="phone" data-filter-val="${QrewUI.escapeHtml(phoneVal)}">${hl(phoneVal, 'phone')}</td>` : ''}
                   ${isVis('date') ? `<td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>` : ''}
                   ${isVis('action') ? `
@@ -491,6 +498,84 @@
         };
       }
     });
+  };
+
+  Qrew.views.office.openClientProfileModal = (clientId) => {
+    const officeId = state.currentOfficeId || Qrew.state.currentOfficeId || 'off_ctg_port';
+    const allClients = QrewStore.getOfficeClients(officeId) || [];
+    const client = allClients.find(c => c.id === clientId);
+    if (!client) return;
+
+    const name = client.name || 'Unnamed Client';
+    const initial = name.trim().charAt(0).toUpperCase() || '?';
+    const codeVal = client.code || 'CLI-001';
+    const catVal = client.category || 'Shipping Agency';
+    const contactVal = client.contactPerson || '—';
+    const phoneVal = client.phone || '—';
+    const emailVal = client.email || '—';
+    const statusVal = client.status || 'Active';
+    const addedDisplay = formatFullDate(client.createdAt);
+
+    const existing = document.getElementById('client-profile-modal-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'client-profile-modal-overlay';
+    overlay.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;';
+
+    overlay.innerHTML = `
+      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; width: 100%; max-width: 520px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16); padding: 24px 26px; position: relative;">
+        <button type="button" id="close-client-profile-modal" aria-label="Close" style="position: absolute; top: 18px; right: 18px; background: none; border: none; color: #64748B; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; border-radius: 6px;">&times;</button>
+        <div style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">Client Profile</div>
+        <div style="font-size: 13.5px; color: #64748B; margin: 0 0 22px 0;">Detailed information for ${QrewUI.escapeHtml(name)}</div>
+
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: #E6F4EA; border: 1px solid #CEEAD6; color: #137333; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            ${QrewUI.escapeHtml(initial)}
+          </div>
+          <div style="min-width: 0;">
+            <div style="font-size: 18px; font-weight: 700; color: #0F172A; line-height: 1.25;">${QrewUI.escapeHtml(name)}</div>
+            <div style="font-size: 13.5px; color: #64748B; margin-top: 2px; word-break: break-all;">${QrewUI.escapeHtml(emailVal)}</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Client ID</div>
+            <span class="ut-id-pill">${QrewUI.escapeHtml(codeVal)}</span>
+          </div>
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Category</div>
+            <span style="display: inline-block; padding: 4px 12px; font-size: 12.5px; font-weight: 600; color: #1E293B; background: #FFFBF5; border: 1px solid #F3E8D8; border-radius: 999px;">
+              ${QrewUI.escapeHtml(catVal)}
+            </span>
+          </div>
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Contact Person</div>
+            <div style="font-size: 14px; font-weight: 500; color: #0F172A;">${QrewUI.escapeHtml(contactVal)}</div>
+          </div>
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Phone</div>
+            <div style="font-size: 14px; font-weight: 500; color: #0F172A;">${QrewUI.escapeHtml(phoneVal)}</div>
+          </div>
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Added Date</div>
+            <div style="font-size: 14px; font-weight: 500; color: #0F172A;">${QrewUI.escapeHtml(addedDisplay)}</div>
+          </div>
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Status</div>
+            <div style="font-size: 14px; font-weight: 500; color: #0F172A;">${QrewUI.escapeHtml(statusVal)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector('#close-client-profile-modal').onclick = close;
+    overlay.onclick = (e) => {
+      if (e.target === overlay) close();
+    };
   };
 
   Qrew.views.office.deleteClientPrompt = (clientId, name) => {
