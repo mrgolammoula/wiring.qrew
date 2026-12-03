@@ -1563,8 +1563,7 @@
         history.push({
           type: 'Credit',
           date: req.disbursedAt || req.date || '',
-          title: `Disbursed (${req.requisitionNo})`,
-          subtitle: `${req.fileProject || 'General Operations'} — ${req.purpose || req.category || ''}`,
+          description: `Disbursed funds for Req: ${req.purpose || req.requisitionNo || 'N/A'}`,
           amount: Number(req.amount || 0)
         });
       }
@@ -1576,8 +1575,7 @@
         history.push({
           type: 'Debit',
           date: exp.date || '',
-          title: `Expense (${exp.category || 'Operational'})`,
-          subtitle: `${exp.fileProject || 'General Operations'} — ${exp.description || ''}`,
+          description: `Expense logged: ${exp.description || 'N/A'}`,
           amount: Number(exp.amount || 0)
         });
       }
@@ -1587,18 +1585,11 @@
     history.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
     QrewUI.openModal({
-      title: `${staffName} — Wallet History`,
+      title: `Wallet History - ${staffName}`,
       bodyHtml: `
         <div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; background: var(--color-surface, #F8FAFC); border: 1px solid var(--color-border, #E2E8F0); border-radius: 8px; padding: 14px 16px;">
-            <div>
-              <div style="font-weight: 700; font-size: 14px; color: var(--color-text-primary);">${QrewUI.escapeHtml(staffName)}</div>
-              <div style="font-size: 12px; color: var(--color-text-muted);">${QrewUI.escapeHtml(staffRole)}${staffEmail ? ` · ${QrewUI.escapeHtml(staffEmail)}` : ''}</div>
-            </div>
-            <div style="text-align: right;">
-              <div style="font-size: 11px; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase;">Current Balance</div>
-              <div class="ut-amount" style="font-size: 18px; margin-top: 2px;">${formatMoney(balance)}</div>
-            </div>
+          <div style="font-size: 13px; color: var(--color-text-muted, #64748B);">
+            Current Balance: <strong style="color: var(--color-text-primary, #0F172A);">${formatMoney(balance)}</strong>
           </div>
 
           ${history.length === 0 ? `
@@ -1606,26 +1597,25 @@
               No wallet transactions recorded yet for ${QrewUI.escapeHtml(staffName)}.
             </div>
           ` : `
-            <div style="max-height: 340px; overflow-y: auto; border: 1px solid var(--color-border, #E2E8F0); border-radius: 8px;">
+            <div style="max-height: 360px; overflow-y: auto; border: 1px solid var(--color-border, #E2E8F0); border-radius: 8px;">
               <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
                 <thead>
-                  <tr style="background: var(--color-surface, #F1F5F9); border-bottom: 1px solid var(--color-border, #E2E8F0); text-align: left; color: var(--color-text-secondary);">
-                    <th style="padding: 9px 12px; font-weight: 600;">Date</th>
-                    <th style="padding: 9px 12px; font-weight: 600;">Details</th>
-                    <th style="padding: 9px 12px; font-weight: 600; text-align: right;">Amount</th>
+                  <tr style="background: var(--color-surface, #F1F5F9); border-bottom: 1px solid var(--color-border, #E2E8F0); text-align: left; color: var(--color-text-secondary, #475569);">
+                    <th style="padding: 10px 14px; font-weight: 600;">Date</th>
+                    <th style="padding: 10px 14px; font-weight: 600;">Type</th>
+                    <th style="padding: 10px 14px; font-weight: 600;">Amount</th>
+                    <th style="padding: 10px 14px; font-weight: 600;">Description</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${history.map(item => `
                     <tr style="border-bottom: 1px solid var(--color-border-subtle, #F1F5F9);">
-                      <td class="ut-date" style="padding: 10px 12px;">${formatDisplayDate(item.date)}</td>
-                      <td style="padding: 10px 12px;">
-                        <div style="font-weight: 600; color: var(--color-text-primary);">${QrewUI.escapeHtml(item.title)}</div>
-                        <div style="font-size: 11px; color: var(--color-text-muted); margin-top: 2px;">${QrewUI.escapeHtml(item.subtitle)}</div>
+                      <td class="ut-date" style="padding: 10px 14px; white-space: nowrap;">${formatDisplayDate(item.date)}</td>
+                      <td style="padding: 10px 14px; color: var(--color-text-primary, #1E293B); white-space: nowrap;">${item.type}</td>
+                      <td style="padding: 10px 14px; font-weight: 700; color: var(--color-text-primary, #0F172A); white-space: nowrap;">
+                        ${item.type === 'Debit' ? '-' : ''}${formatMoney(item.amount)}
                       </td>
-                      <td class="ut-amount" style="padding: 10px 12px; text-align: right; color: ${item.type === 'Credit' ? '#059669' : '#DC2626'};">
-                        ${item.type === 'Credit' ? '+' : '-'}${formatMoney(item.amount)}
-                      </td>
+                      <td style="padding: 10px 14px; color: var(--color-text-secondary, #334155);">${QrewUI.escapeHtml(item.description)}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -1633,9 +1623,6 @@
             </div>
           `}
         </div>
-      `,
-      footerHtml: `
-        <button class="btn btn-secondary" onclick="QrewUI.closeModal()">Close</button>
       `
     });
   };
