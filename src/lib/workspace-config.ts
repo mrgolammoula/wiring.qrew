@@ -551,6 +551,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
 
   if (workspace === "office") {
     const officesInTenant = tenant ? store.getOfficesByTenant(tenant.id) : [];
+    const isEcommerceOffice = office?.id === "off_ctg_port";
     return {
       brandHome: "tenant",
       brandHref: routes.tenantLanding(tenantId),
@@ -566,47 +567,96 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
         options: officesInTenant.map((o) => ({ value: o.id, label: o.name })),
         emptyLabel: "No offices created",
       },
-      items: [
-        {
-          label: "Dashboard",
-          href: routes.office(tenantId, officeId, "dashboard"),
-          icon: "overview",
-          active: view === "dashboard" || view === "overview",
-        },
-        {
-          label: "Clients",
-          href: routes.office(tenantId, officeId, "clients"),
-          icon: "users",
-          active: view === "clients",
-          dividerBefore: true,
-        },
-        {
-          label: "Files",
-          href: routes.office(tenantId, officeId, "files"),
-          icon: "file",
-          active: view === "files",
-        },
-        {
-          label: "Financials",
-          href: routes.office(tenantId, officeId, "financials"),
-          icon: "dollar",
-          active: view === "financials",
-        },
-        {
-          label: "Staffs",
-          href: routes.office(tenantId, officeId, "staffs"),
-          icon: "users",
-          active: view === "staffs" || view === "staff",
-          dividerBefore: true,
-        },
-      ],
-      footerAction: {
-        label: "Office Admin Panel →",
-        tooltip: "Office Admin",
-        icon: "settings",
-        href: routes.officeAdmin(tenantId, officeId, "overview"),
-        confirmKind: "office-admin",
-      },
+      items: isEcommerceOffice
+        ? [
+            {
+              label: "Dashboard",
+              href: routes.office(tenantId, officeId, "dashboard"),
+              icon: "overview",
+              active: view === "dashboard" || view === "overview",
+            },
+            {
+              label: "Customers",
+              href: routes.office(tenantId, officeId, "clients"),
+              icon: "users",
+              active: view === "clients",
+              dividerBefore: true,
+            },
+            {
+              label: "Products",
+              href: routes.office(tenantId, officeId, "products"),
+              icon: "layers",
+              active: view === "products",
+            },
+            {
+              label: "Inventory",
+              href: routes.office(tenantId, officeId, "inventory"),
+              icon: "archive",
+              active: view === "inventory",
+            },
+            {
+              label: "Suppliers",
+              href: routes.office(tenantId, officeId, "suppliers"),
+              icon: "building",
+              active: view === "suppliers",
+            },
+            {
+              label: "Orders",
+              href: routes.office(tenantId, officeId, "orders"),
+              icon: "invoice",
+              active: view === "orders",
+            },
+            {
+              label: "Staffs",
+              href: routes.office(tenantId, officeId, "staffs"),
+              icon: "users",
+              active: view === "staffs" || view === "staff",
+              dividerBefore: true,
+            },
+          ]
+        : [
+            {
+              label: "Dashboard",
+              href: routes.office(tenantId, officeId, "dashboard"),
+              icon: "overview",
+              active: view === "dashboard" || view === "overview",
+            },
+            {
+              label: "Clients",
+              href: routes.office(tenantId, officeId, "clients"),
+              icon: "users",
+              active: view === "clients",
+              dividerBefore: true,
+            },
+            {
+              label: "Files",
+              href: routes.office(tenantId, officeId, "files"),
+              icon: "file",
+              active: view === "files",
+            },
+            {
+              label: "Financials",
+              href: routes.office(tenantId, officeId, "financials"),
+              icon: "dollar",
+              active: view === "financials",
+            },
+            {
+              label: "Staffs",
+              href: routes.office(tenantId, officeId, "staffs"),
+              icon: "users",
+              active: view === "staffs" || view === "staff",
+              dividerBefore: true,
+            },
+          ],
+      footerAction: isEcommerceOffice
+        ? null
+        : {
+            label: "Office Admin Panel →",
+            tooltip: "Office Admin",
+            icon: "settings",
+            href: routes.officeAdmin(tenantId, officeId, "overview"),
+            confirmKind: "office-admin",
+          },
       backHref: routes.office(tenantId, officeId, "dashboard"),
     };
   }

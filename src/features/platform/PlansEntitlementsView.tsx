@@ -283,7 +283,7 @@ export function PlansEntitlementsView() {
           gap: "20px",
           marginBottom: "28px",
           paddingBottom: "24px",
-          borderBottom: "1px solid var(--color-border)",
+          borderBottom: "1px solid var(--border-default)",
         }}
       >
         <div>
@@ -296,7 +296,7 @@ export function PlansEntitlementsView() {
               fontWeight: 600,
               letterSpacing: "0.04em",
               textTransform: "uppercase",
-              color: "var(--color-secondary)",
+              color: "var(--brand-blue)",
               marginBottom: "6px",
             }}
           >
@@ -306,9 +306,9 @@ export function PlansEntitlementsView() {
                 fontSize: "10px",
                 padding: "2px 8px",
                 borderRadius: "var(--radius-full)",
-                background: "var(--color-surface)",
-                color: "var(--color-text-muted)",
-                border: "1px solid var(--color-border)",
+                background: "var(--bg-subtle)",
+                color: "var(--text-muted)",
+                border: "1px solid var(--border-default)",
               }}
             >
               Live Pricing Engine
@@ -318,7 +318,7 @@ export function PlansEntitlementsView() {
             style={{
               fontSize: "28px",
               fontWeight: 700,
-              color: "var(--color-text-primary)",
+              color: "var(--text-primary)",
               letterSpacing: "-0.02em",
               margin: "0 0 8px 0",
               lineHeight: 1.2,
@@ -329,7 +329,7 @@ export function PlansEntitlementsView() {
           <p
             style={{
               fontSize: "14px",
-              color: "var(--color-text-muted)",
+              color: "var(--text-muted)",
               maxWidth: "760px",
               margin: 0,
               lineHeight: 1.5,
@@ -368,8 +368,8 @@ export function PlansEntitlementsView() {
             style={{
               fontSize: "13px",
               height: "38px",
-              background: "var(--color-secondary)",
-              borderColor: "var(--color-secondary)",
+              background: "var(--brand-blue)",
+              borderColor: "var(--brand-blue)",
               color: "#ffffff",
             }}
           >
@@ -393,8 +393,8 @@ export function PlansEntitlementsView() {
           style={{
             padding: "16px 20px",
             borderRadius: "var(--radius-md)",
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             boxShadow: "var(--shadow-xs)",
           }}
         >
@@ -403,21 +403,21 @@ export function PlansEntitlementsView() {
               style={{
                 fontSize: "12px",
                 fontWeight: 600,
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.03em",
               }}
             >
               Estimated MRR
             </span>
-            <span style={{ color: "var(--color-primary)" }}>
+            <span style={{ color: "var(--accent-default)" }}>
               <QrewIcon name="dollar" />
             </span>
           </div>
-          <div style={{ fontSize: "24px", fontWeight: 700, color: "var(--color-text-primary)", lineHeight: 1.2 }}>
+          <div style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.2 }}>
             ${formatPrice(estimatedMRR)}
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginTop: "4px" }}>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}>
             Across {totalTenants} enrolled tenants
           </div>
         </div>
@@ -427,8 +427,8 @@ export function PlansEntitlementsView() {
           style={{
             padding: "16px 20px",
             borderRadius: "var(--radius-md)",
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             boxShadow: "var(--shadow-xs)",
           }}
         >
@@ -437,24 +437,24 @@ export function PlansEntitlementsView() {
               style={{
                 fontSize: "12px",
                 fontWeight: 600,
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.03em",
               }}
             >
               Active Tiers
             </span>
-            <span style={{ color: "var(--color-secondary)" }}>
+            <span style={{ color: "var(--brand-blue)" }}>
               <QrewIcon name="layers" />
             </span>
           </div>
-          <div style={{ fontSize: "24px", fontWeight: 700, color: "var(--color-text-primary)", lineHeight: 1.2 }}>
+          <div style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.2 }}>
             {plans.length} Tiers
           </div>
           <div
             style={{
               fontSize: "12px",
-              color: "var(--color-text-muted)",
+              color: "var(--text-muted)",
               marginTop: "4px",
               whiteSpace: "nowrap",
               overflow: "hidden",
@@ -473,8 +473,8 @@ export function PlansEntitlementsView() {
           style={{
             padding: "16px 20px",
             borderRadius: "var(--radius-md)",
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             boxShadow: "var(--shadow-xs)",
           }}
         >
@@ -483,23 +483,23 @@ export function PlansEntitlementsView() {
               style={{
                 fontSize: "12px",
                 fontWeight: 600,
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.03em",
               }}
             >
               Tenant Adoption
             </span>
-            <span style={{ color: "var(--color-accent-orange)" }}>
+            <span style={{ color: "var(--brand-orange)" }}>
               <QrewIcon name="tenants" />
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-            <span style={{ fontSize: "24px", fontWeight: 700, color: "var(--color-text-primary)", lineHeight: 1.2 }}>
+            <span style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.2 }}>
               {totalTenants} Tenants
             </span>
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginTop: "4px" }}>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}>
             {enterpriseTenants} Enterprise &bull; {proTenants} Pro &bull; {otherTenants} Other
           </div>
         </div>
@@ -509,8 +509,8 @@ export function PlansEntitlementsView() {
           style={{
             padding: "16px 20px",
             borderRadius: "var(--radius-md)",
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             boxShadow: "var(--shadow-xs)",
           }}
         >
@@ -519,14 +519,14 @@ export function PlansEntitlementsView() {
               style={{
                 fontSize: "12px",
                 fontWeight: 600,
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.03em",
               }}
             >
               Enforcement Status
             </span>
-            <span style={{ color: "var(--color-success)" }}>
+            <span style={{ color: "var(--status-success)" }}>
               <QrewIcon name="shield" />
             </span>
           </div>
@@ -534,9 +534,9 @@ export function PlansEntitlementsView() {
             <span
               className="badge"
               style={{
-                background: "var(--color-success-bg)",
-                color: "var(--color-success)",
-                border: "1px solid var(--color-success-border)",
+                background: "var(--status-success-bg)",
+                color: "var(--status-success)",
+                border: "1px solid var(--status-success-border)",
                 fontSize: "12px",
                 fontWeight: 600,
                 padding: "2px 10px",
@@ -545,7 +545,7 @@ export function PlansEntitlementsView() {
               Active &amp; Enforced
             </span>
           </div>
-          <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginTop: "4px" }}>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}>
             Strict quota checks on offices &amp; seats
           </div>
         </div>
@@ -566,10 +566,10 @@ export function PlansEntitlementsView() {
           style={{
             display: "inline-flex",
             alignItems: "center",
-            background: "var(--color-surface)",
+            background: "var(--bg-subtle)",
             padding: "4px",
             borderRadius: "var(--radius-sm)",
-            border: "1px solid var(--color-border)",
+            border: "1px solid var(--border-default)",
           }}
         >
           <button
@@ -582,7 +582,7 @@ export function PlansEntitlementsView() {
               padding: "0 14px",
               borderRadius: "var(--radius-xs)",
               fontWeight: activeTab === "tiers" ? 600 : 500,
-              background: activeTab === "tiers" ? "var(--color-surface-white)" : "transparent",
+              background: activeTab === "tiers" ? "var(--bg-surface)" : "transparent",
               boxShadow: activeTab === "tiers" ? "var(--shadow-xs)" : "none",
             }}
           >
@@ -598,7 +598,7 @@ export function PlansEntitlementsView() {
               padding: "0 14px",
               borderRadius: "var(--radius-xs)",
               fontWeight: activeTab === "matrix" ? 600 : 500,
-              background: activeTab === "matrix" ? "var(--color-surface-white)" : "transparent",
+              background: activeTab === "matrix" ? "var(--bg-surface)" : "transparent",
               boxShadow: activeTab === "matrix" ? "var(--shadow-xs)" : "none",
             }}
           >
@@ -614,7 +614,7 @@ export function PlansEntitlementsView() {
               padding: "0 14px",
               borderRadius: "var(--radius-xs)",
               fontWeight: activeTab === "tenants" ? 600 : 500,
-              background: activeTab === "tenants" ? "var(--color-surface-white)" : "transparent",
+              background: activeTab === "tenants" ? "var(--bg-surface)" : "transparent",
               boxShadow: activeTab === "tenants" ? "var(--shadow-xs)" : "none",
             }}
           >
@@ -628,10 +628,10 @@ export function PlansEntitlementsView() {
             display: "flex",
             alignItems: "center",
             gap: "10px",
-            background: "var(--color-surface-white)",
+            background: "var(--bg-surface)",
             padding: "4px 8px",
             borderRadius: "var(--radius-sm)",
-            border: "1px solid var(--color-border)",
+            border: "1px solid var(--border-default)",
             userSelect: "none",
           }}
         >
@@ -645,7 +645,7 @@ export function PlansEntitlementsView() {
               fontSize: "13px",
               fontWeight: billingCycle === "monthly" ? 600 : 400,
               color:
-                billingCycle === "monthly" ? "var(--color-text-primary)" : "var(--color-text-muted)",
+                billingCycle === "monthly" ? "var(--text-primary)" : "var(--text-muted)",
               cursor: "pointer",
             }}
           >
@@ -679,8 +679,8 @@ export function PlansEntitlementsView() {
                 bottom: 0,
                 backgroundColor:
                   billingCycle === "annual"
-                    ? "var(--color-secondary)"
-                    : "var(--color-border-strong)",
+                    ? "var(--brand-blue)"
+                    : "var(--border-strong)",
                 transition: ".2s",
                 borderRadius: "24px",
                 pointerEvents: "none",
@@ -711,7 +711,7 @@ export function PlansEntitlementsView() {
               fontSize: "13px",
               fontWeight: billingCycle === "annual" ? 600 : 400,
               color:
-                billingCycle === "annual" ? "var(--color-text-primary)" : "var(--color-text-muted)",
+                billingCycle === "annual" ? "var(--text-primary)" : "var(--text-muted)",
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
@@ -722,9 +722,9 @@ export function PlansEntitlementsView() {
             <span
               className="badge"
               style={{
-                background: "var(--color-success-bg)",
-                color: "var(--color-success)",
-                border: "1px solid var(--color-success-border)",
+                background: "var(--status-success-bg)",
+                color: "var(--status-success)",
+                border: "1px solid var(--status-success-border)",
                 fontSize: "11px",
                 fontWeight: 600,
                 padding: "1px 6px",
@@ -755,10 +755,10 @@ export function PlansEntitlementsView() {
                     flexDirection: "column",
                     justifyContent: "space-between",
                     width: "100%",
-                    background: "var(--color-surface-white)",
+                    background: "var(--bg-surface)",
                     border: isPop
-                      ? "2px solid var(--color-secondary)"
-                      : "1px solid var(--color-border)",
+                      ? "2px solid var(--brand-blue)"
+                      : "1px solid var(--border-default)",
                     borderRadius: "var(--radius-lg)",
                     padding: "28px 24px",
                     position: "relative",
@@ -774,7 +774,7 @@ export function PlansEntitlementsView() {
                         top: "-13px",
                         left: "50%",
                         transform: "translateX(-50%)",
-                        background: "var(--color-secondary)",
+                        background: "var(--brand-blue)",
                         color: "#FFFFFF",
                         fontSize: "11px",
                         fontWeight: 700,
@@ -793,9 +793,9 @@ export function PlansEntitlementsView() {
                         position: "absolute",
                         top: "-12px",
                         left: "20px",
-                        background: "var(--color-surface)",
-                        color: "var(--color-text-muted)",
-                        border: "1px solid var(--color-border)",
+                        background: "var(--bg-subtle)",
+                        color: "var(--text-muted)",
+                        border: "1px solid var(--border-default)",
                         fontSize: "10.5px",
                         fontWeight: 600,
                         textTransform: "uppercase",
@@ -834,7 +834,7 @@ export function PlansEntitlementsView() {
                             style={{
                               fontSize: "20px",
                               fontWeight: 700,
-                              color: "var(--color-text-primary)",
+                              color: "var(--text-primary)",
                               margin: 0,
                             }}
                           >
@@ -844,9 +844,9 @@ export function PlansEntitlementsView() {
                             <span
                               className="badge"
                               style={{
-                                background: "var(--color-surface-nested)",
-                                color: "var(--color-secondary)",
-                                border: "1px solid var(--color-border)",
+                                background: "var(--bg-subtle)",
+                                color: "var(--brand-blue)",
+                                border: "1px solid var(--border-default)",
                                 fontSize: "10px",
                                 fontWeight: 700,
                                 textTransform: "uppercase",
@@ -861,7 +861,7 @@ export function PlansEntitlementsView() {
                         <div
                           style={{
                             fontSize: "12.5px",
-                            color: "var(--color-text-muted)",
+                            color: "var(--text-muted)",
                             minHeight: "36px",
                             lineHeight: 1.4,
                           }}
@@ -872,9 +872,9 @@ export function PlansEntitlementsView() {
                       <span
                         className="badge"
                         style={{
-                          background: "var(--color-surface)",
-                          color: "var(--color-text-muted)",
-                          border: "1px solid var(--color-border)",
+                          background: "var(--bg-subtle)",
+                          color: "var(--text-muted)",
+                          border: "1px solid var(--border-default)",
                           fontSize: "11px",
                           fontWeight: 500,
                           padding: "2px 8px",
@@ -891,19 +891,19 @@ export function PlansEntitlementsView() {
                         margin: "20px 0 24px",
                         padding: "16px 18px",
                         borderRadius: "var(--radius-md)",
-                        background: "var(--color-surface-nested)",
-                        border: "1px solid var(--color-border-subtle)",
+                        background: "var(--bg-subtle)",
+                        border: "1px solid var(--border-subtle)",
                       }}
                     >
                       <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-                        <span style={{ fontSize: "18px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+                        <span style={{ fontSize: "18px", fontWeight: 600, color: "var(--text-primary)" }}>
                           $
                         </span>
                         <span
                           style={{
                             fontSize: "36px",
                             fontWeight: 800,
-                            color: "var(--color-text-primary)",
+                            color: "var(--text-primary)",
                             letterSpacing: "-0.03em",
                             lineHeight: 1,
                           }}
@@ -914,7 +914,7 @@ export function PlansEntitlementsView() {
                           style={{
                             fontSize: "13px",
                             fontWeight: 500,
-                            color: "var(--color-text-muted)",
+                            color: "var(--text-muted)",
                             marginLeft: "4px",
                           }}
                         >
@@ -925,7 +925,7 @@ export function PlansEntitlementsView() {
                         <div
                           style={{
                             fontSize: "11.5px",
-                            color: "var(--color-success)",
+                            color: "var(--status-success)",
                             fontWeight: 500,
                             marginTop: "6px",
                           }}
@@ -934,7 +934,7 @@ export function PlansEntitlementsView() {
                           {formatPrice((plan.monthlyPrice - plan.annualPrice) * 12)}/yr)
                         </div>
                       ) : (
-                        <div style={{ fontSize: "11.5px", color: "var(--color-text-muted)", marginTop: "6px" }}>
+                        <div style={{ fontSize: "11.5px", color: "var(--text-muted)", marginTop: "6px" }}>
                           Annual rate available at ${formatPrice(plan.annualPrice)}/mo
                         </div>
                       )}
@@ -945,7 +945,7 @@ export function PlansEntitlementsView() {
                       style={{
                         marginBottom: "20px",
                         paddingBottom: "16px",
-                        borderBottom: "1px solid var(--color-border)",
+                        borderBottom: "1px solid var(--border-default)",
                       }}
                     >
                       <div
@@ -954,7 +954,7 @@ export function PlansEntitlementsView() {
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.04em",
-                          color: "var(--color-text-muted)",
+                          color: "var(--text-muted)",
                           marginBottom: "10px",
                         }}
                       >
@@ -968,8 +968,8 @@ export function PlansEntitlementsView() {
                           fontSize: "12.5px",
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--color-text-primary)" }}>
-                          <span style={{ color: "var(--color-text-muted)" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-primary)" }}>
+                          <span style={{ color: "var(--text-muted)" }}>
                             <QrewIcon name="offices" />
                           </span>
                           <span>
@@ -977,8 +977,8 @@ export function PlansEntitlementsView() {
                             Offices
                           </span>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--color-text-primary)" }}>
-                          <span style={{ color: "var(--color-text-muted)" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-primary)" }}>
+                          <span style={{ color: "var(--text-muted)" }}>
                             <QrewIcon name="users" />
                           </span>
                           <span>
@@ -986,8 +986,8 @@ export function PlansEntitlementsView() {
                             Seats
                           </span>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--color-text-primary)" }}>
-                          <span style={{ color: "var(--color-text-muted)" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-primary)" }}>
+                          <span style={{ color: "var(--text-muted)" }}>
                             <QrewIcon name="folder" />
                           </span>
                           <span>
@@ -999,8 +999,8 @@ export function PlansEntitlementsView() {
                             Storage
                           </span>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--color-text-primary)" }}>
-                          <span style={{ color: "var(--color-text-muted)" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--text-primary)" }}>
+                          <span style={{ color: "var(--text-muted)" }}>
                             <QrewIcon name="invoice" />
                           </span>
                           <span>
@@ -1023,7 +1023,7 @@ export function PlansEntitlementsView() {
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.04em",
-                          color: "var(--color-text-muted)",
+                          color: "var(--text-muted)",
                           marginBottom: "12px",
                         }}
                       >
@@ -1049,16 +1049,16 @@ export function PlansEntitlementsView() {
                               fontSize: "13px",
                               lineHeight: 1.4,
                               color: item.included
-                                ? "var(--color-text-primary)"
-                                : "var(--color-text-muted)",
+                                ? "var(--text-primary)"
+                                : "var(--text-muted)",
                               opacity: item.included ? 1 : 0.65,
                             }}
                           >
                             <span
                               style={{
                                 color: item.included
-                                  ? "var(--color-success)"
-                                  : "var(--color-text-muted)",
+                                  ? "var(--status-success)"
+                                  : "var(--text-muted)",
                                 flexShrink: 0,
                                 marginTop: "1px",
                                 display: "flex",
@@ -1088,7 +1088,7 @@ export function PlansEntitlementsView() {
                     style={{
                       marginTop: "28px",
                       paddingTop: "18px",
-                      borderTop: "1px solid var(--color-border)",
+                      borderTop: "1px solid var(--border-default)",
                       display: "flex",
                       flexDirection: "column",
                       gap: "8px",
@@ -1106,8 +1106,8 @@ export function PlansEntitlementsView() {
                         justifyContent: "center",
                         ...(isPop
                           ? {
-                              background: "var(--color-secondary)",
-                              borderColor: "var(--color-secondary)",
+                              background: "var(--brand-blue)",
+                              borderColor: "var(--brand-blue)",
                               color: "#ffffff",
                             }
                           : {}),
@@ -1124,7 +1124,7 @@ export function PlansEntitlementsView() {
                         width: "100%",
                         height: "32px",
                         fontSize: "12px",
-                        color: "var(--color-text-muted)",
+                        color: "var(--text-muted)",
                         justifyContent: "center",
                       }}
                     >
@@ -1141,7 +1141,7 @@ export function PlansEntitlementsView() {
                           width: "100%",
                           height: "32px",
                           fontSize: "12px",
-                          color: "var(--color-danger)",
+                          color: "var(--status-danger)",
                           border: "1px solid rgba(220,38,38,0.22)",
                           justifyContent: "center",
                         }}
@@ -1163,8 +1163,8 @@ export function PlansEntitlementsView() {
         <div
           className="card"
           style={{
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-md)",
             overflow: "hidden",
             boxShadow: "var(--shadow-xs)",
@@ -1173,11 +1173,11 @@ export function PlansEntitlementsView() {
           <div
             style={{
               padding: "16px 20px",
-              borderBottom: "1px solid var(--color-border)",
+              borderBottom: "1px solid var(--border-default)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              background: "var(--color-surface-nested)",
+              background: "var(--bg-subtle)",
             }}
           >
             <div>
@@ -1185,13 +1185,13 @@ export function PlansEntitlementsView() {
                 style={{
                   fontSize: "16px",
                   fontWeight: 700,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   margin: "0 0 2px 0",
                 }}
               >
                 Entitlements &amp; Feature Comparison Matrix
               </h3>
-              <p style={{ fontSize: "12.5px", color: "var(--color-text-muted)", margin: 0 }}>
+              <p style={{ fontSize: "12.5px", color: "var(--text-muted)", margin: 0 }}>
                 Side-by-side comparison of quotas, security entitlements, and service tier SLA
                 guarantees.
               </p>
@@ -1201,12 +1201,12 @@ export function PlansEntitlementsView() {
           <div className="table-responsive">
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--color-border)", background: "var(--color-surface)" }}>
+                <tr style={{ borderBottom: "1px solid var(--border-default)", background: "var(--bg-subtle)" }}>
                   <th
                     style={{
                       padding: "12px 18px",
                       fontWeight: 600,
-                      color: "var(--color-text-primary)",
+                      color: "var(--text-primary)",
                       minWidth: "240px",
                     }}
                   >
@@ -1218,14 +1218,14 @@ export function PlansEntitlementsView() {
                       style={{
                         padding: "12px 16px",
                         fontWeight: 700,
-                        color: "var(--color-text-primary)",
+                        color: "var(--text-primary)",
                         textAlign: "center",
                         minWidth: "130px",
-                        background: p.isPopular ? "var(--color-surface-hover)" : undefined,
+                        background: p.isPopular ? "var(--bg-surface-hover)" : undefined,
                       }}
                     >
                       <div>{p.name}</div>
-                      <div style={{ fontSize: "11.5px", fontWeight: 500, color: "var(--color-text-muted)" }}>
+                      <div style={{ fontSize: "11.5px", fontWeight: 500, color: "var(--text-muted)" }}>
                         ${p.monthlyPrice}/mo
                       </div>
                     </th>
@@ -1237,13 +1237,13 @@ export function PlansEntitlementsView() {
                   <tr
                     key={`${feat.category}-${feat.name}-${idx}`}
                     style={{
-                      borderBottom: "1px solid var(--color-border-subtle)",
-                      background: idx % 2 === 0 ? "transparent" : "var(--color-surface-nested)",
+                      borderBottom: "1px solid var(--border-subtle)",
+                      background: idx % 2 === 0 ? "transparent" : "var(--bg-subtle)",
                     }}
                   >
-                    <td style={{ padding: "12px 18px", color: "var(--color-text-primary)", fontWeight: 500 }}>
+                    <td style={{ padding: "12px 18px", color: "var(--text-primary)", fontWeight: 500 }}>
                       <div>{feat.name}</div>
-                      <div style={{ fontSize: "11px", color: "var(--color-text-muted)" }}>
+                      <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
                         {feat.category}
                       </div>
                     </td>
@@ -1251,7 +1251,7 @@ export function PlansEntitlementsView() {
                       let cellContent: React.ReactNode = null;
                       if (feat.getter) {
                         cellContent = (
-                          <span style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
+                          <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                             {feat.getter(p)}
                           </span>
                         );
@@ -1263,7 +1263,7 @@ export function PlansEntitlementsView() {
                         cellContent = isInc ? (
                           <span
                             style={{
-                              color: "var(--color-success)",
+                              color: "var(--status-success)",
                               display: "inline-flex",
                               alignItems: "center",
                               gap: "4px",
@@ -1273,7 +1273,7 @@ export function PlansEntitlementsView() {
                             <QrewIcon name="check" /> Included
                           </span>
                         ) : (
-                          <span style={{ color: "var(--color-text-muted)" }}>&minus;</span>
+                          <span style={{ color: "var(--text-muted)" }}>&minus;</span>
                         );
                       }
                       return (
@@ -1302,8 +1302,8 @@ export function PlansEntitlementsView() {
         <div
           className="card"
           style={{
-            background: "var(--color-surface-white)",
-            border: "1px solid var(--color-border)",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-md)",
             overflow: "hidden",
             boxShadow: "var(--shadow-xs)",
@@ -1312,11 +1312,11 @@ export function PlansEntitlementsView() {
           <div
             style={{
               padding: "16px 20px",
-              borderBottom: "1px solid var(--color-border)",
+              borderBottom: "1px solid var(--border-default)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              background: "var(--color-surface-nested)",
+              background: "var(--bg-subtle)",
             }}
           >
             <div>
@@ -1324,13 +1324,13 @@ export function PlansEntitlementsView() {
                 style={{
                   fontSize: "16px",
                   fontWeight: 700,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   margin: "0 0 2px 0",
                 }}
               >
                 Tenant Plan Allocations
               </h3>
-              <p style={{ fontSize: "12.5px", color: "var(--color-text-muted)", margin: 0 }}>
+              <p style={{ fontSize: "12.5px", color: "var(--text-muted)", margin: 0 }}>
                 List of all active tenants and their assigned subscription tier and quotas.
               </p>
             </div>
@@ -1346,27 +1346,27 @@ export function PlansEntitlementsView() {
           <div className="table-responsive">
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--color-border)", background: "var(--color-surface)" }}>
-                  <th style={{ padding: "12px 18px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+                <tr style={{ borderBottom: "1px solid var(--border-default)", background: "var(--bg-subtle)" }}>
+                  <th style={{ padding: "12px 18px", fontWeight: 600, color: "var(--text-primary)" }}>
                     Tenant Organization
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--text-primary)" }}>
                     Assigned Plan
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--text-primary)" }}>
                     Effective Monthly Fee
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--text-primary)" }}>
                     Resource Quota
                   </th>
-                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+                  <th style={{ padding: "12px 16px", fontWeight: 600, color: "var(--text-primary)" }}>
                     Status
                   </th>
                   <th
                     style={{
                       padding: "12px 18px",
                       fontWeight: 600,
-                      color: "var(--color-text-primary)",
+                      color: "var(--text-primary)",
                       textAlign: "right",
                     }}
                   >
@@ -1382,10 +1382,10 @@ export function PlansEntitlementsView() {
                     plans[plans.length - 1];
                   if (!p) return null;
                   return (
-                    <tr key={t.id} style={{ borderBottom: "1px solid var(--color-border-subtle)" }}>
+                    <tr key={t.id} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                       <td style={{ padding: "12px 18px" }}>
-                        <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>{t.name}</div>
-                        <div style={{ fontSize: "11.5px", color: "var(--color-text-muted)" }}>
+                        <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>{t.name}</div>
+                        <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
                           {t.ownerEmail || t.ownerName || ""}
                         </div>
                       </td>
@@ -1393,9 +1393,9 @@ export function PlansEntitlementsView() {
                         <span
                           className="badge"
                           style={{
-                            background: p.isPopular ? "var(--color-secondary)" : "var(--color-surface)",
-                            color: p.isPopular ? "#FFFFFF" : "var(--color-text-primary)",
-                            border: "1px solid var(--color-border)",
+                            background: p.isPopular ? "var(--brand-blue)" : "var(--bg-subtle)",
+                            color: p.isPopular ? "#FFFFFF" : "var(--text-primary)",
+                            border: "1px solid var(--border-default)",
                             fontWeight: 600,
                             padding: "3px 10px",
                             fontSize: "11.5px",
@@ -1404,10 +1404,10 @@ export function PlansEntitlementsView() {
                           {p.name}
                         </span>
                       </td>
-                      <td style={{ padding: "12px 16px", fontWeight: 600, color: "var(--color-text-primary)" }}>
+                      <td style={{ padding: "12px 16px", fontWeight: 600, color: "var(--text-primary)" }}>
                         ${formatPrice(p.monthlyPrice)}/mo
                       </td>
-                      <td style={{ padding: "12px 16px", fontSize: "12px", color: "var(--color-text-muted)" }}>
+                      <td style={{ padding: "12px 16px", fontSize: "12px", color: "var(--text-muted)" }}>
                         {p.quotas.offices >= 999 ? "Unlimited" : p.quotas.offices} Offices &bull;{" "}
                         {p.quotas.staff >= 999 ? "Unlimited" : p.quotas.staff} Seats
                       </td>

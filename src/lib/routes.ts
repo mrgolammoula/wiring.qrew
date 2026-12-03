@@ -46,6 +46,10 @@ export const WORKSPACE_BLANK_TITLES: Record<string, Record<string, string>> = {
     financials: "Financials",
     staffs: "Staffs",
     staff: "Staffs",
+    orders: "Orders",
+    products: "Products",
+    inventory: "Inventory",
+    suppliers: "Suppliers",
   },
   "office-admin": {
     overview: "Overview",
@@ -494,7 +498,11 @@ export function mapHashToPath(
     pathPart === "office-clients" ||
     pathPart === "office-files" ||
     pathPart === "office-financials" ||
-    pathPart === "office-staffs"
+    pathPart === "office-staffs" ||
+    pathPart === "office-orders" ||
+    pathPart === "office-products" ||
+    pathPart === "office-inventory" ||
+    pathPart === "office-suppliers"
   ) {
     let view = "dashboard";
     if (pathPart.startsWith("office/")) {
@@ -507,6 +515,14 @@ export function mapHashToPath(
       view = "financials";
     } else if (pathPart === "office-staffs" || pathPart === "office-staff") {
       view = "staffs";
+    } else if (pathPart === "office-orders") {
+      view = "orders";
+    } else if (pathPart === "office-products") {
+      view = "products";
+    } else if (pathPart === "office-inventory") {
+      view = "inventory";
+    } else if (pathPart === "office-suppliers") {
+      view = "suppliers";
     }
     return routes.office(tenantId, officeId, view);
   }

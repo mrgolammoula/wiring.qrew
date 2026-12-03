@@ -511,4 +511,10 @@ export type IconName =
   | "archive"
   | "sun"
   | "moon"
-  | "palette";
+  | "palette"
+  | "eye"
+  | "camera"
+  | "grid"
+  | "list"
+  | "star"
+  | "minus";

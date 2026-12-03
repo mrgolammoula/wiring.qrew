@@ -162,10 +162,10 @@ export function PlanEditorModalContent({
           {!isCreate && existingPlan ? (
             <div
               style={{
-                background: "var(--color-surface-nested)",
+                background: "var(--bg-subtle)",
                 padding: "14px 18px",
                 borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--color-border)",
+                border: "1px solid var(--border-default)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -179,22 +179,22 @@ export function PlanEditorModalContent({
                     fontSize: "11px",
                     fontWeight: 700,
                     textTransform: "uppercase",
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                     letterSpacing: "0.04em",
                   }}
                 >
                   {existingPlan.isCustom ? "Custom Subscription Tier" : "Subscription Tier"}
                 </div>
-                <div style={{ fontSize: "17px", fontWeight: 700, color: "var(--color-text-primary)" }}>
+                <div style={{ fontSize: "17px", fontWeight: 700, color: "var(--text-primary)" }}>
                   {existingPlan.name}
                 </div>
               </div>
               <span
                 className="badge"
                 style={{
-                  background: "var(--color-surface)",
-                  color: "var(--color-text-muted)",
-                  border: "1px solid var(--color-border)",
+                  background: "var(--bg-subtle)",
+                  color: "var(--text-muted)",
+                  border: "1px solid var(--border-default)",
                   fontSize: "11.5px",
                   fontWeight: 600,
                 }}
@@ -205,12 +205,12 @@ export function PlanEditorModalContent({
           ) : (
             <div
               style={{
-                background: "var(--color-surface-nested)",
+                background: "var(--bg-subtle)",
                 padding: "12px 16px",
                 borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--color-border)",
+                border: "1px solid var(--border-default)",
                 fontSize: "12.5px",
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 lineHeight: 1.45,
               }}
             >
@@ -233,12 +233,12 @@ export function PlanEditorModalContent({
                   style={{
                     fontSize: "12.5px",
                     fontWeight: 600,
-                    color: "var(--color-text-primary)",
+                    color: "var(--text-primary)",
                     display: "block",
                     marginBottom: "6px",
                   }}
                 >
-                  Tier Name <span style={{ color: "var(--color-danger)" }}>*</span>
+                  Tier Name <span style={{ color: "var(--status-danger)" }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -257,7 +257,7 @@ export function PlanEditorModalContent({
                 style={{
                   fontSize: "12.5px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   display: "block",
                   marginBottom: "6px",
                 }}
@@ -283,19 +283,19 @@ export function PlanEditorModalContent({
                 style={{
                   fontSize: "12.5px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   display: "block",
                   marginBottom: "6px",
                 }}
               >
-                Monthly Price (USD) <span style={{ color: "var(--color-danger)" }}>*</span>
+                Monthly Price (USD) <span style={{ color: "var(--status-danger)" }}>*</span>
               </label>
               <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
                 <span
                   style={{
                     position: "absolute",
                     left: "12px",
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                     fontWeight: 600,
                     fontSize: "14px",
                   }}
@@ -331,19 +331,19 @@ export function PlanEditorModalContent({
                 style={{
                   fontSize: "12.5px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   display: "block",
                   marginBottom: "6px",
                 }}
               >
-                Annual Rate (USD/mo) <span style={{ color: "var(--color-danger)" }}>*</span>
+                Annual Rate (USD/mo) <span style={{ color: "var(--status-danger)" }}>*</span>
               </label>
               <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
                 <span
                   style={{
                     position: "absolute",
                     left: "12px",
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                     fontWeight: 600,
                     fontSize: "14px",
                   }}
@@ -382,7 +382,7 @@ export function PlanEditorModalContent({
                 style={{
                   fontSize: "12.5px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   display: "block",
                   marginBottom: "6px",
                 }}
@@ -422,14 +422,14 @@ export function PlanEditorModalContent({
           </div>
 
           {/* Resource Quotas */}
-          <div style={{ paddingTop: "14px", borderTop: "1px solid var(--color-border)" }}>
+          <div style={{ paddingTop: "14px", borderTop: "1px solid var(--border-default)" }}>
             <div
               style={{
                 fontSize: "12px",
                 fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: "0.04em",
-                color: "var(--color-text-muted)",
+                color: "var(--text-muted)",
                 marginBottom: "12px",
               }}
             >
@@ -439,7 +439,7 @@ export function PlanEditorModalContent({
               <div>
                 <label
                   className="form-label"
-                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--color-text-muted)", display: "block", marginBottom: "4px" }}
+                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--text-muted)", display: "block", marginBottom: "4px" }}
                 >
                   Max Offices
                 </label>
@@ -456,7 +456,7 @@ export function PlanEditorModalContent({
               <div>
                 <label
                   className="form-label"
-                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--color-text-muted)", display: "block", marginBottom: "4px" }}
+                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--text-muted)", display: "block", marginBottom: "4px" }}
                 >
                   Max Staff Seats
                 </label>
@@ -473,7 +473,7 @@ export function PlanEditorModalContent({
               <div>
                 <label
                   className="form-label"
-                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--color-text-muted)", display: "block", marginBottom: "4px" }}
+                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--text-muted)", display: "block", marginBottom: "4px" }}
                 >
                   Storage (GB)
                 </label>
@@ -490,7 +490,7 @@ export function PlanEditorModalContent({
               <div>
                 <label
                   className="form-label"
-                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--color-text-muted)", display: "block", marginBottom: "4px" }}
+                  style={{ fontSize: "12px", fontWeight: 500, color: "var(--text-muted)", display: "block", marginBottom: "4px" }}
                 >
                   Invoices / mo
                 </label>
@@ -511,7 +511,7 @@ export function PlanEditorModalContent({
                 <div>
                   <label
                     className="form-label"
-                    style={{ fontSize: "12px", fontWeight: 500, color: "var(--color-text-muted)", display: "block", marginBottom: "4px" }}
+                    style={{ fontSize: "12px", fontWeight: 500, color: "var(--text-muted)", display: "block", marginBottom: "4px" }}
                   >
                     Audit Trail Retention
                   </label>
@@ -527,7 +527,7 @@ export function PlanEditorModalContent({
                 <div>
                   <label
                     className="form-label"
-                    style={{ fontSize: "12px", fontWeight: 500, color: "var(--color-text-muted)", display: "block", marginBottom: "4px" }}
+                    style={{ fontSize: "12px", fontWeight: 500, color: "var(--text-muted)", display: "block", marginBottom: "4px" }}
                   >
                     Support Response SLA
                   </label>
@@ -545,7 +545,7 @@ export function PlanEditorModalContent({
           </div>
 
           {/* Feature Entitlements Checklist & Toggles */}
-          <div style={{ paddingTop: "16px", borderTop: "1px solid var(--color-border)" }}>
+          <div style={{ paddingTop: "16px", borderTop: "1px solid var(--border-default)" }}>
             <div
               style={{
                 display: "flex",
@@ -563,12 +563,12 @@ export function PlanEditorModalContent({
                     fontWeight: 700,
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
-                    color: "var(--color-text-muted)",
+                    color: "var(--text-muted)",
                   }}
                 >
                   Feature &amp; Capability Entitlements
                 </div>
-                <div style={{ fontSize: "11.5px", color: "var(--color-text-muted)", marginTop: "2px" }}>
+                <div style={{ fontSize: "11.5px", color: "var(--text-muted)", marginTop: "2px" }}>
                   Toggle capabilities or add custom feature lines for this tier.
                 </div>
               </div>
@@ -597,10 +597,10 @@ export function PlanEditorModalContent({
                 display: "grid",
                 gridTemplateColumns: "1fr 1fr",
                 gap: "8px 14px",
-                background: "var(--color-surface-nested)",
+                background: "var(--bg-subtle)",
                 padding: "14px",
                 borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--color-border)",
+                border: "1px solid var(--border-default)",
                 maxHeight: "240px",
                 overflowY: "auto",
               }}
@@ -615,8 +615,8 @@ export function PlanEditorModalContent({
                     gap: "6px",
                     padding: "6px 8px",
                     borderRadius: "var(--radius-xs)",
-                    background: "var(--color-surface-white)",
-                    border: "1px solid var(--color-border-subtle)",
+                    background: "var(--bg-surface)",
+                    border: "1px solid var(--border-subtle)",
                   }}
                 >
                   <label
@@ -625,7 +625,7 @@ export function PlanEditorModalContent({
                       alignItems: "flex-start",
                       gap: "9px",
                       fontSize: "12.5px",
-                      color: "var(--color-text-primary)",
+                      color: "var(--text-primary)",
                       cursor: "pointer",
                       flex: 1,
                       userSelect: "none",
@@ -652,7 +652,7 @@ export function PlanEditorModalContent({
                       type="button"
                       className="btn btn-ghost"
                       title="Remove feature line"
-                      style={{ padding: "2px 4px", height: "auto", color: "var(--color-text-muted)", flexShrink: 0 }}
+                      style={{ padding: "2px 4px", height: "auto", color: "var(--text-muted)", flexShrink: 0 }}
                       onClick={() => handleRemoveEntitlement(idx)}
                     >
                       <QrewIcon name="close" />
@@ -707,7 +707,7 @@ export function PlanEditorModalContent({
                 type="button"
                 className="btn btn-ghost"
                 style={{
-                  color: "var(--color-danger)",
+                  color: "var(--status-danger)",
                   border: "1px solid rgba(220,38,38,0.25)",
                   fontSize: "12.5px",
                 }}
@@ -726,8 +726,8 @@ export function PlanEditorModalContent({
               type="button"
               className="btn btn-primary"
               style={{
-                background: "var(--color-secondary)",
-                borderColor: "var(--color-secondary)",
+                background: "var(--brand-blue)",
+                borderColor: "var(--brand-blue)",
                 color: "#ffffff",
               }}
               onClick={() => handleSave()}
@@ -784,10 +784,10 @@ export function DeletePlanModalContent({
       <div className="modal-body" id="modal-body">
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
           <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-            <div style={{ color: "var(--color-danger)", flexShrink: 0, marginTop: "2px" }}>
+            <div style={{ color: "var(--status-danger)", flexShrink: 0, marginTop: "2px" }}>
               <QrewIcon name="alert" />
             </div>
-            <div style={{ fontSize: "13.5px", color: "var(--color-text-primary)", lineHeight: 1.5 }}>
+            <div style={{ fontSize: "13.5px", color: "var(--text-primary)", lineHeight: 1.5 }}>
               Are you sure you want to remove the custom tier <strong>{plan.name}</strong> ($
               {Number(plan.monthlyPrice).toLocaleString("en-US")}/mo)? This action removes the tier
               from the catalog.
@@ -797,8 +797,8 @@ export function DeletePlanModalContent({
           {enrolledTenants.length > 0 ? (
             <div
               style={{
-                background: "var(--color-surface-nested)",
-                border: "1px solid var(--color-border)",
+                background: "var(--bg-subtle)",
+                border: "1px solid var(--border-default)",
                 borderRadius: "var(--radius-sm)",
                 padding: "12px 14px",
               }}
@@ -807,7 +807,7 @@ export function DeletePlanModalContent({
                 style={{
                   fontSize: "12.5px",
                   fontWeight: 600,
-                  color: "var(--color-text-primary)",
+                  color: "var(--text-primary)",
                   marginBottom: "6px",
                 }}
               >
@@ -819,7 +819,7 @@ export function DeletePlanModalContent({
                 className="form-label"
                 style={{
                   fontSize: "12px",
-                  color: "var(--color-text-muted)",
+                  color: "var(--text-muted)",
                   display: "block",
                   marginBottom: "6px",
                 }}

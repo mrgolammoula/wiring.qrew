@@ -14,11 +14,13 @@ import { buildWorkspaceContext, getPanelUserInfo } from "@/lib/workspace-config"
 import { BackupCodesModalContent, TwoFactorSetupModalContent } from "./TwoFactorModals";
 
 const AVATAR_SWATCHES = [
-  { color: "#0F766E", title: "Teal (Brand)", match: ["#0F766E", "#0D9488"] },
-  { color: "#2563EB", title: "Blue (Platform)", match: ["#2563EB"] },
-  { color: "#7C3AED", title: "Purple (Tenant)", match: ["#7C3AED"] },
-  { color: "#EA580C", title: "Orange (Config)", match: ["#EA580C", "#F97316"] },
-  { color: "#1E293B", title: "Dark Slate", match: ["#1E293B"] },
+  { color: "#247C73", title: "Deep Teal (Super Admin)", match: ["#247C73", "#0F766E", "#0D9488"] },
+  { color: "#4779B8", title: "Muted Blue (Platform)", match: ["#4779B8", "#2563EB"] },
+  { color: "#8871AC", title: "Muted Violet (Tenant)", match: ["#8871AC", "#7C3AED"] },
+  { color: "#47856C", title: "Sage Green (Office)", match: ["#47856C"] },
+  { color: "#B38A4C", title: "Muted Amber (Office Admin)", match: ["#B38A4C", "#EA580C", "#F97316"] },
+  { color: "#B66F79", title: "Dusty Rose (Office Config)", match: ["#B66F79"] },
+  { color: "#172B2A", title: "Forest Slate", match: ["#172B2A", "#1E293B"] },
 ];
 
 function subscribeNoop() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { QrewChatbot } from "@/components/chatbot/QrewChatbot";
 import { QrewThemeProvider } from "@/components/providers/QrewThemeProvider";
 import { ShellLayoutProvider } from "@/components/providers/ShellLayoutProvider";
 import { StoreProvider } from "@/components/providers/StoreProvider";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ShellLayoutProvider>
               <UiFeedbackProvider>
                 {children}
+                <QrewChatbot />
               </UiFeedbackProvider>
             </ShellLayoutProvider>
           </QrewThemeProvider>

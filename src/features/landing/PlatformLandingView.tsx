@@ -73,15 +73,15 @@ export function PlatformLandingView() {
                 <Link
                   href={routes.office(
                     DEFAULT_CONTEXT_IDS.tenantId,
-                    DEFAULT_CONTEXT_IDS.officeId,
+                    "off_ctg_port",
                     "overview"
                   )}
                   className="workspace-tab"
                   role="tab"
-                  title="Office Workspace"
+                  title="Office / E-commerce"
                 >
                   <span className="ws-tab-indicator office" />
-                  <span className="ws-tab-text">Office</span>
+                  <span className="ws-tab-text">Office/E-commerce</span>
                 </Link>
                 <Link
                   href={routes.officeConfig(
