@@ -1,3 +1,10 @@
+import {
+  createDefaultOfficeWorkspaceConfig,
+  resolveOfficeWorkspaceConfig,
+  type OfficePageConfig,
+  type OfficePageId,
+  type OfficeWorkspaceConfig,
+} from "./office-sections-config";
 import { DEFAULT_DATA, STORAGE_KEY } from "./seed-data";
 import type {
   AuditLogEntry,
@@ -958,7 +965,8 @@ export class DataStore {
   }
 
   // --- Office Configuration ---
-  getOfficeConfig(officeId: string): OfficeConfig {
+  getOfficeConfig(officeId: string, _version?: number): OfficeConfig {
+    void _version;
     if (!this.data.officeConfigs) this.data.officeConfigs = {};
     if (this.data.officeConfigs[officeId]) {
       return { ...this.data.officeConfigs[officeId] };
@@ -998,6 +1006,70 @@ export class DataStore {
 
     this.save();
     return this.data.officeConfigs[officeId];
+  }
+
+  getOfficeWorkspaceConfig(officeId: string, _version?: number): OfficeWorkspaceConfig {
+    const cfg = this.getOfficeConfig(officeId, _version);
+    return resolveOfficeWorkspaceConfig(officeId, cfg.workspaceConfig);
+  }
+
+  saveOfficeWorkspaceConfig(
+    officeId: string,
+    patch: Partial<OfficeWorkspaceConfig> | ((current: OfficeWorkspaceConfig) => OfficeWorkspaceConfig)
+  ): OfficeWorkspaceConfig {
+    const current = this.getOfficeWorkspaceConfig(officeId);
+    const nextRaw =
+      typeof patch === "function"
+        ? patch(clone(current))
+        : {
+            ...current,
+            ...patch,
+            pages: patch.pages ? { ...current.pages, ...patch.pages } : current.pages,
+          };
+    const next = resolveOfficeWorkspaceConfig(officeId, nextRaw);
+    this.saveOfficeConfig(officeId, { workspaceConfig: next });
+    return next;
+  }
+
+  saveOfficePageConfig(
+    officeId: string,
+    pageId: OfficePageId,
+    patch: Partial<OfficePageConfig> | ((current: OfficePageConfig) => OfficePageConfig)
+  ): OfficeWorkspaceConfig {
+    return this.saveOfficeWorkspaceConfig(officeId, (current) => {
+      const prevPage = current.pages[pageId];
+      const updatedPage =
+        typeof patch === "function"
+          ? patch(clone(prevPage))
+          : {
+              ...prevPage,
+              ...patch,
+              id: pageId,
+              actions: patch.actions ? { ...prevPage.actions, ...patch.actions } : prevPage.actions,
+              lists: patch.lists ? { ...prevPage.lists, ...patch.lists } : prevPage.lists,
+            };
+      return {
+        ...current,
+        pages: {
+          ...current.pages,
+          [pageId]: updatedPage,
+        },
+      };
+    });
+  }
+
+  resetOfficeWorkspaceConfig(officeId: string, pageId?: OfficePageId): OfficeWorkspaceConfig {
+    const defaults = createDefaultOfficeWorkspaceConfig(officeId);
+    if (!pageId) {
+      return this.saveOfficeWorkspaceConfig(officeId, defaults);
+    }
+    return this.saveOfficeWorkspaceConfig(officeId, (current) => ({
+      ...current,
+      pages: {
+        ...current.pages,
+        [pageId]: defaults.pages[pageId],
+      },
+    }));
   }
 
   // --- Departments ---
