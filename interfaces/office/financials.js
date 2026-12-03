@@ -1608,12 +1608,13 @@
    * Modal: Staff Wallet History (opens from My Wallet History button or clicking any Organization Wallets row)
    */
   Qrew.views.office.openWalletHistoryModal = (staffName, staffRole = '', staffEmail = '') => {
+    const officeId = state.currentOfficeId || Qrew.state.currentOfficeId || 'off_ctg_port';
     const target = (staffName || '').trim().toLowerCase();
-    const wallet = QrewStore.getUserWallet(state.currentOfficeId, staffName);
+    const wallet = QrewStore.getUserWallet(officeId, staffName);
     const balance = wallet ? Number(wallet.balance || 0) : 0;
 
-    const expenses = QrewStore.getOfficeExpenses(state.currentOfficeId) || [];
-    const requisitions = QrewStore.getOfficeRequisitions(state.currentOfficeId) || [];
+    const expenses = QrewStore.getOfficeExpenses(officeId) || [];
+    const requisitions = QrewStore.getOfficeRequisitions(officeId) || [];
 
     const history = [];
 

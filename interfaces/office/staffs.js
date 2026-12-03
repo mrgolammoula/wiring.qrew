@@ -31,7 +31,9 @@
     { key: 'role_asc', label: 'Role (A-Z)' },
     { key: 'role_desc', label: 'Role (Z-A)' },
     { key: 'dept_asc', label: 'Department (A-Z)' },
-    { key: 'dept_desc', label: 'Department (Z-A)' }
+    { key: 'dept_desc', label: 'Department (Z-A)' },
+    { key: 'balance_asc', label: 'Wallet Balance (Lowest)' },
+    { key: 'balance_desc', label: 'Wallet Balance (Highest)' }
   ];
 
   const COLS = [
@@ -41,6 +43,7 @@
     { key: 'department', label: 'Department' },
     { key: 'phone', label: 'Phone' },
     { key: 'date', label: 'Joined' },
+    { key: 'balance', label: 'Wallet Balance' },
     { key: 'action', label: 'Action' }
   ];
 
@@ -51,6 +54,18 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
+  const formatFullDate = (dateStr) => {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  };
+
+  const formatMoney = (amount) => {
+    const num = Number(amount || 0);
+    return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
   const getFilteredData = () => {
     const allStaff = QrewStore.getOfficeStaff(state.currentOfficeId) || [];
     const pool = allStaff.filter(member => {
@@ -59,7 +74,17 @@
     });
     const q = (state.searchTerm || '').trim().toLowerCase();
     const filtered = pool
-      .map((member, idx) => ({ ...member, _staffCode: `STF-${String(idx + 1).padStart(3, '0')}` }))
+      .map((member, idx) => {
+        const name = (member.user && member.user.name) ? member.user.name : 'Unknown User';
+        const wallet = QrewStore.getUserWallet ? QrewStore.getUserWallet(state.currentOfficeId, name) : null;
+        const balance = wallet ? Number(wallet.balance || 0) : 0;
+        return {
+          ...member,
+          _staffCode: `STF-${String(idx + 1).padStart(3, '0')}`,
+          _balance: balance,
+          _balanceStr: formatMoney(balance)
+        };
+      })
       .filter(member => {
         const name = (member.user && member.user.name) ? member.user.name : 'Unknown User';
         const email = (member.user && member.user.email) ? member.user.email : '';
@@ -73,14 +98,16 @@
           role,
           department: dept,
           phone,
-          date: dispDate
+          date: dispDate,
+          balance: member._balanceStr
         };
         if (!QrewUI.tableFilter.matches(colVals, state.colFilters)) return false;
         if (!q) return true;
         return name.toLowerCase().includes(q) || email.toLowerCase().includes(q) ||
           phone.toLowerCase().includes(q) || role.toLowerCase().includes(q) ||
           dept.toLowerCase().includes(q) || dispDate.toLowerCase().includes(q) ||
-          member._staffCode.toLowerCase().includes(q);
+          member._staffCode.toLowerCase().includes(q) ||
+          member._balanceStr.toLowerCase().includes(q) || String(member._balance).includes(q);
       })
       .sort((a, b) => {
         const nameA = (a.user && a.user.name) ? a.user.name : '';
@@ -93,6 +120,8 @@
           case 'role_desc': return String(b.officeRole || '').localeCompare(String(a.officeRole || ''));
           case 'dept_asc': return String(a.department || '').localeCompare(String(b.department || ''));
           case 'dept_desc': return String(b.department || '').localeCompare(String(a.department || ''));
+          case 'balance_asc': return (a._balance || 0) - (b._balance || 0);
+          case 'balance_desc': return (b._balance || 0) - (a._balance || 0);
           default: return String(b.assignedAt || '').localeCompare(String(a.assignedAt || ''));
         }
       });
@@ -111,34 +140,38 @@
         <table class="ut-table">
           <thead>
             <tr>
-              ${isVis('id') ? tf.renderTh('Staff ID', 'id', cf, 'width: 12%;', 'stf') : ''}
-              ${isVis('name') ? tf.renderTh('Staff Name', 'name', cf, 'width: 21%;', 'stf') : ''}
-              ${isVis('role') ? tf.renderTh('Role', 'role', cf, 'width: 18%;', 'stf') : ''}
-              ${isVis('department') ? tf.renderTh('Department', 'department', cf, 'width: 18%;', 'stf') : ''}
-              ${isVis('phone') ? tf.renderTh('Phone', 'phone', cf, 'width: 14%;', 'stf') : ''}
-              ${isVis('date') ? tf.renderTh('Joined', 'date', cf, 'width: 11%;', 'stf') : ''}
-              ${isVis('action') ? `<th style="width: 6%; text-align: center;">Action</th>` : ''}
+              ${isVis('id') ? tf.renderTh('Staff ID', 'id', cf, 'width: 11%;', 'stf') : ''}
+              ${isVis('name') ? tf.renderTh('Staff Name', 'name', cf, 'width: 19%;', 'stf') : ''}
+              ${isVis('role') ? tf.renderTh('Role', 'role', cf, 'width: 15%;', 'stf') : ''}
+              ${isVis('department') ? tf.renderTh('Department', 'department', cf, 'width: 16%;', 'stf') : ''}
+              ${isVis('phone') ? tf.renderTh('Phone', 'phone', cf, 'width: 13%;', 'stf') : ''}
+              ${isVis('date') ? tf.renderTh('Joined', 'date', cf, 'width: 10%;', 'stf') : ''}
+              ${isVis('balance') ? tf.renderTh('Wallet Balance', 'balance', cf, 'width: 11%;', 'stf') : ''}
+              ${isVis('action') ? `<th style="width: 5%; text-align: center;">Action</th>` : ''}
             </tr>
           </thead>
           <tbody>
             ${filteredStaff.length === 0 ? `
-              <tr><td colspan="7" style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching staff members found.</td></tr>
+              <tr><td colspan="8" style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching staff members found.</td></tr>
             ` : filteredStaff.map((member, idx) => {
               const user = member.user || {};
               const name = user.name || 'Unknown User';
+              const email = user.email || '';
               const phone = user.phone || '—';
               const role = member.officeRole || 'Office Staff';
               const dept = member.department || 'General Operations';
               const dispDate = formatDisplayDate(member.assignedAt);
               const code = member._staffCode || `STF-${String(idx + 1).padStart(3, '0')}`;
+              const balanceStr = member._balanceStr || formatMoney(0);
               return `
                 <tr>
                   ${isVis('id') ? `<td class="${cellCls('id')}" data-filter-col="id" data-filter-val="${QrewUI.escapeHtml(code)}"><span class="ut-id-pill">${hl(code, 'id')}</span></td>` : ''}
-                  ${isVis('name') ? `<td class="${cellCls('name')}" data-filter-col="name" data-filter-val="${QrewUI.escapeHtml(name)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><span class="ut-strong">${hl(name, 'name')}</span></td>` : ''}
+                  ${isVis('name') ? `<td class="${cellCls('name')}" data-filter-col="name" data-filter-val="${QrewUI.escapeHtml(name)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><span class="ut-strong staff-name-link" style="cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openStaffProfileModal('${QrewUI.escapeHtml(member.userId || '')}', '${QrewUI.escapeHtml(name)}', '${QrewUI.escapeHtml(email)}', '${QrewUI.escapeHtml(role)}', '${QrewUI.escapeHtml(member.assignedAt || '')}')" title="View staff profile">${hl(name, 'name')}</span></td>` : ''}
                   ${isVis('role') ? `<td class="${cellCls('role')}" data-filter-col="role" data-filter-val="${QrewUI.escapeHtml(role)}"><span class="ut-cat-pill">${hl(role, 'role')}</span></td>` : ''}
                   ${isVis('department') ? `<td class="${cellCls('department')}" data-filter-col="department" data-filter-val="${QrewUI.escapeHtml(dept)}" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${hl(dept, 'department')}</td>` : ''}
                   ${isVis('phone') ? `<td class="ut-date ${cellCls('phone')}" data-filter-col="phone" data-filter-val="${QrewUI.escapeHtml(phone)}">${hl(phone, 'phone')}</td>` : ''}
                   ${isVis('date') ? `<td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>` : ''}
+                  ${isVis('balance') ? `<td class="ut-amount ${cellCls('balance')}" data-filter-col="balance" data-filter-val="${QrewUI.escapeHtml(balanceStr)}"><span class="staff-balance-link" style="cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openWalletHistoryModal('${QrewUI.escapeHtml(name)}', '${QrewUI.escapeHtml(role)}', '${QrewUI.escapeHtml(email)}')" title="View wallet history">${hl(balanceStr, 'balance')}</span></td>` : ''}
                   ${isVis('action') ? `
                     <td style="text-align: center; padding: 10px;">
                       <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.removeStaffPrompt('${member.userId}', '${QrewUI.escapeHtml(name)}')" title="Remove Staff">
@@ -496,6 +529,55 @@
         };
       }
     });
+  };
+
+  Qrew.views.office.openStaffProfileModal = (userId, name, email = '', role = 'Office Staff', joinedAt = '') => {
+    const initial = (name || '?').trim().charAt(0).toUpperCase() || '?';
+    const joinedDisplay = formatFullDate(joinedAt);
+    const existing = document.getElementById('staff-profile-modal-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'staff-profile-modal-overlay';
+    overlay.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;';
+
+    overlay.innerHTML = `
+      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; width: 100%; max-width: 500px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16); padding: 24px 26px; position: relative;">
+        <button type="button" id="close-staff-profile-modal" aria-label="Close" style="position: absolute; top: 18px; right: 18px; background: none; border: none; color: #64748B; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; border-radius: 6px;">&times;</button>
+        <div style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">Staff Profile</div>
+        <div style="font-size: 13.5px; color: #64748B; margin: 0 0 22px 0;">Detailed information for ${QrewUI.escapeHtml(name)}</div>
+
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: #E6F4EA; border: 1px solid #CEEAD6; color: #137333; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            ${QrewUI.escapeHtml(initial)}
+          </div>
+          <div style="min-width: 0;">
+            <div style="font-size: 18px; font-weight: 700; color: #0F172A; line-height: 1.25;">${QrewUI.escapeHtml(name)}</div>
+            <div style="font-size: 13.5px; color: #64748B; margin-top: 2px; word-break: break-all;">${QrewUI.escapeHtml(email || '—')}</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Office Role</div>
+            <span style="display: inline-block; padding: 4px 12px; font-size: 12.5px; font-weight: 600; color: #1E293B; background: #FFFBF5; border: 1px solid #F3E8D8; border-radius: 999px;">
+              ${QrewUI.escapeHtml(role)}
+            </span>
+          </div>
+          <div>
+            <div style="font-size: 12.5px; color: #64748B; margin-bottom: 6px;">Joined Workspace</div>
+            <div style="font-size: 14px; font-weight: 500; color: #0F172A;">${QrewUI.escapeHtml(joinedDisplay)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector('#close-staff-profile-modal').onclick = close;
+    overlay.onclick = (e) => {
+      if (e.target === overlay) close();
+    };
   };
 
   Qrew.views.office.removeStaffPrompt = (userId, name) => {
