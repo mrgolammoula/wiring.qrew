@@ -2,7 +2,9 @@ import React, { Suspense } from "react";
 import { RouteSuspenseFallback } from "@/components/shell/RouteSuspenseFallback";
 import { BlankTitledPage } from "@/components/ui/Badges";
 import { InvoiceTemplatesView } from "@/features/office-config/InvoiceTemplatesView";
-import { PlansEntitlementsView } from "@/features/platform/PlansEntitlementsView";
+import { OfficeConfigOverviewView } from "@/features/office-config/OfficeConfigOverviewView";
+import { OfficeSectionConfigView } from "@/features/office-config/OfficeSectionConfigView";
+import { OFFICE_CONFIG_VIEW_TO_PAGE_ID } from "@/lib/office-sections-config";
 import { getWorkspacePageTitle, WORKSPACE_BLANK_TITLES } from "@/lib/routes";
 
 const STATIC_OFFICE_PARAMS = [
@@ -16,8 +18,6 @@ export function generateStaticParams() {
   const views = [
     ...Object.keys(WORKSPACE_BLANK_TITLES["office-config"]),
     "invoice-templates",
-    "plans-entitlements",
-    "plans",
   ];
   return STATIC_OFFICE_PARAMS.flatMap(({ tenantId, officeId }) =>
     views.map((view) => ({ tenantId, officeId, view }))
@@ -31,11 +31,23 @@ async function OfficeConfigViewContent({
 }) {
   const { tenantId, officeId, view } = await params;
 
+  if (view === "overview") {
+    return <OfficeConfigOverviewView key={officeId} tenantId={tenantId} officeId={officeId} />;
+  }
   if (view === "invoice-templates") {
     return <InvoiceTemplatesView key={officeId} officeId={officeId} tenantId={tenantId} />;
   }
-  if (view === "plans-entitlements" || view === "plans") {
-    return <PlansEntitlementsView />;
+
+  const mappedPageId = OFFICE_CONFIG_VIEW_TO_PAGE_ID[view];
+  if (mappedPageId) {
+    return (
+      <OfficeSectionConfigView
+        key={`${officeId}_${mappedPageId}`}
+        tenantId={tenantId}
+        officeId={officeId}
+        pageId={mappedPageId}
+      />
+    );
   }
 
   return <BlankTitledPage title={getWorkspacePageTitle("office-config", view) || "Overview"} />;

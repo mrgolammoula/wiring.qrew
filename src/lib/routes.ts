@@ -36,7 +36,16 @@ export const WORKSPACE_BLANK_TITLES: Record<string, Record<string, string>> = {
     overview: "Overview",
     "roles-permissions": "Roles and Permissions",
     roles: "Roles and Permissions",
-    "customize-fields": "Customize fields",
+    "dashboard-config": "Dashboard Config",
+    "customers-config": "Customers Config",
+    "clients-config": "Clients Config",
+    "products-config": "Products Config",
+    "inventory-config": "Inventory Config",
+    "suppliers-config": "Suppliers Config",
+    "orders-config": "Orders Config",
+    "files-config": "Files Config",
+    "financials-config": "Financials Config",
+    "staffs-config": "Staffs Config",
   },
   office: {
     dashboard: "Dashboard",
@@ -81,12 +90,7 @@ export function getWorkspacePageTitle(workspace: WorkspaceId, view: string): str
   if (workspace === "office-admin") {
     return "Overview";
   }
-  if (
-    workspace === "office-config" &&
-    view !== "invoice-templates" &&
-    view !== "plans-entitlements" &&
-    view !== "plans"
-  ) {
+  if (workspace === "office-config" && view !== "invoice-templates") {
     return "Overview";
   }
   if (workspace === "tenant-super-admin") {

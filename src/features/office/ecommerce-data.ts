@@ -12,8 +12,10 @@ export const ORDER_STATUSES = [
   "Cancelled",
 ] as const;
 
-export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type OrderStatus = (typeof ORDER_STATUSES)[number] | (string & {});
 export type StockStatus = "In Stock" | "Low Stock" | "Out of Stock";
+
+export type CustomFieldValues = Record<string, string | number | boolean>;
 
 export interface OrderItem {
   product: string;
@@ -39,6 +41,7 @@ export interface EcommerceOrder {
   shippingReference: string;
   stockCommitted?: boolean;
   stockDeducted?: boolean;
+  customFields?: CustomFieldValues;
 }
 
 export interface EcommerceProduct {
@@ -55,6 +58,7 @@ export interface EcommerceProduct {
   category: string;
   description: string;
   archived?: boolean;
+  customFields?: CustomFieldValues;
 }
 
 export interface EcommerceCustomer {
@@ -64,6 +68,7 @@ export interface EcommerceCustomer {
   phone: string;
   address: string;
   archived?: boolean;
+  customFields?: CustomFieldValues;
 }
 
 export interface EcommerceReview {
@@ -108,8 +113,9 @@ export interface EcommerceSupplier {
   address: string;
   website: string;
   notes: string;
-  status: "Active" | "Inactive";
+  status: "Active" | "Inactive" | (string & {});
   archived?: boolean;
+  customFields?: CustomFieldValues;
 }
 
 export interface EcommerceState {
@@ -502,7 +508,12 @@ export function isEcommerceOffice(officeId?: string | null): boolean {
   return officeId === ECOMMERCE_OFFICE_ID;
 }
 
-export function formatMoney(amount: number): string {
+export function formatMoney(amount: number, currencySymbol?: string): string {
+  if (currencySymbol && currencySymbol !== "৳") {
+    return `${currencySymbol}${new Intl.NumberFormat("en-BD", {
+      maximumFractionDigits: 2,
+    }).format(Number(amount) || 0)}`;
+  }
   return new Intl.NumberFormat("en-BD", {
     style: "currency",
     currency: "BDT",
@@ -510,8 +521,8 @@ export function formatMoney(amount: number): string {
   }).format(amount);
 }
 
-export function formatProductPrice(amount: number): string {
-  return `৳${new Intl.NumberFormat("en-BD", {
+export function formatProductPrice(amount: number, currencySymbol = "৳"): string {
+  return `${currencySymbol}${new Intl.NumberFormat("en-BD", {
     maximumFractionDigits: 2,
   }).format(Number(amount) || 0)}`;
 }

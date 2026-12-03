@@ -1,3 +1,5 @@
+import type { OfficeWorkspaceConfig } from "./office-sections-config";
+
 export type WorkspaceId =
   | "landing"
   | "tenant-landing"
@@ -167,6 +169,7 @@ export interface OfficeConfig {
   shifts: string[];
   checkInGrace: string;
   accessControlMode: string;
+  workspaceConfig?: OfficeWorkspaceConfig;
 }
 
 export interface MemberTask {
