@@ -39,6 +39,10 @@ describe("App Router paths & legacy hash mapping", () => {
     expect(mapHashToPath("#office-config/invoice-templates")).toBe(
       routes.officeConfig("ten_sst", "off_ctg_port", "invoice-templates")
     );
+    expect(mapHashToPath("#office-config/workflows")).toBe(
+      routes.officeConfig("ten_sst", "off_ctg_port", "workflows")
+    );
+    expect(getWorkspacePageTitle("office-config", "workflows")).toBeNull();
     expect(mapHashToPath("#profile?tab=security&ws=tenant")).toBe(
       routes.profile("security", "tenant")
     );
@@ -80,6 +84,7 @@ describe("App Router paths & legacy hash mapping", () => {
     const ecomLabels = getSidebarConfig(ecomCtx).items.map((i) => i.label);
     expect(ecomLabels).toEqual([
       "Overview",
+      "Workflows",
       "Invoice Templates",
       "Roles and Permissions",
       "Dashboard Config",
@@ -100,6 +105,7 @@ describe("App Router paths & legacy hash mapping", () => {
     const stdLabels = getSidebarConfig(stdCtx).items.map((i) => i.label);
     expect(stdLabels).toEqual([
       "Overview",
+      "Workflows",
       "Invoice Templates",
       "Roles and Permissions",
       "Dashboard Config",

@@ -90,7 +90,12 @@ export function getWorkspacePageTitle(workspace: WorkspaceId, view: string): str
   if (workspace === "office-admin") {
     return "Overview";
   }
-  if (workspace === "office-config" && view !== "invoice-templates") {
+  if (
+    workspace === "office-config" &&
+    view !== "invoice-templates" &&
+    view !== "workflows" &&
+    view !== "qrewflow"
+  ) {
     return "Overview";
   }
   if (workspace === "tenant-super-admin") {

@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
   cacheComponents: !isStaticExport,
   partialPrefetching: !isStaticExport,
   reactCompiler: true,
+  turbopack: {
+    root: process.cwd(),
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
   ...(isStaticExport
     ? {
         output: "export" as const,
