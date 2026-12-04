@@ -598,6 +598,12 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
           active: view === "overview",
         },
         {
+          label: "Workflows",
+          href: routes.officeConfig(tenantId, officeId, "workflows"),
+          icon: "layers",
+          active: view === "workflows" || view === "qrewflow",
+        },
+        {
           label: "Invoice Templates",
           href: routes.officeConfig(tenantId, officeId, "invoice-templates"),
           icon: "invoice",
