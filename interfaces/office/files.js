@@ -76,6 +76,20 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
+  const formatElapsedDuration = (startDateStr, endDateStr = null) => {
+    const start = startDateStr ? new Date(startDateStr) : null;
+    if (!start || isNaN(start.getTime())) return '1m';
+    const end = endDateStr ? new Date(endDateStr) : new Date();
+    const diffMs = Math.max(60000, end.getTime() - start.getTime());
+    const totalMins = Math.floor(diffMs / 60000);
+    const days = Math.floor(totalMins / (60 * 24));
+    const hours = Math.floor((totalMins % (60 * 24)) / 60);
+    const mins = totalMins % 60;
+    if (days > 0) return `${days}d ${hours}h`;
+    if (hours > 0) return `${hours}h ${mins}m`;
+    return `${mins}m`;
+  };
+
   const getDateParts = (dateStr) => {
     const d = dateStr ? new Date(dateStr) : null;
     if (!d || isNaN(d.getTime())) {
@@ -965,6 +979,8 @@
     const status = file.status || 'Created';
     const isCompleted = String(status).trim().toLowerCase() === 'completed';
     const totalExp = getFileTotalExpenses(file, officeId);
+    const durationLabel = formatElapsedDuration(file.createdAt || file.eta, isCompleted ? (file.completedAt || null) : null);
+    const durationPillHtml = `<span style="font-size: 10.5px; font-weight: 600; color: #64748B; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 6px; padding: 1px 6px; white-space: nowrap; line-height: 1.4;">${QrewUI.escapeHtml(durationLabel)}</span>`;
 
     const existing = document.getElementById('file-detail-modal-overlay');
     if (existing) existing.remove();
@@ -993,21 +1009,22 @@
           <!-- Left Column: Stage Stepper + Metadata -->
           <div style="padding: 24px; border-right: 1px solid #E2E8F0;">
             ${isCompleted ? `
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 8px;">
+              <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; gap: 8px;">
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                  ${durationPillHtml}
                   <div style="width: 30px; height: 30px; border-radius: 50%; background: #A5B4FC; color: #FFFFFF; display: flex; align-items: center; justify-content: center;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
                   <span style="font-size: 12px; color: #64748B;">Created</span>
                 </div>
-                <div style="flex: 1; height: 1px; background: #CBD5E1; margin-bottom: 20px;"></div>
+                <div style="flex: 1; height: 1px; background: #CBD5E1; margin-bottom: 36px;"></div>
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
                   <div style="width: 38px; height: 38px; border-radius: 50%; background: #10B981; color: #064E3B; border: 4px solid #D1FAE5; box-shadow: 0 2px 8px rgba(16,185,129,0.28); display: flex; align-items: center; justify-content: center;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>
                   </div>
                   <span style="font-size: 12.5px; font-weight: 700; color: #0F172A;">Completed</span>
                 </div>
-                <div style="flex: 1; height: 1px; background: #CBD5E1; margin-bottom: 20px;"></div>
+                <div style="flex: 1; height: 1px; background: #CBD5E1; margin-bottom: 36px;"></div>
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
                   <div style="width: 34px; height: 34px; border-radius: 50%; background: #ECFDF5; border: 1.5px solid #A7F3D0; color: #10B981; display: flex; align-items: center; justify-content: center;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
@@ -1021,12 +1038,13 @@
                 <span><strong style="color: #0F172A;">Workflow Finished:</strong> This file has reached the "Completed" terminal stage.</span>
               </div>
             ` : `
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px;">
+              <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; gap: 12px;">
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                  ${durationPillHtml}
                   <div style="width: 36px; height: 36px; border-radius: 50%; background: #4F46E5; border: 3px solid #E0E7FF; box-shadow: 0 2px 6px rgba(79,70,229,0.25);"></div>
                   <span style="font-size: 12px; font-weight: 600; color: #0F172A;">${QrewUI.escapeHtml(status)}</span>
                 </div>
-                <div style="flex: 1; height: 1px; background: #CBD5E1; margin-bottom: 20px;"></div>
+                <div style="flex: 1; height: 1px; background: #CBD5E1; margin-bottom: 36px;"></div>
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
                   <div style="width: 34px; height: 34px; border-radius: 50%; border: 1.5px dashed #94A3B8; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 18px;">+</div>
                   <span style="font-size: 12px; color: #64748B;">Next Stage</span>
@@ -1119,6 +1137,7 @@
     if (advanceBtn) {
       advanceBtn.onclick = () => {
         file.status = 'Completed';
+        file.completedAt = new Date().toISOString();
         if (QrewStore.save) QrewStore.save();
         if (document.getElementById('files-table-card')) {
           Qrew.views.office.renderFiles(state.currentOfficeId, state.currentTenantId);
