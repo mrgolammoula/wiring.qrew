@@ -258,39 +258,31 @@
   };
 
   const renderBoardView = (filteredFiles) => {
-    const colOrder = ['Created', 'In-Progress', 'Completed'];
-    const extras = [];
-    filteredFiles.forEach(f => {
-      if (!colOrder.includes(f._status) && !extras.includes(f._status)) extras.push(f._status);
-    });
-    const columns = [...colOrder, ...extras];
-    const dotColor = (status) => {
-      const s = status.toLowerCase();
-      if (s === 'completed') return '#10B981';
-      if (s === 'in-progress') return '#F59E0B';
-      return '#6366F1';
-    };
+    const columns = ['Created', 'Completed'];
+    const dotColor = (status) => status.toLowerCase() === 'completed' ? '#10B981' : '#6366F1';
 
     return `
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding: 16px; background: var(--color-surface, #F8FAFC); align-items: start;">
         ${columns.map(colStatus => {
-          const colFiles = filteredFiles.filter(f => f._status === colStatus);
-          if (colFiles.length === 0 && !colOrder.includes(colStatus)) return '';
-          const isCompleted = colStatus.toLowerCase() === 'completed';
+          const isCompletedCol = colStatus.toLowerCase() === 'completed';
+          const colFiles = filteredFiles.filter(f => {
+            const isFileCompleted = String(f._status || '').trim().toLowerCase() === 'completed';
+            return isCompletedCol ? isFileCompleted : !isFileCompleted;
+          });
           return `
             <div style="background: var(--color-surface-white, #FFFFFF); border: 1px solid var(--color-border, #E2E8F0); border-radius: 12px; padding: 14px;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span style="width: 8px; height: 8px; border-radius: 50%; background: ${dotColor(colStatus)}; display: inline-block;"></span>
                   <span style="font-size: 13.5px; font-weight: 700; color: var(--color-text-primary, #0F172A);">${QrewUI.escapeHtml(colStatus)}</span>
-                  ${isCompleted ? `<span style="font-size: 11px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 7px; border-radius: 6px;">Terminal</span>` : ''}
+                  ${isCompletedCol ? `<span style="font-size: 11px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 7px; border-radius: 6px;">Terminal</span>` : ''}
                 </div>
                 <span style="font-size: 11.5px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 8px; border-radius: 999px;">${colFiles.length}</span>
               </div>
 
               <div style="display: flex; flex-direction: column; gap: 10px;">
                 ${colFiles.length === 0 ? `
-                  <div style="padding: 20px 12px; text-align: center; font-size: 12.5px; color: #94A3B8; border: 1px dashed #E2E8F0; border-radius: 10px;">No files</div>
+                  <div style="padding: 48px 12px; text-align: center; font-size: 12.5px; color: #94A3B8; border: 1px dashed #E2E8F0; border-radius: 10px;">No files in this stage</div>
                 ` : colFiles.map(file => {
                   const parts = getDateParts(file._createdRaw);
                   return `
