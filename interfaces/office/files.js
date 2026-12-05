@@ -13,6 +13,9 @@
   const state = {
     statusFilter: 'active', // 'active' | 'archived'
     viewMode: 'list', // 'list' | 'board' | 'tree' | 'folder'
+    groupBy: 'date', // 'date' | 'client' | 'status'
+    treeExpanded: {}, // map of group key -> boolean
+    folderPath: [], // breadcrumb segments
     searchTerm: '',
     sortBy: 'date_desc',
     hiddenCols: {},
@@ -23,8 +26,21 @@
 
   const CHECK_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
   const CHEVRON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+  const CHEVRON_RIGHT_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
   const SLIDERS_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`;
   const FILE_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+  const LIST_VIEW_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`;
+  const BOARD_VIEW_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg>`;
+  const TREE_VIEW_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>`;
+  const FOLDER_VIEW_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+  const FOLDER_BLUE_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+  const FOLDER_MUTED_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+
+  const GROUP_OPTIONS = [
+    { key: 'date', label: 'Created Date' },
+    { key: 'client', label: 'Client' },
+    { key: 'status', label: 'Status' }
+  ];
 
   const SORT_OPTIONS = [
     { key: 'date_desc', label: 'Created (Newest)' },
@@ -58,6 +74,34 @@
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return dateStr;
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
+  const getDateParts = (dateStr) => {
+    const d = dateStr ? new Date(dateStr) : null;
+    if (!d || isNaN(d.getTime())) {
+      return { year: '2026', month: 'Unknown', shortDate: '—' };
+    }
+    return {
+      year: String(d.getFullYear()),
+      month: d.toLocaleDateString('en-US', { month: 'long' }),
+      shortDate: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    };
+  };
+
+  const renderStatusBadges = (status, hlText = null) => {
+    const label = hlText || QrewUI.escapeHtml(status || 'Created');
+    const isCompleted = String(status || '').trim().toLowerCase() === 'completed';
+    return `
+      <span style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+        <span class="ut-cat-pill">${label}</span>
+        ${isCompleted ? `
+          <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; font-size: 11.5px; font-weight: 600; color: #059669; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 999px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+            Terminated
+          </span>
+        ` : ''}
+      </span>
+    `;
   };
 
   const getFileExpensesList = (file, officeId = state.currentOfficeId) => {
@@ -140,48 +184,25 @@
     return { pool, filtered };
   };
 
-  const renderTableInner = (filteredFiles) => {
-    if (state.viewMode !== 'list') {
-      if (filteredFiles.length === 0) {
-        return `<div style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching files found.</div>`;
-      }
-      return `
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 16px;">
-          ${filteredFiles.map(file => `
-            <div style="border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; background: #FFFFFF;">
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                ${FILE_ICON_SVG}
-                <span class="ut-strong file-detail-link" style="cursor: pointer; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="event.stopPropagation(); Qrew.views.office.openFileDetailModal('${QrewUI.escapeHtml(file.id)}')">${QrewUI.escapeHtml(file._displayName)}</span>
-              </div>
-              <div style="font-size: 12.5px; color: #64748B; margin-bottom: 10px;">
-                Client: <span class="file-client-link" style="cursor: pointer; color: #0F172A; font-weight: 500;" onclick="event.stopPropagation(); Qrew.views.office.openFileClientModal('${QrewUI.escapeHtml(file._client)}')">${QrewUI.escapeHtml(file._client)}</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="ut-cat-pill">${QrewUI.escapeHtml(file._status)}</span>
-                <span class="ut-amount file-expense-link" style="cursor: pointer;" onclick="event.stopPropagation(); Qrew.views.office.openFileExpensesModal('${QrewUI.escapeHtml(file.id)}')">${QrewUI.escapeHtml(file._totalExpStr)}</span>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
+  const renderFilesListTable = (filteredFiles, showTerminated = true, enableFilterBindings = true) => {
     const isVis = (k) => !state.hiddenCols[k];
     const tf = QrewUI.tableFilter;
     const cf = state.colFilters;
-    const hl = (val, col) => tf.highlightMatch(val, (cf[col] && !cf[col].exclude && cf[col].value) ? cf[col].value : state.searchTerm);
-    const cellCls = (col) => `ut-cell-clickable${cf[col] && cf[col].value ? ' ut-cell-selected' : ''}`;
+    const hl = (val, col) => enableFilterBindings
+      ? tf.highlightMatch(val, (cf[col] && !cf[col].exclude && cf[col].value) ? cf[col].value : state.searchTerm)
+      : QrewUI.escapeHtml(val);
+    const cellCls = (col) => enableFilterBindings ? `ut-cell-clickable${cf[col] && cf[col].value ? ' ut-cell-selected' : ''}` : '';
 
     return `
       <div class="ut-table-wrap">
         <table class="ut-table">
           <thead>
             <tr>
-              ${isVis('name') ? tf.renderTh('Name', 'name', cf, 'width: 28%;', 'file') : ''}
-              ${isVis('client') ? tf.renderTh('Client', 'client', cf, 'width: 20%;', 'file') : ''}
-              ${isVis('status') ? tf.renderTh('Status', 'status', cf, 'width: 14%;', 'file') : ''}
-              ${isVis('expenses') ? tf.renderTh('Total Expenses', 'expenses', cf, 'width: 15%;', 'file') : ''}
-              ${isVis('date') ? tf.renderTh('Created At', 'date', cf, 'width: 14%;', 'file') : ''}
+              ${isVis('name') ? (enableFilterBindings ? tf.renderTh('Name', 'name', cf, 'width: 28%;', 'file') : `<th style="width: 28%;">Name</th>`) : ''}
+              ${isVis('client') ? (enableFilterBindings ? tf.renderTh('Client', 'client', cf, 'width: 20%;', 'file') : `<th style="width: 20%;">Client</th>`) : ''}
+              ${isVis('status') ? (enableFilterBindings ? tf.renderTh('Status', 'status', cf, 'width: 16%;', 'file') : `<th style="width: 16%;">Status</th>`) : ''}
+              ${isVis('expenses') ? (enableFilterBindings ? tf.renderTh('Total Expenses', 'expenses', cf, 'width: 14%;', 'file') : `<th style="width: 14%;">Total Expenses</th>`) : ''}
+              ${isVis('date') ? (enableFilterBindings ? tf.renderTh('Created At', 'date', cf, 'width: 13%;', 'file') : `<th style="width: 13%;">Created At</th>`) : ''}
               ${isVis('action') ? `<th style="width: 9%; text-align: right;">Actions</th>` : ''}
             </tr>
           </thead>
@@ -206,7 +227,7 @@
                   ` : ''}
                   ${isVis('status') ? `
                     <td class="${cellCls('status')}" data-filter-col="status" data-filter-val="${QrewUI.escapeHtml(file._status)}">
-                      <span class="ut-cat-pill">${hl(file._status, 'status')}</span>
+                      ${showTerminated ? renderStatusBadges(file._status, hl(file._status, 'status')) : `<span class="ut-cat-pill">${hl(file._status, 'status')}</span>`}
                     </td>
                   ` : ''}
                   ${isVis('expenses') ? `
@@ -236,12 +257,304 @@
     `;
   };
 
+  const renderBoardView = (filteredFiles) => {
+    const colOrder = ['Created', 'In-Progress', 'Completed'];
+    const extras = [];
+    filteredFiles.forEach(f => {
+      if (!colOrder.includes(f._status) && !extras.includes(f._status)) extras.push(f._status);
+    });
+    const columns = [...colOrder, ...extras];
+    const dotColor = (status) => {
+      const s = status.toLowerCase();
+      if (s === 'completed') return '#10B981';
+      if (s === 'in-progress') return '#F59E0B';
+      return '#6366F1';
+    };
+
+    return `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding: 16px; background: var(--color-surface, #F8FAFC); align-items: start;">
+        ${columns.map(colStatus => {
+          const colFiles = filteredFiles.filter(f => f._status === colStatus);
+          if (colFiles.length === 0 && !colOrder.includes(colStatus)) return '';
+          const isCompleted = colStatus.toLowerCase() === 'completed';
+          return `
+            <div style="background: var(--color-surface-white, #FFFFFF); border: 1px solid var(--color-border, #E2E8F0); border-radius: 12px; padding: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: ${dotColor(colStatus)}; display: inline-block;"></span>
+                  <span style="font-size: 13.5px; font-weight: 700; color: var(--color-text-primary, #0F172A);">${QrewUI.escapeHtml(colStatus)}</span>
+                  ${isCompleted ? `<span style="font-size: 11px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 7px; border-radius: 6px;">Terminal</span>` : ''}
+                </div>
+                <span style="font-size: 11.5px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 8px; border-radius: 999px;">${colFiles.length}</span>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                ${colFiles.length === 0 ? `
+                  <div style="padding: 20px 12px; text-align: center; font-size: 12.5px; color: #94A3B8; border: 1px dashed #E2E8F0; border-radius: 10px;">No files</div>
+                ` : colFiles.map(file => {
+                  const parts = getDateParts(file._createdRaw);
+                  return `
+                    <div style="border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; padding: 14px; background: var(--color-surface-white, #FFFFFF); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
+                      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; color: #475569; background: #F1F5F9; border: 1px solid #E2E8F0; padding: 2px 8px; border-radius: 999px;">FILE</span>
+                        <button type="button" onclick="event.stopPropagation(); Qrew.views.office.openFileDetailModal('${QrewUI.escapeHtml(file.id)}')" style="background: none; border: none; color: #94A3B8; cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 4px;" title="Open file details">&#8942;</button>
+                      </div>
+                      <div style="margin-bottom: 10px;">
+                        <span class="ut-strong file-detail-link" style="font-size: 14.5px; cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openFileDetailModal('${QrewUI.escapeHtml(file.id)}')">${QrewUI.escapeHtml(file._displayName)}</span>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #64748B; flex-wrap: wrap;">
+                        <span style="display: inline-flex; align-items: center; gap: 4px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 2px 7px; border-radius: 6px;">
+                          <span class="file-client-link" style="cursor: pointer; color: #334155; font-weight: 500;" onclick="event.stopPropagation(); Qrew.views.office.openFileClientModal('${QrewUI.escapeHtml(file._client)}')">${QrewUI.escapeHtml(file._client)}</span>
+                        </span>
+                        <span>${QrewUI.escapeHtml(parts.shortDate)}</span>
+                      </div>
+                      <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px;">
+                        <span style="color: #64748B;">Expenses:</span>
+                        <span class="ut-amount file-expense-link" style="cursor: pointer; font-weight: 700;" onclick="event.stopPropagation(); Qrew.views.office.openFileExpensesModal('${QrewUI.escapeHtml(file.id)}')">${QrewUI.escapeHtml(file._totalExpStr)}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  };
+
+  const renderTreeView = (filteredFiles) => {
+    if (filteredFiles.length === 0) {
+      return `<div style="padding: 48px 20px; text-align: center; color: var(--color-text-muted);">No matching files found.</div>`;
+    }
+
+    if (state.groupBy === 'date') {
+      const yearsMap = new Map();
+      filteredFiles.forEach(file => {
+        const { year, month } = getDateParts(file._createdRaw);
+        if (!yearsMap.has(year)) yearsMap.set(year, new Map());
+        const monthsMap = yearsMap.get(year);
+        if (!monthsMap.has(month)) monthsMap.set(month, []);
+        monthsMap.get(month).push(file);
+      });
+
+      return `
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+          ${Array.from(yearsMap.entries()).map(([year, monthsMap]) => {
+            const yearKey = `y:${year}`;
+            const isYearOpen = !!state.treeExpanded[yearKey];
+            const yearCount = Array.from(monthsMap.values()).reduce((s, arr) => s + arr.length, 0);
+            return `
+              <div style="border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; background: var(--color-surface-white, #FFFFFF); overflow: hidden;">
+                <button type="button" class="tree-toggle-btn" data-tree-key="${QrewUI.escapeHtml(yearKey)}" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 13px 16px; background: none; border: none; cursor: pointer; text-align: left;">
+                  <span style="color: #64748B; display: inline-flex;">${isYearOpen ? CHEVRON_SVG : CHEVRON_RIGHT_SVG}</span>
+                  ${FOLDER_BLUE_SVG}
+                  <span style="font-size: 15px; font-weight: 700; color: var(--color-text-primary, #0F172A);">${QrewUI.escapeHtml(year)}</span>
+                  <span style="font-size: 11.5px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 9px; border-radius: 999px;">${yearCount} ${yearCount === 1 ? 'file' : 'files'}</span>
+                </button>
+                ${isYearOpen ? `
+                  <div style="padding: 4px 16px 16px 32px; display: flex; flex-direction: column; gap: 10px;">
+                    ${Array.from(monthsMap.entries()).map(([month, mFiles]) => {
+                      const monthKey = `y:${year}:m:${month}`;
+                      const isMonthOpen = !!state.treeExpanded[monthKey];
+                      return `
+                        <div style="border-left: 1px solid #E2E8F0; padding-left: 16px;">
+                          <button type="button" class="tree-toggle-btn" data-tree-key="${QrewUI.escapeHtml(monthKey)}" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px; background: none; border: none; cursor: pointer; text-align: left; border-radius: 6px;">
+                            ${FOLDER_MUTED_SVG}
+                            <span style="font-size: 13.5px; font-weight: 600; color: var(--color-text-secondary, #334155);">${QrewUI.escapeHtml(month)}</span>
+                            <span style="font-size: 12px; color: #64748B;">(${mFiles.length})</span>
+                          </button>
+                          ${isMonthOpen ? `
+                            <div style="margin-top: 8px; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden;">
+                              ${renderFilesListTable(mFiles, false, false)}
+                            </div>
+                          ` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    const groupsMap = new Map();
+    filteredFiles.forEach(file => {
+      const grp = state.groupBy === 'client' ? file._client : file._status;
+      if (!groupsMap.has(grp)) groupsMap.set(grp, []);
+      groupsMap.get(grp).push(file);
+    });
+
+    return `
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+        ${Array.from(groupsMap.entries()).map(([grp, gFiles]) => {
+          const key = `g:${state.groupBy}:${grp}`;
+          const isOpen = !!state.treeExpanded[key];
+          return `
+            <div style="border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; background: var(--color-surface-white, #FFFFFF); overflow: hidden;">
+              <button type="button" class="tree-toggle-btn" data-tree-key="${QrewUI.escapeHtml(key)}" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 13px 16px; background: none; border: none; cursor: pointer; text-align: left;">
+                <span style="color: #64748B; display: inline-flex;">${isOpen ? CHEVRON_SVG : CHEVRON_RIGHT_SVG}</span>
+                ${FOLDER_BLUE_SVG}
+                <span style="font-size: 15px; font-weight: 700; color: var(--color-text-primary, #0F172A);">${QrewUI.escapeHtml(grp)}</span>
+                <span style="font-size: 11.5px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 9px; border-radius: 999px;">${gFiles.length} ${gFiles.length === 1 ? 'file' : 'files'}</span>
+              </button>
+              ${isOpen ? `
+                <div style="padding: 0 16px 16px 16px;">
+                  <div style="border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden;">
+                    ${renderFilesListTable(gFiles, false, false)}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  };
+
+  const renderFolderView = (filteredFiles) => {
+    const path = Array.isArray(state.folderPath) ? state.folderPath : [];
+
+    const renderBreadcrumb = () => `
+      <div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: 14px 16px 12px 16px; border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; background: var(--color-surface, #F8FAFC); flex-wrap: wrap;">
+        <button type="button" class="folder-nav-btn" data-folder-step="back" ${path.length === 0 ? 'disabled' : ''} style="background: none; border: none; color: ${path.length === 0 ? '#CBD5E1' : '#475569'}; cursor: ${path.length === 0 ? 'default' : 'pointer'}; padding: 4px; display: inline-flex; align-items: center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="folder-nav-btn" data-folder-depth="0" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; border: none; background: ${path.length === 0 ? '#FFFFFF' : 'transparent'}; color: ${path.length === 0 ? '#0F172A' : '#059669'}; font-size: 13px; font-weight: 600; cursor: pointer;">
+          ${FOLDER_MUTED_SVG}
+          <span>Files</span>
+        </button>
+        ${path.map((seg, idx) => {
+          const isLast = idx === path.length - 1;
+          return `
+            <span style="color: #94A3B8; font-size: 12px;">&rsaquo;</span>
+            <button type="button" class="folder-nav-btn" data-folder-depth="${idx + 1}" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; border: ${isLast ? '1px solid #E2E8F0' : 'none'}; background: ${isLast ? '#FFFFFF' : 'transparent'}; color: ${isLast ? '#0F172A' : '#3B82F6'}; font-size: 13px; font-weight: 600; cursor: pointer;">
+              ${idx === 0 && state.groupBy === 'date' ? FOLDER_BLUE_SVG : FOLDER_MUTED_SVG}
+              <span>${QrewUI.escapeHtml(seg)}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    if (state.groupBy === 'date') {
+      if (path.length === 0) {
+        const yearsMap = new Map();
+        filteredFiles.forEach(f => {
+          const { year } = getDateParts(f._createdRaw);
+          yearsMap.set(year, (yearsMap.get(year) || 0) + 1);
+        });
+        return `
+          ${renderBreadcrumb()}
+          <div style="padding: 4px 16px 16px 16px; display: flex; flex-direction: column; gap: 10px;">
+            ${yearsMap.size === 0 ? `<div style="padding: 36px; text-align: center; color: #64748B;">No folders found.</div>` :
+              Array.from(yearsMap.entries()).map(([year, count]) => `
+                <button type="button" class="folder-nav-btn" data-folder-push="${QrewUI.escapeHtml(year)}" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; background: var(--color-surface-white, #FFFFFF); cursor: pointer; text-align: left;">
+                  <span style="display: inline-flex; align-items: center; gap: 10px;">
+                    ${FOLDER_BLUE_SVG}
+                    <span style="font-size: 14.5px; font-weight: 600; color: var(--color-text-primary, #0F172A);">${QrewUI.escapeHtml(year)}</span>
+                  </span>
+                  <span style="font-size: 12px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 10px; border-radius: 999px;">${count} ${count === 1 ? 'file' : 'files'}</span>
+                </button>
+              `).join('')}
+          </div>
+        `;
+      }
+
+      if (path.length === 1) {
+        const targetYear = path[0];
+        const monthsMap = new Map();
+        filteredFiles.forEach(f => {
+          const { year, month } = getDateParts(f._createdRaw);
+          if (year === targetYear) {
+            monthsMap.set(month, (monthsMap.get(month) || 0) + 1);
+          }
+        });
+        return `
+          ${renderBreadcrumb()}
+          <div style="padding: 4px 16px 16px 16px; display: flex; flex-direction: column; gap: 10px;">
+            ${monthsMap.size === 0 ? `<div style="padding: 36px; text-align: center; color: #64748B;">No folders found.</div>` :
+              Array.from(monthsMap.entries()).map(([month, count]) => `
+                <button type="button" class="folder-nav-btn" data-folder-push="${QrewUI.escapeHtml(month)}" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; background: var(--color-surface-white, #FFFFFF); cursor: pointer; text-align: left;">
+                  <span style="display: inline-flex; align-items: center; gap: 10px;">
+                    ${FOLDER_MUTED_SVG}
+                    <span style="font-size: 14.5px; font-weight: 600; color: var(--color-text-primary, #0F172A);">${QrewUI.escapeHtml(month)}</span>
+                  </span>
+                  <span style="font-size: 12px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 10px; border-radius: 999px;">${count} ${count === 1 ? 'file' : 'files'}</span>
+                </button>
+              `).join('')}
+          </div>
+        `;
+      }
+
+      const [targetYear, targetMonth] = path;
+      const leafFiles = filteredFiles.filter(f => {
+        const { year, month } = getDateParts(f._createdRaw);
+        return year === targetYear && month === targetMonth;
+      });
+      return `
+        ${renderBreadcrumb()}
+        <div style="padding: 0 16px 16px 16px;">
+          <div style="border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden;">
+            ${renderFilesListTable(leafFiles, true, false)}
+          </div>
+        </div>
+      `;
+    }
+
+    if (path.length === 0) {
+      const groupsMap = new Map();
+      filteredFiles.forEach(f => {
+        const grp = state.groupBy === 'client' ? f._client : f._status;
+        groupsMap.set(grp, (groupsMap.get(grp) || 0) + 1);
+      });
+      return `
+        ${renderBreadcrumb()}
+        <div style="padding: 4px 16px 16px 16px; display: flex; flex-direction: column; gap: 10px;">
+          ${groupsMap.size === 0 ? `<div style="padding: 36px; text-align: center; color: #64748B;">No folders found.</div>` :
+            Array.from(groupsMap.entries()).map(([grp, count]) => `
+              <button type="button" class="folder-nav-btn" data-folder-push="${QrewUI.escapeHtml(grp)}" style="display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; background: var(--color-surface-white, #FFFFFF); cursor: pointer; text-align: left;">
+                <span style="display: inline-flex; align-items: center; gap: 10px;">
+                  ${FOLDER_BLUE_SVG}
+                  <span style="font-size: 14.5px; font-weight: 600; color: var(--color-text-primary, #0F172A);">${QrewUI.escapeHtml(grp)}</span>
+                </span>
+                <span style="font-size: 12px; font-weight: 600; color: #64748B; background: #F1F5F9; padding: 2px 10px; border-radius: 999px;">${count} ${count === 1 ? 'file' : 'files'}</span>
+              </button>
+            `).join('')}
+        </div>
+      `;
+    }
+
+    const targetGrp = path[0];
+    const leafFiles = filteredFiles.filter(f => (state.groupBy === 'client' ? f._client : f._status) === targetGrp);
+    return `
+      ${renderBreadcrumb()}
+      <div style="padding: 0 16px 16px 16px;">
+        <div style="border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden;">
+          ${renderFilesListTable(leafFiles, true, false)}
+        </div>
+      </div>
+    `;
+  };
+
+  const renderTableInner = (filteredFiles) => {
+    if (state.viewMode === 'board') return renderBoardView(filteredFiles);
+    if (state.viewMode === 'tree') return renderTreeView(filteredFiles);
+    if (state.viewMode === 'folder') return renderFolderView(filteredFiles);
+    return renderFilesListTable(filteredFiles, true, true);
+  };
+
   Qrew.views.office.renderFiles = (officeId, tenantId) => {
     state.currentOfficeId = officeId || Qrew.state.currentOfficeId || 'off_ctg_port';
     state.currentTenantId = tenantId || Qrew.state.currentTenantId || 'ten_sst';
 
     const { pool, filtered } = getFilteredData();
     const activeSortLabel = (SORT_OPTIONS.find(o => o.key === state.sortBy) || SORT_OPTIONS[0]).label;
+    const activeGroupLabel = (GROUP_OPTIONS.find(o => o.key === state.groupBy) || GROUP_OPTIONS[0]).label;
+    const isGroupedView = state.viewMode === 'tree' || state.viewMode === 'folder';
 
     Qrew.dom.mainContent.innerHTML = `
       <div class="files-dashboard" style="max-width: 1200px; margin: 0 auto; padding: 4px 0 32px 0;">
@@ -275,10 +588,10 @@
         <div class="ut-toolbar">
           <div class="ut-toolbar-left">
             <div class="ut-tabs">
-              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'list' ? 'active' : ''}" data-mode="list">List</button>
-              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'board' ? 'active' : ''}" data-mode="board">Board</button>
-              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'tree' ? 'active' : ''}" data-mode="tree">Tree</button>
-              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'folder' ? 'active' : ''}" data-mode="folder">Folder</button>
+              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'list' ? 'active' : ''}" data-mode="list" style="display: inline-flex; align-items: center; gap: 6px;">${LIST_VIEW_SVG}<span>List</span></button>
+              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'board' ? 'active' : ''}" data-mode="board" style="display: inline-flex; align-items: center; gap: 6px;">${BOARD_VIEW_SVG}<span>Board</span></button>
+              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'tree' ? 'active' : ''}" data-mode="tree" style="display: inline-flex; align-items: center; gap: 6px;">${TREE_VIEW_SVG}<span>Tree</span></button>
+              <button type="button" class="ut-tab file-view-mode ${state.viewMode === 'folder' ? 'active' : ''}" data-mode="folder" style="display: inline-flex; align-items: center; gap: 6px;">${FOLDER_VIEW_SVG}<span>Folder</span></button>
             </div>
             <div class="ut-search-wrap">
               <span class="ut-search-icon">
@@ -290,23 +603,49 @@
 
           <div class="ut-toolbar-right">
             <span class="ut-count-pill" id="file-count-pill">Showing ${filtered.length} of ${pool.length} ${state.statusFilter} records</span>
-            <div class="ut-sort-wrap">
-              <span class="ut-sort-label">Sort by:</span>
-              <div class="ut-dropdown-wrap">
-                <button type="button" class="ut-dropdown-trigger" id="file-sort-trigger">
-                  <span id="file-sort-label">${activeSortLabel}</span>
-                  <span class="ut-chevron">${CHEVRON_SVG}</span>
-                </button>
-                <div class="ut-dropdown-menu" id="file-sort-menu">
-                  ${SORT_OPTIONS.map(o => `
-                    <button type="button" class="ut-dropdown-item file-sort-option ${state.sortBy === o.key ? 'active' : ''}" data-sort="${o.key}">
-                      <span>${o.label}</span>
-                      <span class="ut-dropdown-check">${state.sortBy === o.key ? CHECK_SVG : ''}</span>
-                    </button>
-                  `).join('')}
+            ${isGroupedView ? `
+              <div class="ut-sort-wrap">
+                <span class="ut-sort-label">Group by:</span>
+                <div class="ut-dropdown-wrap">
+                  <button type="button" class="ut-dropdown-trigger" id="file-group-trigger">
+                    <span id="file-group-label">${activeGroupLabel}</span>
+                    <span class="ut-chevron">${CHEVRON_SVG}</span>
+                  </button>
+                  <div class="ut-dropdown-menu" id="file-group-menu">
+                    ${GROUP_OPTIONS.map(o => `
+                      <button type="button" class="ut-dropdown-item file-group-option ${state.groupBy === o.key ? 'active' : ''}" data-group="${o.key}">
+                        <span>${o.label}</span>
+                        <span class="ut-dropdown-check">${state.groupBy === o.key ? CHECK_SVG : ''}</span>
+                      </button>
+                    `).join('')}
+                  </div>
                 </div>
               </div>
-            </div>
+            ` : `
+              <div class="ut-sort-wrap">
+                <span class="ut-sort-label">Sort by:</span>
+                <div class="ut-dropdown-wrap">
+                  <button type="button" class="ut-dropdown-trigger" id="file-sort-trigger">
+                    <span id="file-sort-label">${activeSortLabel}</span>
+                    <span class="ut-chevron">${CHEVRON_SVG}</span>
+                  </button>
+                  <div class="ut-dropdown-menu" id="file-sort-menu">
+                    ${SORT_OPTIONS.map(o => `
+                      <button type="button" class="ut-dropdown-item file-sort-option ${state.sortBy === o.key ? 'active' : ''}" data-sort="${o.key}">
+                        <span>${o.label}</span>
+                        <span class="ut-dropdown-check">${state.sortBy === o.key ? CHECK_SVG : ''}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            `}
+            ${state.viewMode === 'board' ? `
+              <button type="button" class="ut-dropdown-trigger" id="btn-workflow-velocity" style="gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Workflow Velocity</span>
+              </button>
+            ` : ''}
             <div class="ut-dropdown-wrap">
               <button type="button" class="ut-dropdown-trigger" id="file-view-btn">
                 ${SLIDERS_SVG}
@@ -351,6 +690,33 @@
       }
     };
 
+    const bindCardViewHandlers = () => {
+      document.querySelectorAll('.tree-toggle-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.treeKey;
+          if (!key) return;
+          state.treeExpanded[key] = !state.treeExpanded[key];
+          refreshTable();
+        };
+      });
+      document.querySelectorAll('.folder-nav-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (btn.disabled) return;
+          if (btn.dataset.folderStep === 'back') {
+            state.folderPath = state.folderPath.slice(0, -1);
+          } else if (btn.dataset.folderDepth !== undefined) {
+            const depth = Number(btn.dataset.folderDepth || 0);
+            state.folderPath = state.folderPath.slice(0, depth);
+          } else if (btn.dataset.folderPush !== undefined) {
+            state.folderPath = [...state.folderPath, btn.dataset.folderPush];
+          }
+          refreshTable();
+        };
+      });
+    };
+
     const refreshTable = (focusCol = null, caretPos = null) => {
       const { pool, filtered } = getFilteredData();
       const card = document.getElementById('files-table-card');
@@ -362,6 +728,7 @@
         resetWrap.innerHTML = QrewUI.tableFilter.renderResetBar(state.colFilters, state.searchTerm, 'file');
         bindResetBtn();
       }
+      bindCardViewHandlers();
       if (focusCol && card) {
         const inp = card.querySelector(`.ut-th-filter-input[data-col="${focusCol}"]`);
         if (inp) {
@@ -373,6 +740,7 @@
     };
 
     bindResetBtn();
+    bindCardViewHandlers();
 
     QrewUI.tableFilter.bindTableEvents(document.getElementById('files-table-card'), {
       prefix: 'file',
@@ -469,6 +837,38 @@
         Qrew.views.office.renderFiles(state.currentOfficeId, state.currentTenantId);
       };
     });
+
+    const groupTrigger = document.getElementById('file-group-trigger');
+    const groupMenu = document.getElementById('file-group-menu');
+    if (groupTrigger && groupMenu) {
+      groupTrigger.onclick = (e) => {
+        e.stopPropagation();
+        const willOpen = !groupMenu.classList.contains('open');
+        closeDropdowns(willOpen ? groupMenu : null);
+        groupMenu.classList.toggle('open', willOpen);
+        groupTrigger.classList.toggle('open', willOpen);
+      };
+      groupMenu.onclick = (e) => e.stopPropagation();
+    }
+
+    document.querySelectorAll('.file-group-option').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        state.groupBy = btn.dataset.group || 'date';
+        state.folderPath = [];
+        closeDropdowns(null);
+        Qrew.views.office.renderFiles(state.currentOfficeId, state.currentTenantId);
+      };
+    });
+
+    const velocityBtn = document.getElementById('btn-workflow-velocity');
+    if (velocityBtn) {
+      velocityBtn.onclick = () => {
+        const { pool } = getFilteredData();
+        const completed = pool.filter(f => String(f._status || '').toLowerCase() === 'completed').length;
+        QrewUI.showToast(`Workflow Velocity: ${completed} of ${pool.length} ${state.statusFilter} files completed.`, 'info');
+      };
+    }
 
     const viewBtn = document.getElementById('file-view-btn');
     const viewMenu = document.getElementById('file-view-menu');
