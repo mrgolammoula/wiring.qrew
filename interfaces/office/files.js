@@ -71,7 +71,9 @@
 
   const formatDisplayDate = (dateStr) => {
     if (!dateStr) return '—';
-    const d = new Date(dateStr);
+    const raw = String(dateStr).trim();
+    const ymd = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const d = ymd ? new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])) : new Date(raw);
     if (isNaN(d.getTime())) return dateStr;
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
@@ -1264,9 +1266,8 @@
     const allFiles = QrewStore.getOperationalFiles(officeId) || [];
     const clientFiles = allFiles.filter(f => (f.clientName || '').trim().toLowerCase() === target);
 
-    const createdDisplay = formatDisplayDate(
-      (clientObj && clientObj.createdAt) || (clientFiles[0] && (clientFiles[0].createdAt || clientFiles[0].eta)) || ''
-    );
+    const rawCreated = (clientObj && clientObj.createdAt) || (clientFiles[0] && (clientFiles[0].createdAt || clientFiles[0].eta)) || new Date().toISOString();
+    const createdDisplay = formatDisplayDate(rawCreated);
     const statusLabel = (clientObj && clientObj.status) || 'Active';
 
     const existing = document.getElementById('file-client-modal-overlay');
