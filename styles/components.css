@@ -3657,3 +3657,27 @@
   text-decoration-thickness: 1.5px;
   color: #059669;
 }
+
+/* Tactile click/press feedback for all buttons, three-dot menus, and close (x) buttons */
+button:not(:disabled) {
+  transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22) !important;
+}
+
+button[aria-label="Close"]:hover,
+button[title="Open file details"]:hover,
+.btn-icon:hover {
+  background-color: rgba(15, 23, 42, 0.07) !important;
+  border-radius: 6px;
+}
+
+button[aria-label="Close"]:active,
+button[title="Open file details"]:active,
+.btn-icon:active {
+  background-color: rgba(5, 150, 105, 0.14) !important;
+  color: #059669 !important;
+}
