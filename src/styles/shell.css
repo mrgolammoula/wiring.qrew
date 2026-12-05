@@ -1441,8 +1441,8 @@ html[data-mode="dark"] .theme-toggle-icon-moon {
   }
 }
 
-/* Medium Mobile & Narrow Screens (680px and below) */
-@media (max-width: 680px) {
+/* Narrow Desktop & Tablet Screens (960px and below): prevent centered badge colliding with topbar actions */
+@media (max-width: 960px) {
   .topbar-center {
     display: none !important;
   }
