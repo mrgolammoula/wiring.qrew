@@ -259,6 +259,11 @@
                       <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.openEditFileModal('${QrewUI.escapeHtml(file.id)}')" title="Edit File">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </button>
+                      ${state.statusFilter === 'archived' ? `
+                        <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #059669; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.unarchiveFileDirect('${QrewUI.escapeHtml(file.id)}')" title="Unarchive File">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        </button>
+                      ` : ''}
                       <button type="button" class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.archiveFilePrompt('${QrewUI.escapeHtml(file.id)}', '${QrewUI.escapeHtml(file._displayName)}')" title="${state.statusFilter === 'archived' ? 'Delete File' : 'Archive File'}">
                         ${QrewUI.getIcon('trash')}
                       </button>
@@ -320,10 +325,17 @@
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
                               <span>View Client</span>
                             </button>
-                            <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.archiveFileDirect('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                              <span>Archive</span>
-                            </button>
+                            ${state.statusFilter === 'archived' ? `
+                              <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.unarchiveFileDirect('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px; color: #059669;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                <span>Unarchive</span>
+                              </button>
+                            ` : `
+                              <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.archiveFileDirect('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                                <span>Archive</span>
+                              </button>
+                            `}
                           </div>
                         </div>
                       </div>
@@ -1405,6 +1417,20 @@
     file.archived = true;
     if (QrewStore.save) QrewStore.save();
     QrewUI.showToast(`Moved "${file.title || file.fileCode}" to Archived.`, 'info');
+    if (document.getElementById('files-table-card')) {
+      Qrew.views.office.renderFiles(state.currentOfficeId, state.currentTenantId);
+    }
+  };
+
+  Qrew.views.office.unarchiveFileDirect = (fileId) => {
+    const file = QrewStore.getOperationalFileById(fileId);
+    if (!file) return;
+    file.archived = false;
+    if (String(file.status || '').trim().toLowerCase() === 'archived') {
+      file.status = 'Created';
+    }
+    if (QrewStore.save) QrewStore.save();
+    QrewUI.showToast(`Restored "${file.title || file.fileCode}" to Active files.`, 'success');
     if (document.getElementById('files-table-card')) {
       Qrew.views.office.renderFiles(state.currentOfficeId, state.currentTenantId);
     }
