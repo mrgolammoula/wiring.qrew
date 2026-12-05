@@ -254,7 +254,7 @@
                   ` : ''}
                   ${isVis('action') ? `
                     <td style="text-align: right; padding: 10px 12px; white-space: nowrap;">
-                      <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.openFileDetailModal('${QrewUI.escapeHtml(file.id)}')" title="Edit / View File">
+                      <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.openEditFileModal('${QrewUI.escapeHtml(file.id)}')" title="Edit File">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </button>
                       <button type="button" class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.archiveFilePrompt('${QrewUI.escapeHtml(file.id)}', '${QrewUI.escapeHtml(file._displayName)}')" title="${state.statusFilter === 'archived' ? 'Delete File' : 'Archive File'}">
@@ -303,7 +303,27 @@
                     <div style="border: 1px solid var(--color-border, #E2E8F0); border-radius: 10px; padding: 14px; background: var(--color-surface-white, #FFFFFF); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
                       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                         <span style="font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; color: #475569; background: #F1F5F9; border: 1px solid #E2E8F0; padding: 2px 8px; border-radius: 999px;">FILE</span>
-                        <button type="button" onclick="event.stopPropagation(); Qrew.views.office.openFileDetailModal('${QrewUI.escapeHtml(file.id)}')" style="background: none; border: none; color: #94A3B8; cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 4px;" title="Open file details">&#8942;</button>
+                        <div class="ut-dropdown-wrap">
+                          <button type="button" class="board-card-menu-btn" style="background: none; border: none; color: #64748B; cursor: pointer; font-size: 16px; line-height: 1; padding: 3px 6px; border-radius: 6px;" title="File actions">&#8942;</button>
+                          <div class="ut-dropdown-menu board-card-menu" style="min-width: 170px; z-index: 60;">
+                            <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.openFileDetailModal('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                              <span>View Details</span>
+                            </button>
+                            <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.openEditFileModal('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                              <span>Edit File</span>
+                            </button>
+                            <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.openFileClientModal('${QrewUI.escapeHtml(file._client)}')" style="justify-content: flex-start; gap: 9px;">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
+                              <span>View Client</span>
+                            </button>
+                            <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.archiveFileDirect('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                              <span>Archive</span>
+                            </button>
+                          </div>
+                        </div>
                       </div>
                       <div style="margin-bottom: 10px;">
                         <span class="ut-strong file-detail-link" style="font-size: 14.5px; cursor: pointer; display: inline-block;" onclick="event.stopPropagation(); Qrew.views.office.openFileDetailModal('${QrewUI.escapeHtml(file.id)}')">${QrewUI.escapeHtml(file._displayName)}</span>
@@ -721,6 +741,23 @@
           refreshTable();
         };
       });
+      document.querySelectorAll('.board-card-menu-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const menu = btn.nextElementSibling;
+          if (!menu) return;
+          const willOpen = !menu.classList.contains('open');
+          document.querySelectorAll('.ut-dropdown-menu.open').forEach(m => {
+            if (m !== menu) {
+              m.classList.remove('open');
+              const trig = m.previousElementSibling;
+              if (trig) trig.classList.remove('open');
+            }
+          });
+          menu.classList.toggle('open', willOpen);
+          btn.classList.toggle('open', willOpen);
+        };
+      });
     };
 
     const refreshTable = (focusCol = null, caretPos = null) => {
@@ -1121,7 +1158,7 @@
     if (clientLink) {
       clientLink.onclick = () => {
         close();
-        Qrew.views.office.openFileClientModal(clientName);
+        Qrew.views.office.openFileClientModal(clientName, () => Qrew.views.office.openFileDetailModal(fileId));
       };
     }
 
@@ -1129,7 +1166,7 @@
     if (viewDetailsBtn) {
       viewDetailsBtn.onclick = () => {
         close();
-        Qrew.views.office.openFileExpensesModal(fileId);
+        Qrew.views.office.openFileExpensesModal(fileId, () => Qrew.views.office.openFileDetailModal(fileId));
       };
     }
 
@@ -1148,7 +1185,78 @@
     }
   };
 
-  Qrew.views.office.openFileClientModal = (clientName) => {
+  Qrew.views.office.openEditFileModal = (fileId, onBack = null) => {
+    const officeId = state.currentOfficeId || Qrew.state.currentOfficeId || 'off_ctg_port';
+    const file = QrewStore.getOperationalFileById(fileId);
+    if (!file) return;
+
+    const clients = QrewStore.getOfficeClients(officeId) || [];
+    const currentClient = file.clientName || '';
+    const clientNames = clients.map(c => c.name).filter(Boolean);
+    if (currentClient && !clientNames.includes(currentClient)) {
+      clientNames.unshift(currentClient);
+    }
+
+    const existing = document.getElementById('edit-file-modal-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'edit-file-modal-overlay';
+    overlay.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.38); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;';
+
+    overlay.innerHTML = `
+      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; width: 100%; max-width: 500px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16); padding: 24px 26px; position: relative;">
+        <button type="button" id="close-edit-file-modal" aria-label="Close" style="position: absolute; top: 18px; right: 18px; background: none; border: none; color: #64748B; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; border-radius: 6px;">&times;</button>
+        <div style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">Edit File</div>
+        <div style="font-size: 13.5px; color: #64748B; margin: 0 0 20px 0;">Update file details. Custom fields configured in settings will appear below.</div>
+
+        <form id="edit-file-form">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" for="edit-file-name" style="font-weight: 600; color: #0F172A; margin-bottom: 6px; display: block;">File Name *</label>
+            <input type="text" id="edit-file-name" class="form-input" value="${QrewUI.escapeHtml(file.title || file.fileCode || '')}" required style="width: 100%; border: 1.5px solid #10B981; border-radius: 8px; padding: 9px 12px; font-size: 14px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 22px;">
+            <label class="form-label" for="edit-file-client" style="font-weight: 600; color: #0F172A; margin-bottom: 6px; display: block;">Client *</label>
+            <select id="edit-file-client" class="form-input" required style="width: 100%; border-radius: 8px; padding: 9px 12px; font-size: 14px;">
+              ${clientNames.map(cn => `<option value="${QrewUI.escapeHtml(cn)}" ${cn === currentClient ? 'selected' : ''}>${QrewUI.escapeHtml(cn)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center;">
+            <button type="button" id="cancel-edit-file-modal" style="background: none; border: none; color: #0F172A; font-size: 13.5px; font-weight: 600; padding: 8px 14px; cursor: pointer; border-radius: 8px;">Cancel</button>
+            <button type="submit" class="btn" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; font-weight: 600; padding: 9px 18px; border-radius: 8px; cursor: pointer;">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    const closeAndBack = () => {
+      overlay.remove();
+      if (typeof onBack === 'function') onBack();
+    };
+    overlay.querySelector('#close-edit-file-modal').onclick = closeAndBack;
+    overlay.querySelector('#cancel-edit-file-modal').onclick = closeAndBack;
+    overlay.onclick = (e) => { if (e.target === overlay) closeAndBack(); };
+
+    const form = overlay.querySelector('#edit-file-form');
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      file.title = overlay.querySelector('#edit-file-name').value.trim();
+      file.clientName = overlay.querySelector('#edit-file-client').value;
+      if (QrewStore.save) QrewStore.save();
+      QrewUI.showToast(`Updated "${file.title}".`, 'success');
+      if (document.getElementById('files-table-card')) {
+        Qrew.views.office.renderFiles(state.currentOfficeId, state.currentTenantId);
+      }
+      closeAndBack();
+    };
+  };
+
+  Qrew.views.office.openFileClientModal = (clientName, onBack = null) => {
     const officeId = state.currentOfficeId || Qrew.state.currentOfficeId || 'off_ctg_port';
     const target = (clientName || '').trim().toLowerCase();
     const clients = QrewStore.getOfficeClients(officeId) || [];
@@ -1218,12 +1326,15 @@
     `;
 
     document.body.appendChild(overlay);
-    const close = () => overlay.remove();
+    const close = () => {
+      overlay.remove();
+      if (typeof onBack === 'function') onBack();
+    };
     overlay.querySelector('#close-file-client-modal').onclick = close;
     overlay.onclick = (e) => { if (e.target === overlay) close(); };
   };
 
-  Qrew.views.office.openFileExpensesModal = (fileId) => {
+  Qrew.views.office.openFileExpensesModal = (fileId, onBack = null) => {
     const officeId = state.currentOfficeId || Qrew.state.currentOfficeId || 'off_ctg_port';
     const file = QrewStore.getOperationalFileById(fileId);
     if (!file) return;
@@ -1279,9 +1390,23 @@
     `;
 
     document.body.appendChild(overlay);
-    const close = () => overlay.remove();
+    const close = () => {
+      overlay.remove();
+      if (typeof onBack === 'function') onBack();
+    };
     overlay.querySelector('#close-file-expenses-modal').onclick = close;
     overlay.onclick = (e) => { if (e.target === overlay) close(); };
+  };
+
+  Qrew.views.office.archiveFileDirect = (fileId) => {
+    const file = QrewStore.getOperationalFileById(fileId);
+    if (!file) return;
+    file.archived = true;
+    if (QrewStore.save) QrewStore.save();
+    QrewUI.showToast(`Moved "${file.title || file.fileCode}" to Archived.`, 'info');
+    if (document.getElementById('files-table-card')) {
+      Qrew.views.office.renderFiles(state.currentOfficeId, state.currentTenantId);
+    }
   };
 
   Qrew.views.office.archiveFilePrompt = (fileId, name) => {
