@@ -547,22 +547,24 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
           active: view === "qrew-profile",
         },
         {
-          label: "Setting",
-          href: routes.tenantSuperAdmin(tenantId, "setting"),
-          icon: "settings",
-          active: view === "setting" || view === "settings",
-        },
-        {
           label: "Domain Config",
           href: routes.tenantSuperAdmin(tenantId, "domain-config"),
           icon: "globe",
           active: view === "domain-config",
+          dividerBefore: true,
         },
         {
           label: "Company Profile",
           href: routes.tenantSuperAdmin(tenantId, "company-profile"),
           icon: "building",
           active: view === "company-profile",
+        },
+        {
+          label: "Setting",
+          href: routes.tenantSuperAdmin(tenantId, "setting"),
+          icon: "settings",
+          active: view === "setting" || view === "settings",
+          dividerBefore: true,
         },
       ],
       footerAction: {
@@ -835,7 +837,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
       logoText: tenant ? tenant.name.charAt(0).toUpperCase() : "S",
       logoBg: "var(--accent-default)",
       brandName: tenant ? tenant.name : "SST",
-      brandBadge: office ? office.name : "Chittagong Port Office",
+      brandBadge: office ? office.name : "Chittagong Store",
       brandTitle: `Go to ${tenant ? tenant.name : "Tenant"} Landing Page (${tenantDomain})`,
       picker: {
         label: "",
@@ -859,7 +861,7 @@ export function getSidebarConfig(ctx: WorkspaceRuntimeContext): SidebarConfig {
 
   if (workspace === "office-admin") {
     const officesInTenant = tenant ? store.getOfficesByTenant(tenant.id) : [];
-    const officeName = office ? office.name : "Chittagong Port Office";
+    const officeName = office ? office.name : "Chittagong Store";
     return {
       brandHome: "tenant",
       brandHref: routes.tenantLanding(tenantId),

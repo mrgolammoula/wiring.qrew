@@ -765,6 +765,49 @@ body.profile-mode .topbar-profile-brand {
   background-color: var(--accent-subtle);
 }
 
+.workspace-tab.workspace-tab-split {
+  cursor: default;
+  gap: 3px;
+  padding: 3px 6px 3px 10px;
+}
+
+.workspace-tab.workspace-tab-split:hover {
+  color: var(--text-muted);
+  background-color: transparent;
+}
+
+.workspace-tab-split .ws-tab-indicator {
+  margin-right: 4px;
+}
+
+.ws-split-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px;
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: var(--transition-fast);
+  cursor: pointer;
+}
+
+.ws-split-link:hover {
+  color: var(--text-primary);
+  background-color: var(--accent-subtle);
+}
+
+.ws-split-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  color: var(--text-primary);
+}
+
+.ws-split-sep {
+  color: var(--text-muted);
+  opacity: 0.6;
+  user-select: none;
+}
+
 .workspace-tab.active {
   background-color: var(--accent-subtle);
   color: var(--text-link);

@@ -2199,7 +2199,7 @@ export function OfficeWorkspaceView({
           key={officeId}
           tenantId={tenantId}
           officeId={officeId}
-          officeName={office?.name || "Chittagong Port Office"}
+          officeName={office?.name || "Chittagong Store"}
         />
       );
     }
@@ -2212,7 +2212,7 @@ export function OfficeWorkspaceView({
         key={officeId}
         tenantId={tenantId}
         officeId={officeId}
-        officeName={office?.name || "Chittagong Port Office"}
+        officeName={office?.name || "Chittagong Store"}
       />
     );
   }

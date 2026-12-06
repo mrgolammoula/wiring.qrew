@@ -8,6 +8,12 @@ export interface WorkspaceDemoPreset {
   indicatorClass: string;
   icon?: IconName;
   href: string;
+  splitLinks?: readonly {
+    id: string;
+    label: string;
+    title: string;
+    href: string;
+  }[];
   demoAccount: {
     userId?: string;
     name: string;
@@ -71,6 +77,20 @@ export const WORKSPACE_DEMO_PRESETS: readonly WorkspaceDemoPreset[] = [
     title: "Office / E-commerce",
     indicatorClass: "office",
     href: routes.office(DEFAULT_CONTEXT_IDS.tenantId, "off_ctg_port", "overview"),
+    splitLinks: [
+      {
+        id: "office-mongla",
+        label: "Office",
+        title: "Mongla Office",
+        href: routes.office(DEFAULT_CONTEXT_IDS.tenantId, "off_mgl_port", "overview"),
+      },
+      {
+        id: "office-ecommerce",
+        label: "E-commerce",
+        title: "Chittagong Store",
+        href: routes.office(DEFAULT_CONTEXT_IDS.tenantId, "off_ctg_port", "overview"),
+      },
+    ],
     demoAccount: {
       userId: "usr_jack",
       name: "Jack Rahman",

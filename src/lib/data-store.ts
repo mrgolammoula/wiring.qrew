@@ -192,6 +192,16 @@ export class LocalStorageQrewRepository implements QrewRepository {
                   ? "meridian-group"
                   : slugifyTenantName(t.name)),
         }));
+        // Normalize legacy default SST office names on existing localStorage snapshots
+        merged.offices = merged.offices.map((o) => {
+          if (o.id === "off_ctg_port" && o.name === "Chittagong Port Office") {
+            return { ...o, name: "Chittagong Store" };
+          }
+          if (o.id === "off_mgl_port" && o.name === "Mongla Port Office") {
+            return { ...o, name: "Mongla Office" };
+          }
+          return o;
+        });
         if (!parsed.tenantStudioRoles) {
           const hasRafiqAccount = merged.users.some((u) => u.id === "usr_rafiq_account");
           if (!hasRafiqAccount) {

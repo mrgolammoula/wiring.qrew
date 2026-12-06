@@ -65,7 +65,7 @@ export const DEFAULT_DATA: PlatformStateData = {
     {
       id: "off_ctg_port",
       tenantId: "ten_sst",
-      name: "Chittagong Port Office",
+      name: "Chittagong Store",
       location: "Port Access Road, Chittagong",
       status: "Active",
       createdAt: "2026-09-15",
@@ -73,7 +73,7 @@ export const DEFAULT_DATA: PlatformStateData = {
     {
       id: "off_mgl_port",
       tenantId: "ten_sst",
-      name: "Mongla Port Office",
+      name: "Mongla Office",
       location: "Mongla Port Area, Bagerhat, Khulna",
       status: "Active",
       createdAt: "2026-09-18",
@@ -415,7 +415,7 @@ export const DEFAULT_DATA: PlatformStateData = {
       action: "ASSIGN_ROLE",
       resourceType: "Office Staff",
       resourceId: "off_mgl_port",
-      description: "Assigned Tanvir Hasan as Office Staff for Mongla Port Office",
+      description: "Assigned Tanvir Hasan as Office Staff for Mongla Office",
       timestamp: "2026-10-18 14:15:00",
     },
     {
@@ -424,7 +424,7 @@ export const DEFAULT_DATA: PlatformStateData = {
       action: "CREATE",
       resourceType: "Office",
       resourceId: "off_mgl_port",
-      description: "Created office Mongla Port Office under SST",
+      description: "Created office Mongla Office under SST",
       timestamp: "2026-09-18 11:30:00",
     },
     {
@@ -433,7 +433,7 @@ export const DEFAULT_DATA: PlatformStateData = {
       action: "ASSIGN_ROLE",
       resourceType: "Office Staff",
       resourceId: "off_ctg_port",
-      description: "Assigned Jack Rahman as Office Supervisor for Chittagong Port Office",
+      description: "Assigned Jack Rahman as Office Supervisor for Chittagong Store",
       timestamp: "2026-09-16 09:45:00",
     },
     {
@@ -442,7 +442,7 @@ export const DEFAULT_DATA: PlatformStateData = {
       action: "CREATE",
       resourceType: "Office",
       resourceId: "off_ctg_port",
-      description: "Created office Chittagong Port Office under SST",
+      description: "Created office Chittagong Store under SST",
       timestamp: "2026-09-15 13:00:00",
     },
     {

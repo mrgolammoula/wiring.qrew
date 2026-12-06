@@ -57,6 +57,42 @@ export function WorkspaceSwitcherPills({
           );
         }
 
+        if (item.splitLinks && item.splitLinks.length > 0) {
+          return (
+            <div
+              key={item.id}
+              className="workspace-tab workspace-tab-split"
+              role="group"
+              aria-label={item.title}
+            >
+              {item.icon ? (
+                <span className={`ws-tab-icon ${item.indicatorClass}`} aria-hidden="true">
+                  <QrewIcon name={item.icon} size={13} />
+                </span>
+              ) : (
+                <span className={`ws-tab-indicator ${item.indicatorClass}`} aria-hidden="true" />
+              )}
+              {item.splitLinks.map((seg, idx) => (
+                <React.Fragment key={seg.id}>
+                  {idx > 0 ? (
+                    <span className="ws-split-sep" aria-hidden="true">
+                      /
+                    </span>
+                  ) : null}
+                  <Link
+                    href={seg.href}
+                    className="ws-split-link"
+                    role="tab"
+                    title={seg.title}
+                  >
+                    {seg.label}
+                  </Link>
+                </React.Fragment>
+              ))}
+            </div>
+          );
+        }
+
         return (
           <Link
             key={item.id}
