@@ -332,10 +332,18 @@ function ExpenseRecordForm({
   );
 }
 
-export function UiComponentsTableView() {
+export function UiComponentsTableView({
+  embedded = false,
+  maxRows,
+}: {
+  embedded?: boolean;
+  maxRows?: number;
+} = {}) {
   const { openModal, closeModal, confirmDialog, showToast } = useUiFeedback();
 
-  const [expenses, setExpenses] = useState<ExpenseRecord[]>(() => INITIAL_EXPENSES.map((e) => ({ ...e })));
+  const [expenses, setExpenses] = useState<ExpenseRecord[]>(() =>
+    (maxRows ? INITIAL_EXPENSES.slice(0, maxRows) : INITIAL_EXPENSES).map((e) => ({ ...e }))
+  );
   const [currentTab, setCurrentTab] = useState<"active" | "archived">("active");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCellFilters, setActiveCellFilters] = useState<Record<ColKey, string | null>>({
@@ -377,15 +385,15 @@ export function UiComponentsTableView() {
     label: "File ID (Asc) (default)",
   });
   const [columnOrder, setColumnOrder] = useState<AllColKey[]>(() => TABLE_COLUMNS.map((c) => c.id));
-  const [columnVisibility, setColumnVisibility] = useState<Record<AllColKey, boolean>>({
+  const [columnVisibility, setColumnVisibility] = useState<Record<AllColKey, boolean>>(() => ({
     recordId: true,
     spentBy: true,
     category: true,
     amount: true,
-    date: true,
-    file: true,
+    date: !embedded,
+    file: !embedded,
     actions: true,
-  });
+  }));
   const [colWidths, setColWidths] = useState<Record<AllColKey, number>>({ ...DEFAULT_WIDTHS });
   const [wrapperWidth, setWrapperWidth] = useState(0);
   const [resizingCol, setResizingCol] = useState<AllColKey | null>(null);
@@ -1104,24 +1112,24 @@ export function UiComponentsTableView() {
   };
 
   return (
-    <div className="ui-table-container">
-      {/* Top Action Bar Above View */}
-      <div className="ui-table-top-actions">
-        <button
-          type="button"
-          className="btn-add-record"
-          id="btn-add-record"
-          title="Add a new expense record"
-          onClick={openAddRecordModal}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          <span>Add Record</span>
-        </button>
-      </div>
-
+    <div className={`ui-table-container${embedded ? " ui-table-container--embedded" : ""}`}>
+      {!embedded ? (
+        <div className="ui-table-top-actions">
+          <button
+            type="button"
+            className="btn-add-record"
+            id="btn-add-record"
+            title="Add a new expense record"
+            onClick={openAddRecordModal}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Add Record</span>
+          </button>
+        </div>
+      ) : null}
       {/* Toolbar */}
       <div className="ui-table-toolbar">
         <div className="ui-toolbar-left">
@@ -1163,9 +1171,11 @@ export function UiComponentsTableView() {
             />
           </div>
 
-          <div className="ui-table-meta-badge" id="ui-table-badge">
-            Showing {list.length} of {totalCount} {tabName} records
-          </div>
+          {!embedded ? (
+            <div className="ui-table-meta-badge" id="ui-table-badge">
+              Showing {list.length} of {totalCount} {tabName} records
+            </div>
+          ) : null}
 
           <button
             type="button"

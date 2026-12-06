@@ -124,7 +124,7 @@ export const WORKSPACE_DEMO_PRESETS: readonly WorkspaceDemoPreset[] = [
     label: "UI Component",
     title: "UI Component",
     indicatorClass: "ui-components",
-    href: routes.uiComponents("table"),
+    href: routes.uiComponents("design-system"),
     demoAccount: {
       userId: "usr_sakib",
       name: "Sakib",

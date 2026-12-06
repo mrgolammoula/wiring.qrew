@@ -1,310 +1,401 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { QrewIcon } from "@/components/ui/Icons";
-import { BREAKPOINTS } from "@/lib/breakpoints";
+import React, { useEffect, useRef, useState } from "react";
+import { useQrewTheme } from "@/components/providers/QrewThemeProvider";
+import { useUiFeedback } from "@/components/providers/UiFeedbackProvider";
+import { Button, Tooltip } from "@/components/ui";
+import { QREW_WORKSPACE_PRESETS } from "@/lib/theme-config";
+import {
+  seedToHex,
+  type ColorModePreference,
+  type SemanticTokenKey,
+  type SemanticTokens,
+  type ThemePreset,
+} from "@/theme";
+import { ComponentsShowcaseSection } from "./overview/ComponentsShowcaseSection";
+import { DedicatedPagesSection } from "./overview/DedicatedPagesSection";
+import { FoundationsSection } from "./overview/FoundationsSection";
+import { IconsSection } from "./overview/IconsSection";
+import { MotionAndSpacingSection } from "./overview/MotionAndSpacingSection";
+import { SectionHeading } from "./overview/SectionHeading";
+import { TokenEditorSection } from "./overview/TokenEditorSection";
 
-const SPACING_SCALE = [
-  { token: "--space-0", value: "0" },
-  { token: "--space-0-5", value: "2px" },
-  { token: "--space-1", value: "4px" },
-  { token: "--space-1-5", value: "6px" },
-  { token: "--space-2", value: "8px" },
-  { token: "--space-2-5", value: "10px" },
-  { token: "--space-3", value: "12px" },
-  { token: "--space-4", value: "16px" },
-  { token: "--space-5", value: "20px" },
-  { token: "--space-6", value: "24px" },
-  { token: "--space-8", value: "32px" },
-  { token: "--space-10", value: "40px" },
-  { token: "--space-12", value: "48px" },
-  { token: "--space-16", value: "64px" },
-] as const;
+type TokenOverrideMaps = {
+  light: Partial<SemanticTokens>;
+  dark: Partial<SemanticTokens>;
+};
 
-const TYPE_ROLES = [
-  { role: "label", spec: "11px / 1.2 · semibold", sample: "SECTION LABEL · 0.06em" },
-  { role: "sm", spec: "12.5px / 1.45 · regular", sample: "Helper text, hints, and secondary captions." },
-  { role: "table", spec: "13px / 1.4 · regular", sample: "Compact table cells, badges, and dense controls." },
-  { role: "body", spec: "14px / 1.5 · regular", sample: "Primary body copy for workspace descriptions and settings." },
-  { role: "h3", spec: "15px / 1.4 · semibold", sample: "Subsection & Panel Header" },
-  { role: "h2", spec: "18px / 1.35 · semibold", sample: "Section Heading" },
-  { role: "h1", spec: "22px / 1.25 · semibold", sample: "Workspace Page Title" },
-  { role: "display", spec: "28px / 1.2 · bold", sample: "Overview Display Heading" },
-  { role: "mono", spec: "12.5px / 1.4 · mono", sample: "tnt_01J9M4A2K9 · 2026-12-06T12:00:00Z" },
-] as const;
+const EMPTY_OVERRIDES: TokenOverrideMaps = { light: {}, dark: {} };
 
-const WEIGHT_TOKENS = [
-  { token: "--weight-regular", value: "400" },
-  { token: "--weight-medium", value: "500" },
-  { token: "--weight-semibold", value: "600" },
-  { token: "--weight-bold", value: "700" },
-  { token: "--leading-none", value: "1" },
-] as const;
+const JUMP_LINKS = [
+  { id: "themes", label: "Themes" },
+  { id: "tokens", label: "Tokens" },
+  { id: "typography", label: "Type" },
+  { id: "radius", label: "Radius" },
+  { id: "motion", label: "Motion" },
+  { id: "spacing", label: "Spacing" },
+  { id: "icons", label: "Icons" },
+  { id: "buttons", label: "Buttons" },
+  { id: "inputs", label: "Inputs" },
+  { id: "cards", label: "Cards" },
+  { id: "badges", label: "Badges" },
+  { id: "navigation", label: "Navigation" },
+  { id: "data", label: "Data" },
+  { id: "states", label: "States" },
+  { id: "table", label: "Table" },
+];
 
-const LAYER_TOKENS = [
-  { token: "--z-raised", value: "10", role: "Raised cards & table sticky edge" },
-  { token: "--z-sticky", value: "100", role: "Sticky headers & pinned toolbars" },
-  { token: "--z-dropdown", value: "1000", role: "Dropdown & action menus" },
-  { token: "--z-drawer", value: "1100", role: "Slide-over drawers" },
-  { token: "--z-modal", value: "1200", role: "Modal dialogs & backdrops" },
-  { token: "--z-popover", value: "1300", role: "Floating popovers" },
-  { token: "--z-toast", value: "1400", role: "Notification toasts" },
-  { token: "--z-tooltip", value: "1500", role: "Hover & focus tooltips" },
-] as const;
+function getPresetAccentDot(preset: ThemePreset, mode: "light" | "dark"): string {
+  return (
+    preset.overrides?.[mode]?.["--accent-default"] ??
+    seedToHex(preset.seeds.accent.hue, preset.seeds.accent.chroma)
+  );
+}
 
-const CONTROL_HEIGHT_TOKENS = [
-  { token: "--control-h-sm", value: "28px", note: "44px coarse" },
-  { token: "--control-h-md", value: "32px", note: "44px coarse" },
-  { token: "--control-h-lg", value: "40px", note: "44px coarse" },
-] as const;
-
-const ICON_SIZE_TOKENS = [
-  { token: "--icon-sm", value: "14px", px: 14 },
-  { token: "--icon-md", value: "16px", px: 16 },
-  { token: "--icon-lg", value: "20px", px: 20 },
-] as const;
-
-const MOTION_DURATIONS = [
-  { token: "--motion-duration-fast", value: "120ms" },
-  { token: "--motion-duration-base", value: "200ms" },
-  { token: "--motion-duration-slow", value: "280ms" },
-] as const;
-
-const MOTION_EASES = [
-  { token: "--motion-ease-standard", value: "cubic-bezier(0.2, 0, 0, 1)" },
-  { token: "--motion-ease-emphasized", value: "cubic-bezier(0.16, 1, 0.3, 1)" },
-] as const;
+function getShortPresetLabel(name: string): string {
+  return name.replace(/^Qrew\s+/i, "");
+}
 
 export function UiComponentsOverviewView() {
-  const router = useRouter();
-  const [motionPreviewActive, setMotionPreviewActive] = useState(false);
+  const { theme, setPersonalMode } = useQrewTheme();
+  const { showToast } = useUiFeedback();
+  const {
+    clearStudioPreview,
+    setStudioPreview,
+    allPresets,
+    activePreset,
+    resolvedMode,
+    modePreference,
+    tokens,
+    mounted,
+    prefersReducedMotion,
+  } = theme;
+
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("");
+  const [tokenOverrides, setTokenOverrides] = useState<TokenOverrideMaps>(EMPTY_OVERRIDES);
+  const [uiTokenOverrides, setUiTokenOverrides] = useState<Record<string, string>>({});
+  const appliedUiKeysRef = useRef<Set<string>>(new Set());
+
+  // Capture non-preview baseline preset ID so edits never compound onto a preview preset
+  const [baselinePresetId] = useState<string>(() =>
+    theme.studioPreview.active ? "qrew-office-teal" : activePreset.id
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    const prevRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const rafId = window.requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+    });
+    const appliedKeys = appliedUiKeysRef.current;
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.history.scrollRestoration = prevRestoration;
+      if (typeof document !== "undefined") {
+        appliedKeys.forEach((key) => {
+          document.documentElement.style.removeProperty(key);
+        });
+        appliedKeys.clear();
+      }
+      clearStudioPreview();
+    };
+  }, [clearStudioPreview]);
+
+  const modifiedCount =
+    Object.keys(tokenOverrides.light).length +
+    Object.keys(tokenOverrides.dark).length +
+    Object.keys(uiTokenOverrides).length;
+  const hasActiveChanges = Boolean(selectedPresetId) || modifiedCount > 0;
+
+  const syncPreview = (nextPresetId: string, nextOverrides: TokenOverrideMaps) => {
+    const hasOverrides =
+      Object.keys(nextOverrides.light).length > 0 || Object.keys(nextOverrides.dark).length > 0;
+
+    if (!nextPresetId && !hasOverrides) {
+      clearStudioPreview();
+      return;
+    }
+
+    const targetId = nextPresetId || baselinePresetId;
+    const base =
+      allPresets.find((p) => p.id === targetId) ??
+      QREW_WORKSPACE_PRESETS.find((p) => p.id === "qrew-office-teal") ??
+      allPresets[0];
+
+    if (!base) return;
+
+    const draftPreset: ThemePreset = {
+      ...base,
+      id: `${base.id}-design-preview`,
+      name: `${base.name} (Preview)`,
+      overrides: {
+        light: { ...base.overrides?.light, ...nextOverrides.light },
+        dark: { ...base.overrides?.dark, ...nextOverrides.dark },
+      },
+    };
+
+    setStudioPreview({ active: true, preset: draftPreset });
+  };
+
+  const handlePresetChange = (nextId: string) => {
+    setSelectedPresetId(nextId);
+    syncPreview(nextId, tokenOverrides);
+  };
+
+  const handleTokenChange = (key: SemanticTokenKey, value: string) => {
+    const nextOverrides: TokenOverrideMaps = {
+      ...tokenOverrides,
+      [resolvedMode]: {
+        ...tokenOverrides[resolvedMode],
+        [key]: value,
+      },
+    };
+    setTokenOverrides(nextOverrides);
+    syncPreview(selectedPresetId, nextOverrides);
+  };
+
+  const handleTokenReset = (key: SemanticTokenKey) => {
+    const nextModeMap = { ...tokenOverrides[resolvedMode] };
+    delete nextModeMap[key];
+    const nextOverrides: TokenOverrideMaps = {
+      ...tokenOverrides,
+      [resolvedMode]: nextModeMap,
+    };
+    setTokenOverrides(nextOverrides);
+    syncPreview(selectedPresetId, nextOverrides);
+  };
+
+  const handleUiTokenChange = (key: string, value: string) => {
+    if (typeof document !== "undefined") {
+      document.documentElement.style.setProperty(key, value);
+      appliedUiKeysRef.current.add(key);
+    }
+    setUiTokenOverrides((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleUiTokenReset = (key: string) => {
+    if (typeof document !== "undefined") {
+      document.documentElement.style.removeProperty(key);
+      appliedUiKeysRef.current.delete(key);
+    }
+    setUiTokenOverrides((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const handleUiTokenBatchReset = (keys: string[]) => {
+    if (typeof document !== "undefined") {
+      keys.forEach((key) => {
+        document.documentElement.style.removeProperty(key);
+        appliedUiKeysRef.current.delete(key);
+      });
+    }
+    setUiTokenOverrides((prev) => {
+      const next = { ...prev };
+      keys.forEach((key) => {
+        delete next[key];
+      });
+      return next;
+    });
+  };
+
+  const handleResetAll = () => {
+    if (typeof document !== "undefined") {
+      appliedUiKeysRef.current.forEach((key) => {
+        document.documentElement.style.removeProperty(key);
+      });
+      appliedUiKeysRef.current.clear();
+    }
+    setSelectedPresetId("");
+    setTokenOverrides(EMPTY_OVERRIDES);
+    setUiTokenOverrides({});
+    clearStudioPreview();
+    showToast("Reset to workspace theme", "info", 1800);
+  };
+
+  const modeOptions: Array<{ value: ColorModePreference; label: string }> = [
+    { value: "light", label: "Light" },
+    { value: "dark", label: "Dark" },
+    { value: "auto", label: "System" },
+  ];
+
+  const defaultBaselinePreset =
+    allPresets.find((p) => p.id === baselinePresetId) ?? allPresets[0];
 
   return (
-    <div className="ui-overview-container" style={{ paddingTop: "var(--space-8)" }}>
-      <div
-        className="overview-featured-hero"
-        id="featured-table-card"
-        onClick={(e) => {
-          if ((e.target as HTMLElement).closest("a")) return;
-          router.push("/ui-components/table");
-        }}
-      >
-        <div className="featured-hero-content">
-          <div className="featured-hero-tag">
-            <span className="featured-dot" />
-            <span>Primary Interactive Component</span>
-          </div>
-          <h2 className="featured-hero-title">Interactive Data Table</h2>
-          <p className="featured-hero-desc">
-            High-performance data grid with independent Excel-style column resizing, compound multi-cell click filters,
-            in-header search with exact character highlighting, empty record filters, bidirectional sorting, and
-            active/archive tabs.
-          </p>
-          <div className="featured-hero-features">
-            <span className="feat-badge">
-              <QrewIcon name="check" /> Independent Column Resize
-            </span>
-            <span className="feat-badge">
-              <QrewIcon name="check" /> Compound Multi-Cell Filter
-            </span>
-            <span className="feat-badge">
-              <QrewIcon name="check" /> In-Header Search Highlighting
-            </span>
-            <span className="feat-badge">
-              <QrewIcon name="check" /> Empty Records Filter
-            </span>
-            <span className="feat-badge">
-              <QrewIcon name="check" /> Column Sort by Dropdown
-            </span>
-            <span className="feat-badge">
-              <QrewIcon name="check" /> Active &amp; Archived Tabs
-            </span>
-          </div>
-        </div>
-        <div className="featured-hero-action">
-          <Link href="/ui-components/table" className="btn-launch-primary">
-            <span>Open Table Interface</span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+    <div className="design-ref-root">
+      <div className="design-ref-page-head">
+        <div className="design-section-head-left">
+          <h1 className="design-ref-page-title">Qrew Design Reference</h1>
+          <Tooltip
+            content="Live semantic tokens, typography, motion, spacing, and interactive components. Changes apply only to this preview session."
+            placement="bottom"
+          >
+            <button
+              type="button"
+              className="design-info-btn"
+              aria-label="About Qrew Design Reference"
             >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </Link>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" />
+              </svg>
+            </button>
+          </Tooltip>
         </div>
+
+        <nav className="design-ref-jump-nav" aria-label="Page sections">
+          {JUMP_LINKS.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              className="design-ref-jump-link"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(link.id)?.scrollIntoView({
+                  behavior: prefersReducedMotion ? "auto" : "smooth",
+                  block: "start",
+                });
+              }}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </div>
 
-      <section className="ui-scales-section" aria-labelledby="design-token-scales-heading">
-        <header className="ui-scales-header">
-          <div>
-            <h2 id="design-token-scales-heading" className="ui-scales-title">
-              Design Token Scales
-            </h2>
-            <p className="ui-scales-subtitle">
-              Static layout, typography, layer, sizing, motion, and breakpoint scales defined in{" "}
-              <code className="ui-scales-code">src/styles/tokens.css</code> and{" "}
-              <code className="ui-scales-code">src/lib/breakpoints.ts</code>.
-            </p>
-          </div>
-        </header>
+      <main className="design-ref-main">
+        <section id="themes" className="design-ref-section" aria-labelledby="themes-heading">
+          <SectionHeading
+            id="themes-heading"
+            title="Themes"
+            info="Preview Qrew workspace and library presets or switch color mode for this session."
+          />
 
-        <div className="ui-scales-grid">
-          <article className="ui-scale-card">
-            <h3 className="ui-scale-card-title">Spacing Ruler</h3>
-            <div className="ui-scale-ruler">
-              {SPACING_SCALE.map((item) => (
-                <div key={item.token} className="ui-scale-ruler-row">
-                  <code className="ui-scales-code">{item.token}</code>
-                  <div className="ui-scale-ruler-bar-wrap">
-                    <span
-                      className="ui-scale-ruler-bar"
-                      style={{ width: `var(${item.token})` }}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <span className="ui-scale-meta">{item.value}</span>
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <article className="ui-scale-card">
-            <h3 className="ui-scale-card-title">Layers &amp; Breakpoints</h3>
-            <div className="ui-scale-stack">
-              {LAYER_TOKENS.map((layer) => (
-                <div key={layer.token} className="ui-scale-kv-row">
-                  <code className="ui-scales-code">{layer.token}</code>
-                  <span className="ui-scale-desc">{layer.role}</span>
-                  <span className="ui-scale-meta">{layer.value}</span>
-                </div>
-              ))}
-            </div>
-
-            <h4 className="ui-scale-subheading">Breakpoints</h4>
-            <div className="ui-scale-pill-row">
-              {Object.entries(BREAKPOINTS).map(([key, px]) => (
-                <div key={key} className="ui-scale-chip">
-                  <code className="ui-scales-code">{key}</code>
-                  <span className="ui-scale-meta">{px}px</span>
-                </div>
-              ))}
-            </div>
-          </article>
-        </div>
-
-        <article className="ui-scale-card">
-          <h3 className="ui-scale-card-title">Type Roles, Weights &amp; Leading</h3>
-          <div className="ui-scale-pill-row">
-            {WEIGHT_TOKENS.map((item) => (
-              <div key={item.token} className="ui-scale-chip">
-                <code className="ui-scales-code">{item.token}</code>
-                <span className="ui-scale-meta">{item.value}</span>
-              </div>
-            ))}
-          </div>
-          <div className="ui-scale-type-list">
-            {TYPE_ROLES.map((item) => (
-              <div key={item.role} className="ui-scale-type-row">
-                <code className="ui-scales-code">--type-{item.role}</code>
-                <span
-                  className="ui-scale-type-sample"
-                  style={{
-                    fontFamily: item.role === "mono" ? "var(--font-mono)" : "var(--font-sans)",
-                    fontSize: `var(--type-${item.role}-size)`,
-                    lineHeight: `var(--type-${item.role}-lh)`,
-                    fontWeight: `var(--type-${item.role}-weight)`,
-                    letterSpacing: `var(--type-${item.role}-tracking)`,
-                    textTransform: item.role === "label" ? "uppercase" : undefined,
-                  }}
-                >
-                  {item.sample}
-                </span>
-                <span className="ui-scale-meta">{item.spec}</span>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        <div className="ui-scales-grid">
-          <article className="ui-scale-card">
-            <h3 className="ui-scale-card-title">Control Heights &amp; Icon Sizes</h3>
-            <div className="ui-scale-stack">
-              {CONTROL_HEIGHT_TOKENS.map((ctrl) => (
-                <div key={ctrl.token} className="ui-scale-kv-row">
-                  <code className="ui-scales-code">{ctrl.token}</code>
-                  <span
-                    className="ui-scale-control-box"
-                    style={{ height: `var(${ctrl.token})` }}
-                  >
-                    {ctrl.value}
-                  </span>
-                  <span className="ui-scale-meta">{ctrl.note}</span>
-                </div>
-              ))}
-            </div>
-
-            <h4 className="ui-scale-subheading">Icons</h4>
-            <div className="ui-scale-pill-row">
-              {ICON_SIZE_TOKENS.map((icon) => (
-                <div key={icon.token} className="ui-scale-chip">
-                  <QrewIcon name="settings" size={icon.px} />
-                  <code className="ui-scales-code">{icon.token}</code>
-                  <span className="ui-scale-meta">{icon.value}</span>
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <article className="ui-scale-card">
-            <div className="ui-scale-card-head">
-              <h3 className="ui-scale-card-title">Motion Durations &amp; Easing</h3>
+          <div className="design-preset-bar" aria-label="Theme preview controls">
+            <div className="design-preset-strip" role="group" aria-label="Theme presets">
               <button
                 type="button"
-                className="ui-scale-toggle-btn"
-                onClick={() => setMotionPreviewActive((prev) => !prev)}
+                aria-pressed={selectedPresetId === ""}
+                className={`design-preset-pill ${selectedPresetId === "" ? "is-active" : ""}`}
+                onClick={() => handlePresetChange("")}
               >
-                {motionPreviewActive ? "Reset" : "Play"}
+                {defaultBaselinePreset ? (
+                  <span
+                    className="design-preset-dot"
+                    suppressHydrationWarning
+                    style={{
+                      backgroundColor:
+                        selectedPresetId === ""
+                          ? "var(--accent-default)"
+                          : getPresetAccentDot(defaultBaselinePreset, resolvedMode),
+                    }}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span>Default</span>
               </button>
-            </div>
 
-            <div className="ui-scale-stack">
-              {MOTION_DURATIONS.map((dur, idx) => {
-                const ease = MOTION_EASES[idx % MOTION_EASES.length];
+              {allPresets.map((preset) => {
+                const isActive = selectedPresetId === preset.id;
                 return (
-                  <div key={dur.token} className="ui-scale-motion-row">
-                    <div className="ui-scale-motion-labels">
-                      <code className="ui-scales-code">{dur.token}</code>
-                      <span className="ui-scale-meta">
-                        {dur.value} · {ease.token}
-                      </span>
-                    </div>
-                    <div className="ui-scale-motion-track">
-                      <span
-                        className={`ui-scale-motion-dot ${motionPreviewActive ? "is-end" : ""}`}
-                        style={{
-                          transitionProperty: "transform",
-                          transitionDuration: `var(${dur.token})`,
-                          transitionTimingFunction: `var(${ease.token})`,
-                        }}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    className={`design-preset-pill ${isActive ? "is-active" : ""}`}
+                    onClick={() => handlePresetChange(preset.id)}
+                    title={preset.description}
+                  >
+                    <span
+                      className="design-preset-dot"
+                      suppressHydrationWarning
+                      style={{ backgroundColor: getPresetAccentDot(preset, resolvedMode) }}
+                      aria-hidden="true"
+                    />
+                    <span>{getShortPresetLabel(preset.name)}</span>
+                  </button>
                 );
               })}
             </div>
-          </article>
-        </div>
-      </section>
+
+            <div className="design-preset-right">
+              <div className="design-ref-mode-group" role="group" aria-label="Color mode">
+                {modeOptions.map((opt) => {
+                  const isActive = mounted && modePreference === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={isActive}
+                      className={`design-ref-mode-btn ${isActive ? "is-active" : ""}`}
+                      onClick={() => setPersonalMode(opt.value)}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                className={`design-reset-btn ${!hasActiveChanges ? "design-reset-btn--hidden" : ""}`.trim()}
+                tabIndex={hasActiveChanges ? undefined : -1}
+                aria-hidden={!hasActiveChanges || undefined}
+                onClick={handleResetAll}
+              >
+                Reset{modifiedCount > 0 ? ` (${modifiedCount})` : ""}
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <TokenEditorSection
+          tokens={tokens}
+          mounted={mounted}
+          modeOverrides={tokenOverrides[resolvedMode]}
+          onChangeToken={handleTokenChange}
+          onResetToken={handleTokenReset}
+        />
+
+        <FoundationsSection
+          tokens={tokens}
+          uiTokenOverrides={uiTokenOverrides}
+          onChangeUiToken={handleUiTokenChange}
+          onResetUiTokens={handleUiTokenBatchReset}
+        />
+
+        <MotionAndSpacingSection
+          uiTokenOverrides={uiTokenOverrides}
+          onChangeUiToken={handleUiTokenChange}
+          onResetUiToken={handleUiTokenReset}
+        />
+
+        <IconsSection />
+
+        <ComponentsShowcaseSection />
+
+        <DedicatedPagesSection />
+      </main>
     </div>
   );
 }

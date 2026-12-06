@@ -536,6 +536,7 @@ export type IconName =
   | "phone"
   | "check"
   | "refresh"
+  | "reset"
   | "settings"
   | "building"
   | "department"

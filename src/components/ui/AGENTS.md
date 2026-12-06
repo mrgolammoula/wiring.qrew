@@ -1,6 +1,6 @@
 # UI Primitives (`src/components/ui/`)
 
-Shared, presentation-first UI primitives reused across Qrew workspaces and reference screens.
+Shared, presentation-first UI primitives reused across Qrew workspaces and reference screens. Import from `@/components/ui` (barrel: [index.ts](index.ts)).
 
 ## Token Rule (Enforced by `src/lib/__tests__/design-token-scales.test.ts`)
 
@@ -15,16 +15,29 @@ Shared, presentation-first UI primitives reused across Qrew workspaces and refer
 
 ## Primitives Inventory
 
-| Primitive | File | When to use |
+| Primitive(s) | File | When to use |
 | :--- | :--- | :--- |
-| `StatusBadge` | [Badges.tsx](Badges.tsx) | Display tenant, office, or subscription lifecycle status (`Active`, `Trial`, `Pending`, `Expired`, `Suspended`, `Cancelled`). |
-| `RoleBadge` | [Badges.tsx](Badges.tsx) | Render scoped role tags (`platform`, `tenant`, `office`) with optional category swatch dot. |
-| `ActionBadge` | [Badges.tsx](Badges.tsx) | Highlight audit log action verbs (`CREATE`, `UPDATE`, `STATUS`, `DELETE`). |
-| `EmptyState` | [Badges.tsx](Badges.tsx) | Standard empty-list placeholder with icon, title, explanation, and optional primary recovery action. |
-| `BlankTitledPage` | [Badges.tsx](Badges.tsx) | Minimal page-header frame for empty or work-in-progress workspace routes. |
-| `QrewIcon` | [Icons.tsx](Icons.tsx) | Workspace and action SVG icon set keyed by `IconName`; pass standard icon sizes or inherit default stroke sizing. |
+| `Alert` | [alert.tsx](alert.tsx) | Inline status banners (`info`, `success`, `warning`, `danger`) and recoverable error states with optional retry actions. |
+| `Avatar` | [avatar.tsx](avatar.tsx) | User/member initials or photo avatars with optional presence dot (`online`, `away`, `busy`). |
+| `Badge` | [badge.tsx](badge.tsx) | Compact semantic pills (`neutral`, `accent`, `success`, `warning`, `danger`, `info`, `mono`) with optional dot. |
+| `StatusBadge`, `RoleBadge`, `ActionBadge`, `EmptyState`, `BlankTitledPage` | [Badges.tsx](Badges.tsx) | Domain badges for subscription/account states, scoped roles, audit actions, empty-list states, and minimal headers. |
+| `Button` | [button.tsx](button.tsx) | Primary/secondary/outline/ghost/danger/danger-soft buttons across `sm`, `md`, `lg`, icon-only, and async loading states. |
+| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | [card.tsx](card.tsx) | Elevated surface containers for grouped details, policies, and structured sections. |
+| `Checkbox` | [checkbox.tsx](checkbox.tsx) | Accessible binary form selection with label and optional helper description. |
+| `Drawer` | [drawer.tsx](drawer.tsx) | Slide-over side panel (`left` or `right`) with Escape dismissal, backdrop click close, and entry/exit transitions. |
+| `DropdownMenu` | [dropdown-menu.tsx](dropdown-menu.tsx) | Keyboard-accessible contextual action menu with separators and destructive items. |
+| `QrewIcon` | [Icons.tsx](Icons.tsx) | Workspace and action SVG icon set keyed by `IconName`. |
+| `Input` | [input.tsx](input.tsx) | Text input field with label pairing, required marker, left icon, right slot, hint, and inline validation error. |
 | `SegmentedPills` | [SegmentedPills.tsx](SegmentedPills.tsx) | Accessible `tablist` switcher with animated selection glider for mutually exclusive view or filter pills. |
+| `Select` | [select.tsx](select.tsx) | Styled native select dropdown with label, hint, and validation state. |
+| `Separator` | [separator.tsx](separator.tsx) | Horizontal (with optional centered label) or vertical hairline divider. |
+| `Skeleton` | [skeleton.tsx](skeleton.tsx) | Shimmering loading placeholders (`text`, `rect`, `circle`). |
+| `StatCard` | [stat-card.tsx](stat-card.tsx) | KPI summary card with label, metric value, directional delta, and optional icon/hint. |
+| `Switch` | [switch.tsx](switch.tsx) | Accessible `role="switch"` toggle control with optional label and description. |
+| `Tabs` | [tabs.tsx](tabs.tsx) | Keyboard-navigable horizontal tab bar with count badges and disabled states. |
+| `Textarea` | [textarea.tsx](textarea.tsx) | Multiline form input with label, hint, and validation error support. |
+| `Tooltip` | [tooltip.tsx](tooltip.tsx) | Hover/focus contextual tooltip positioned cleanly on `top` or `bottom`. |
 
 ## Adding New Primitives
 
-- Co-locate new shared primitives under `src/components/ui/` (and shared stylesheet rules in `src/styles/ui-primitives.css` if added), follow `.agents/rules/ui-design-standards.md`, and run `pnpm test` so the static raw-value scanner verifies compliance.
+- Co-locate new shared primitives under `src/components/ui/`, export them from [index.ts](index.ts), place shared styles in `src/styles/ui-primitives.css`, follow `.agents/rules/ui-design-standards.md`, and run `pnpm test` so `design-token-scales.test.ts` verifies zero raw-value violations.
