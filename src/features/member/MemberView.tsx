@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useQrewStore } from "@/components/providers/StoreProvider";
 import { useUiFeedback } from "@/components/providers/UiFeedbackProvider";
 import { DEMO_PERSONAS_ENABLED } from "@/components/shell/PersonaModal";
+import { EmptyState } from "@/components/ui/Badges";
 import { QrewIcon } from "@/components/ui/Icons";
 import { routes } from "@/lib/routes";
 import { CreateMemberTaskModalContent } from "./MemberModals";
@@ -15,53 +16,39 @@ export function MemberView({ userId }: { userId: string }) {
   const { store, mutate } = useQrewStore();
   const { openModal, closeModal, showToast } = useUiFeedback();
 
-  const user =
-    store.getUserById(userId) || store.getUserById(store.getCurrentUser().id) || store.getUsers()[0];
+  const user = store.getUserById(userId);
 
   if (!user) return null;
 
-  const officeStaffEntry = (store.data.officeStaff || []).find((os) => os.userId === user.id) || {
-    officeId: "off_ctg_port",
-    tenantId: "ten_sst",
-    officeRole: "Office Staff",
-  };
-  const office = store.getOfficeById(officeStaffEntry.officeId) || {
-    id: "off_ctg_port",
-    name: "Chittagong Store",
-  };
-  const tenant = store.getTenantById(officeStaffEntry.tenantId) || {
-    id: "ten_sst",
-    name: "SST",
-  };
+  const officeStaffEntry = (store.data.officeStaff || []).find((os) => os.userId === user.id);
+  const office = officeStaffEntry ? store.getOfficeById(officeStaffEntry.officeId) : null;
+  const tenant = office?.tenant;
+  if (!officeStaffEntry || !office || !tenant) {
+    return (
+      <EmptyState
+        title="No office assignment"
+        description={`${user.name} is not assigned to an office, so there is no schedule or task list.`}
+      />
+    );
+  }
 
   const deptMemberEntry = (store.data.departmentMembers || []).find((dm) => dm.userId === user.id);
   const dept = deptMemberEntry
     ? store.getDepartmentById(deptMemberEntry.deptId)
-    : store.getDepartments(office.id)[0] || {
-        id: "dept_ctg_ops",
-        name: "Port Operations",
-        code: "OPS",
-        leadName: "Rafiqul Islam",
-      };
-
-  const resolvedDept = dept || {
-    id: "dept_ctg_ops",
-    name: "Port Operations",
-    code: "OPS",
-    leadName: "Rafiqul Islam",
-  };
+    : store.getDepartments(office.id)[0] ?? null;
 
   const tasks = store.getMemberTasks(user.id);
   const activities = store.getMemberActivities(user.id);
   const completedTasksCount = tasks.filter((t) => t.status === "Completed").length;
 
   const handleAddDuty = () => {
+    if (!dept) return;
     openModal({
       title: "Add Duty to My Daily Checklist",
       content: (
         <CreateMemberTaskModalContent
           userId={user.id}
-          deptId={resolvedDept.id}
+          deptId={dept.id}
           onCancel={closeModal}
         />
       ),
@@ -92,25 +79,29 @@ export function MemberView({ userId }: { userId: string }) {
               }}
             >
               <Link
-                href={routes.tenantLanding(tenant.id)}
+                href={routes.tenantLanding(tenant.slug)}
                 style={{ color: "var(--text-muted)", textDecoration: "none" }}
               >
                 {tenant.name}
               </Link>
               <span>/</span>
               <Link
-                href={routes.office(tenant.id, office.id, "overview")}
+                href={routes.office(tenant.slug, office.slug, "overview")}
                 style={{ color: "var(--text-muted)", textDecoration: "none" }}
               >
                 {office.name}
               </Link>
-              <span>/</span>
-              <Link
-                href={routes.department(resolvedDept.id, "overview")}
-                style={{ color: "var(--text-muted)", textDecoration: "none" }}
-              >
-                {resolvedDept.name}
-              </Link>
+              {dept ? (
+                <>
+                  <span>/</span>
+                  <Link
+                    href={routes.department(dept.id, "overview")}
+                    style={{ color: "var(--text-muted)", textDecoration: "none" }}
+                  >
+                    {dept.name}
+                  </Link>
+                </>
+              ) : null}
             </div>
             <h2>{user.name}</h2>
             <div className="member-identity-tags">
@@ -127,7 +118,7 @@ export function MemberView({ userId }: { userId: string }) {
                   fontFamily: "var(--font-mono)",
                 }}
               >
-                {resolvedDept.code} Division
+                {dept ? `${dept.code} Division` : "No department"}
               </span>
               <span style={{ fontSize: "12.5px", color: "var(--text-muted)" }}>
                 {user.email}
@@ -206,15 +197,14 @@ export function MemberView({ userId }: { userId: string }) {
           </div>
         ) : null}
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <Link href={routes.tenantLanding(tenant.id)} className="btn btn-secondary btn-sm">
+          <Link href={routes.tenantLanding(tenant.slug)} className="btn btn-secondary btn-sm">
             &larr; {tenant.name} Landing
           </Link>
-          <Link
-            href={routes.department(resolvedDept.id, "overview")}
-            className="btn btn-secondary btn-sm"
-          >
-            &larr; Return to Department Hub
-          </Link>
+          {dept ? (
+            <Link href={routes.department(dept.id, "overview")} className="btn btn-secondary btn-sm">
+              &larr; Return to Department Hub
+            </Link>
+          ) : null}
         </div>
       </div>
 
@@ -238,6 +228,8 @@ export function MemberView({ userId }: { userId: string }) {
               className="btn btn-primary btn-sm"
               id="btn-add-member-task"
               onClick={handleAddDuty}
+              disabled={!dept}
+              title={dept ? undefined : "This office has no department to hold the task."}
             >
               <QrewIcon name="plus" /> Add Task
             </button>
@@ -306,27 +298,29 @@ export function MemberView({ userId }: { userId: string }) {
               <h2 className="card-title" style={{ fontSize: "14.5px" }}>
                 My Department &amp; Team
               </h2>
-              <p className="card-subtitle">{resolvedDept.name} Division</p>
+              <p className="card-subtitle">{dept ? `${dept.name} Division` : "No department yet"}</p>
             </div>
             <div className="card-body">
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <div className="member-contact-card">
-                  <div className="member-contact-avatar">L</div>
-                  <div style={{ flex: 1 }}>
-                    <div
-                      style={{
-                        fontSize: "13px",
-                        fontWeight: 600,
-                        color: "var(--text-primary)",
-                      }}
-                    >
-                      {resolvedDept.leadName}
-                    </div>
-                    <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
-                      Department Supervisor
+                {dept ? (
+                  <div className="member-contact-card">
+                    <div className="member-contact-avatar">L</div>
+                    <div style={{ flex: 1 }}>
+                      <div
+                        style={{
+                          fontSize: "13px",
+                          fontWeight: 600,
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        {dept.leadName}
+                      </div>
+                      <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                        Department Supervisor
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : null}
                 <div className="member-contact-card">
                   <div className="member-contact-avatar">M</div>
                   <div style={{ flex: 1 }}>
