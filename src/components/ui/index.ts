@@ -18,6 +18,11 @@ export {
   type ConfirmDialogProps,
   type ConfirmDialogVariant,
 } from "./confirm-dialog";
+export {
+  DataTable,
+  type DataTableColumn,
+  type DataTableProps,
+} from "./DataTable";
 export { Drawer, type DrawerProps } from "./drawer";
 export {
   DropdownMenu,
