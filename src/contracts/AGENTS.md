@@ -49,8 +49,12 @@ Proposed upstream in [qrew1#9](https://github.com/shahriarkhansakib/qrew1/issues
 | Paginate `GET /api/v1/platform/tenants` (`{ items, meta }`) | The tenant list grows with every customer. | Proposed. The prototype keeps qrew1's bare array until qrew1 decides. |
 | `PlatformTenantListItemDtoSchema` = summary + `ownerName`, `planKey`, `lifecycleStatus` ([proposed/platform-tenants.ts](proposed/platform-tenants.ts)) | All Tenants shows the owner (and opens their profile), the plan, and filters by Active / Trial / Expired / Pending / Suspended / Cancelled. qrew1's `status` only has `active` / `suspended`. | Proposed; served by the mock. |
 | `GET /api/v1/platform/tenants/{tenantId}/offices` → `PlatformTenantOfficeDto[]` (`OfficeDto` + `location`, `staffCount`, `lifecycleStatus`) | All Tenants nests each tenant's offices under it, searches office names and locations, and shows suspended offices as Suspended. qrew1's office `status` only has `active` / `archived`. | Proposed; served by the mock. Add `lifecycleStatus` to qrew1#9. |
-| The whole subscription plans API ([proposed/subscription-plans.ts](proposed/subscription-plans.ts), endpoints below) | Plans & Entitlements lists, creates, edits, deletes and resets plans, and shows the tenants on each plan. qrew1 has no plans API. | Proposed; served by the mock. Proposed upstream in [qrew1#10](https://github.com/shahriarkhansakib/qrew1/issues/10). |
+| `The whole subscription plans API ([proposed/subscription-plans.ts](proposed/subscription-plans.ts), endpoints below)` | Plans & Entitlements lists, creates, edits, deletes and resets plans, and shows the tenants on each plan. qrew1 has no plans API. | Proposed; served by the mock. Proposed upstream in [qrew1#10](https://github.com/shahriarkhansakib/qrew1/issues/10). |
 | `CurrencyCodeSchema`, `MinorAmountSchema` ([proposed/currency.ts](proposed/currency.ts)) | Every plan has its own ISO 4217 currency; amounts are integer minor units. | Proposed with the plans API. |
+| Office common primitives, error codes & permission keys ([proposed/office-common.ts](proposed/office-common.ts)) | Shared `officeId` route params, `OFFICE_ERROR_CODES`, `OFFICE_PERMISSION_KEYS`, integer minor-unit amounts, and dynamic `OfficeConfiguredFieldsSchema` driven by `office-sections-config.ts`. | Proposed (`@upstream pending`, Issue #43). |
+| Office Files & QrewFlow stages API ([proposed/office-files.ts](proposed/office-files.ts)) | Files list/create/update/stage-advance/soft-archive with QrewFlow workflow tracking, integer `totalExpensesMinor`, attachments, and invoices. | Proposed (`@upstream pending`, Issue #43). |
+| Office Financials API ([proposed/office-financials.ts](proposed/office-financials.ts)) | Requisitions (`pending -> approved | rejected`, `approved -> disbursed | rejected`), Expenses, Wallets (`active` \| `on_leave`), and Wallet Ledger Transactions (`credit` \| `debit`). | Proposed (`@upstream pending`, Issue #43). |
+| Office Clients & Staffs API ([proposed/office-records.ts](proposed/office-records.ts)) | Office Clients (dynamic config `fields`, soft-archive only) and Office Staffs (`walletBalanceMinor` + `currency` + dynamic `fields`). | Proposed (`@upstream pending`, Issue #43). |
 
 ## Endpoints
 
@@ -102,6 +106,37 @@ Plan rules:
 - **`tenantCount`** counts tenants whose plan key equals the plan's key, ignoring case.
 - Every write adds an audit log entry (`CREATE_` / `UPDATE_` / `DELETE_SUBSCRIPTION_PLAN`,
   `RESET_SUBSCRIPTION_PLANS`).
+
+### Office workspace (proposed, Issue #43)
+
+| Endpoint | Success | Errors | Permission |
+| :--- | :--- | :--- | :--- |
+| `GET /api/v1/offices/{officeId}/files?page&pageSize&lifecycleStatus&stageKey&clientId&search` | 200 `{ items: OfficeFileDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_NOT_FOUND` | `office:files:read` |
+| `POST /api/v1/offices/{officeId}/files` | 201 `OfficeFileDto` | 422 `VALIDATION_ERROR`, 403, 404 | `office:files:write` |
+| `PATCH /api/v1/offices/{officeId}/files/{fileId}` | 200 `OfficeFileDto` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_FILE_NOT_FOUND`, 409 `OFFICE_RECORD_ARCHIVED` | `office:files:write` |
+| `POST /api/v1/offices/{officeId}/files/{fileId}/stage` | 200 `OfficeFileDto` | 422 `VALIDATION_ERROR`, 403, 404, 409 `OFFICE_RECORD_ARCHIVED` / `OFFICE_FILE_STAGE_INVALID` | `office:files:stage:advance` |
+| `POST /api/v1/offices/{officeId}/files/{fileId}/archive` | 200 `OfficeFileDto` | 422 `VALIDATION_ERROR`, 403, 404 | `office:files:archive` |
+| `GET /api/v1/offices/{officeId}/requisitions?page&pageSize&lifecycleStatus&status&search` | 200 `{ items: OfficeRequisitionDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 | `office:requisitions:read` |
+| `POST /api/v1/offices/{officeId}/requisitions` | 201 `OfficeRequisitionDto` | 422 `VALIDATION_ERROR` (`amountMinor` int > 0), 403, 404 | `office:requisitions:create` |
+| `PATCH /api/v1/offices/{officeId}/requisitions/{requisitionId}/amount` | 200 `OfficeRequisitionDto` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_REQUISITION_NOT_FOUND`, 409 `OFFICE_RECORD_ARCHIVED` | `office:requisitions:update-amount` |
+| `POST /api/v1/offices/{officeId}/requisitions/{requisitionId}/transition` | 200 `OfficeRequisitionDto` (or `DisburseRequisitionResponse` on `disburse`) | 422 `VALIDATION_ERROR`, 403, 404, 409 `REQUISITION_INVALID_TRANSITION` / `OFFICE_RECORD_ARCHIVED` | `office:requisitions:approve` / `reject` / `disburse` |
+| `GET /api/v1/offices/{officeId}/expenses?page&pageSize&lifecycleStatus&fileId&spentByUserId&search` | 200 `{ items: OfficeExpenseDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 | `office:expenses:read` |
+| `POST /api/v1/offices/{officeId}/expenses` | 201 `OfficeExpenseDto` | 422 `VALIDATION_ERROR` (`amountMinor` int > 0), 403, 404 | `office:expenses:write` |
+| `POST /api/v1/offices/{officeId}/expenses/{expenseId}/archive` | 200 `OfficeExpenseDto` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_EXPENSE_NOT_FOUND` | `office:expenses:archive` |
+| `GET /api/v1/offices/{officeId}/wallets?page&pageSize&staffStatus&search` | 200 `{ items: OfficeWalletDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 | `office:wallets:read` |
+| `GET /api/v1/offices/{officeId}/wallets/{walletId}/transactions?page&pageSize&type&search` | 200 `{ items: OfficeWalletTransactionDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_WALLET_NOT_FOUND` | `office:wallets:read` |
+| `GET /api/v1/offices/{officeId}/clients?page&pageSize&lifecycleStatus&search` | 200 `{ items: OfficeClientDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 | `office:clients:read` |
+| `POST /api/v1/offices/{officeId}/clients` | 201 `OfficeClientDto` | 422 `VALIDATION_ERROR`, 403, 404 | `office:clients:write` |
+| `PATCH /api/v1/offices/{officeId}/clients/{clientId}` | 200 `OfficeClientDto` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_CLIENT_NOT_FOUND`, 409 `OFFICE_RECORD_ARCHIVED` | `office:clients:write` |
+| `POST /api/v1/offices/{officeId}/clients/{clientId}/archive` | 200 `OfficeClientDto` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_CLIENT_NOT_FOUND` | `office:clients:archive` |
+| `GET /api/v1/offices/{officeId}/staffs?page&pageSize&staffStatus&officeRole&search` | 200 `{ items: OfficeStaffDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 | `office:staffs:read` |
+| `PATCH /api/v1/offices/{officeId}/staffs/{staffId}` | 200 `OfficeStaffDto` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_STAFF_NOT_FOUND` | `office:staffs:write` |
+
+Office rules:
+- **Money:** All monetary amounts (`amountMinor`, `totalExpensesMinor`, `walletBalanceMinor`) are integer minor units (`PositiveMinorAmountSchema` > 0 for requisitions/expenses/ledger entries; `SignedMinorAmountSchema` for wallet balances).
+- **Dynamic Fields:** Client, Staff, File, and Financial custom fields use `OfficeConfiguredFieldsSchema` driven by `src/lib/office-sections-config.ts`.
+- **Soft-Archive:** Clients and Files are soft-archived (`lifecycleStatus: "archived"`), never hard-deleted; writes to archived records fail with `409 OFFICE_RECORD_ARCHIVED`.
+- **Requisition Transitions:** `pending -> approved | rejected`, `approved -> disbursed | rejected`; any other transition fails with `409 REQUISITION_INVALID_TRANSITION`. `disburse` atomically creates one `credit` ledger entry and updates the wallet balance.
 
 ### Rules for every endpoint
 

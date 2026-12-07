@@ -1,0 +1,307 @@
+// @upstream pending
+// PROPOSED ADDITIONS TO qrew1 — Office Financials contracts: Requisitions (with strict
+// state machine & atomic disbursement), Expenses, Wallets, and Wallet Ledger Transactions.
+// Listed in src/contracts/AGENTS.md.
+import { z } from "zod";
+import {
+  PaginationQuerySchema,
+  UuidV7Schema,
+  createPaginatedResponseSchema,
+} from "../qrew1/common";
+import { CurrencyCodeSchema } from "./currency";
+import {
+  IsoDateTimeSchema,
+  OfficeConfiguredFieldsSchema,
+  OfficeRecordLifecycleStatusSchema,
+  OfficeRouteParamsSchema,
+  PositiveMinorAmountSchema,
+  SignedMinorAmountSchema,
+} from "./office-common";
+
+// ---------------------------------------------------------------------------
+// Requisitions
+// ---------------------------------------------------------------------------
+
+export const RequisitionStatusSchema = z.enum(["pending", "approved", "disbursed", "rejected"]);
+
+export type RequisitionStatus = z.infer<typeof RequisitionStatusSchema>;
+
+export const RequisitionActionSchema = z.enum(["approve", "reject", "disburse"]);
+
+export type RequisitionAction = z.infer<typeof RequisitionActionSchema>;
+
+/**
+ * Allowed requisition state transitions:
+ * - `pending`  -> `approved` | `rejected`
+ * - `approved` -> `disbursed` | `rejected`
+ * - `disbursed` & `rejected` are terminal (any further transition -> 409 REQUISITION_INVALID_TRANSITION)
+ */
+export const ALLOWED_REQUISITION_TRANSITIONS: Readonly<
+  Record<RequisitionStatus, readonly RequisitionStatus[]>
+> = Object.freeze({
+  pending: ["approved", "rejected"],
+  approved: ["disbursed", "rejected"],
+  disbursed: [],
+  rejected: [],
+});
+
+export function resolveRequisitionActionTarget(action: RequisitionAction): RequisitionStatus {
+  switch (action) {
+    case "approve":
+      return "approved";
+    case "reject":
+      return "rejected";
+    case "disburse":
+      return "disbursed";
+  }
+}
+
+export function isValidRequisitionTransition(
+  from: RequisitionStatus,
+  to: RequisitionStatus
+): boolean {
+  return ALLOWED_REQUISITION_TRANSITIONS[from].includes(to);
+}
+
+export const OfficeRequisitionDtoSchema = z.object({
+  id: UuidV7Schema,
+  officeId: UuidV7Schema,
+  requisitionNo: z.string().trim().min(1).max(64),
+  requestedByUserId: UuidV7Schema,
+  requestedByName: z.string().trim().min(1).max(160),
+  fileId: UuidV7Schema.nullable(),
+  fileLabel: z.string().trim().min(1).max(200),
+  purpose: z.string().trim().min(1).max(400),
+  currency: CurrencyCodeSchema,
+  amountMinor: PositiveMinorAmountSchema,
+  status: RequisitionStatusSchema,
+  lifecycleStatus: OfficeRecordLifecycleStatusSchema,
+  fields: OfficeConfiguredFieldsSchema,
+  requestedAt: IsoDateTimeSchema,
+  disbursedAt: IsoDateTimeSchema.nullable(),
+  updatedAt: IsoDateTimeSchema,
+});
+
+export type OfficeRequisitionDto = z.infer<typeof OfficeRequisitionDtoSchema>;
+
+export const OfficeRequisitionRouteParamsSchema = OfficeRouteParamsSchema.extend({
+  requisitionId: UuidV7Schema,
+}).strict();
+
+export type OfficeRequisitionRouteParams = z.infer<typeof OfficeRequisitionRouteParamsSchema>;
+
+export const ListOfficeRequisitionsQuerySchema = PaginationQuerySchema.extend({
+  lifecycleStatus: OfficeRecordLifecycleStatusSchema.optional(),
+  status: RequisitionStatusSchema.optional(),
+  search: z.string().trim().max(120).optional(),
+}).strict();
+
+export type ListOfficeRequisitionsQuery = z.infer<typeof ListOfficeRequisitionsQuerySchema>;
+
+export const PaginatedOfficeRequisitionsResponseSchema = createPaginatedResponseSchema(
+  OfficeRequisitionDtoSchema
+);
+
+export type PaginatedOfficeRequisitionsResponse = z.infer<
+  typeof PaginatedOfficeRequisitionsResponseSchema
+>;
+
+export const CreateOfficeRequisitionRequestSchema = z
+  .object({
+    fileId: UuidV7Schema.nullable().optional(),
+    purpose: z.string().trim().min(1).max(400),
+    currency: CurrencyCodeSchema,
+    amountMinor: PositiveMinorAmountSchema,
+    fields: OfficeConfiguredFieldsSchema.optional(),
+  })
+  .strict();
+
+export type CreateOfficeRequisitionRequest = z.infer<typeof CreateOfficeRequisitionRequestSchema>;
+
+/** Inline amount edit (`PATCH /api/v1/offices/{officeId}/requisitions/{requisitionId}/amount`). */
+export const UpdateOfficeRequisitionAmountRequestSchema = z
+  .object({
+    amountMinor: PositiveMinorAmountSchema,
+  })
+  .strict();
+
+export type UpdateOfficeRequisitionAmountRequest = z.infer<
+  typeof UpdateOfficeRequisitionAmountRequestSchema
+>;
+
+/**
+ * `POST /api/v1/offices/{officeId}/requisitions/{requisitionId}/transition`.
+ * Invalid transitions answer 409 `REQUISITION_INVALID_TRANSITION`.
+ * Archived records answer 409 `OFFICE_RECORD_ARCHIVED`.
+ */
+export const TransitionOfficeRequisitionRequestSchema = z
+  .object({
+    action: RequisitionActionSchema,
+    reason: z.string().trim().max(400).optional(),
+  })
+  .strict();
+
+export type TransitionOfficeRequisitionRequest = z.infer<
+  typeof TransitionOfficeRequisitionRequestSchema
+>;
+
+// ---------------------------------------------------------------------------
+// Expenses
+// ---------------------------------------------------------------------------
+
+export const OfficeExpenseDtoSchema = z.object({
+  id: UuidV7Schema,
+  officeId: UuidV7Schema,
+  recordNo: z.string().trim().min(1).max(64),
+  spentByUserId: UuidV7Schema,
+  spentByName: z.string().trim().min(1).max(160),
+  fileId: UuidV7Schema.nullable(),
+  fileLabel: z.string().trim().min(1).max(200),
+  currency: CurrencyCodeSchema,
+  amountMinor: PositiveMinorAmountSchema,
+  description: z.string().trim().max(500),
+  lifecycleStatus: OfficeRecordLifecycleStatusSchema,
+  fields: OfficeConfiguredFieldsSchema,
+  spentAt: IsoDateTimeSchema,
+  createdAt: IsoDateTimeSchema,
+});
+
+export type OfficeExpenseDto = z.infer<typeof OfficeExpenseDtoSchema>;
+
+export const OfficeExpenseRouteParamsSchema = OfficeRouteParamsSchema.extend({
+  expenseId: UuidV7Schema,
+}).strict();
+
+export type OfficeExpenseRouteParams = z.infer<typeof OfficeExpenseRouteParamsSchema>;
+
+export const ListOfficeExpensesQuerySchema = PaginationQuerySchema.extend({
+  lifecycleStatus: OfficeRecordLifecycleStatusSchema.optional(),
+  fileId: UuidV7Schema.optional(),
+  spentByUserId: UuidV7Schema.optional(),
+  search: z.string().trim().max(120).optional(),
+}).strict();
+
+export type ListOfficeExpensesQuery = z.infer<typeof ListOfficeExpensesQuerySchema>;
+
+export const PaginatedOfficeExpensesResponseSchema = createPaginatedResponseSchema(
+  OfficeExpenseDtoSchema
+);
+
+export type PaginatedOfficeExpensesResponse = z.infer<typeof PaginatedOfficeExpensesResponseSchema>;
+
+export const CreateOfficeExpenseRequestSchema = z
+  .object({
+    fileId: UuidV7Schema.nullable().optional(),
+    currency: CurrencyCodeSchema,
+    amountMinor: PositiveMinorAmountSchema,
+    description: z.string().trim().min(1).max(500),
+    spentAt: IsoDateTimeSchema.optional(),
+    fields: OfficeConfiguredFieldsSchema.optional(),
+  })
+  .strict();
+
+export type CreateOfficeExpenseRequest = z.infer<typeof CreateOfficeExpenseRequestSchema>;
+
+export const ArchiveOfficeExpenseRequestSchema = z
+  .object({
+    archived: z.boolean(),
+  })
+  .strict();
+
+export type ArchiveOfficeExpenseRequest = z.infer<typeof ArchiveOfficeExpenseRequestSchema>;
+
+// ---------------------------------------------------------------------------
+// Wallets & Ledger Transactions
+// ---------------------------------------------------------------------------
+
+export const WalletStaffStatusSchema = z.enum(["active", "on_leave"]);
+
+export type WalletStaffStatus = z.infer<typeof WalletStaffStatusSchema>;
+
+export const WalletTransactionTypeSchema = z.enum(["credit", "debit"]);
+
+export type WalletTransactionType = z.infer<typeof WalletTransactionTypeSchema>;
+
+export const OfficeWalletDtoSchema = z.object({
+  id: UuidV7Schema,
+  officeId: UuidV7Schema,
+  userId: UuidV7Schema,
+  staffName: z.string().trim().min(1).max(160),
+  staffEmail: z.string().trim().email(),
+  officeRole: z.string().trim().min(1).max(120),
+  staffStatus: WalletStaffStatusSchema,
+  currency: CurrencyCodeSchema,
+  balanceMinor: SignedMinorAmountSchema,
+  updatedAt: IsoDateTimeSchema,
+});
+
+export type OfficeWalletDto = z.infer<typeof OfficeWalletDtoSchema>;
+
+export const OfficeWalletTransactionDtoSchema = z.object({
+  id: UuidV7Schema,
+  officeId: UuidV7Schema,
+  walletId: UuidV7Schema,
+  userId: UuidV7Schema,
+  type: WalletTransactionTypeSchema,
+  currency: CurrencyCodeSchema,
+  /** Positive for credit, negative or positive magnitude paired with `type` — stored as integer minor units. */
+  amountMinor: PositiveMinorAmountSchema,
+  balanceAfterMinor: SignedMinorAmountSchema,
+  description: z.string().trim().min(1).max(500),
+  referenceType: z.enum(["requisition", "expense"]),
+  referenceId: UuidV7Schema,
+  occurredAt: IsoDateTimeSchema,
+});
+
+export type OfficeWalletTransactionDto = z.infer<typeof OfficeWalletTransactionDtoSchema>;
+
+export const ListOfficeWalletsQuerySchema = PaginationQuerySchema.extend({
+  staffStatus: WalletStaffStatusSchema.optional(),
+  search: z.string().trim().max(120).optional(),
+}).strict();
+
+export type ListOfficeWalletsQuery = z.infer<typeof ListOfficeWalletsQuerySchema>;
+
+export const PaginatedOfficeWalletsResponseSchema = createPaginatedResponseSchema(
+  OfficeWalletDtoSchema
+);
+
+export type PaginatedOfficeWalletsResponse = z.infer<typeof PaginatedOfficeWalletsResponseSchema>;
+
+export const OfficeWalletRouteParamsSchema = OfficeRouteParamsSchema.extend({
+  walletId: UuidV7Schema,
+}).strict();
+
+export type OfficeWalletRouteParams = z.infer<typeof OfficeWalletRouteParamsSchema>;
+
+export const ListOfficeWalletTransactionsQuerySchema = PaginationQuerySchema.extend({
+  type: WalletTransactionTypeSchema.optional(),
+  search: z.string().trim().max(120).optional(),
+}).strict();
+
+export type ListOfficeWalletTransactionsQuery = z.infer<
+  typeof ListOfficeWalletTransactionsQuerySchema
+>;
+
+export const PaginatedOfficeWalletTransactionsResponseSchema = createPaginatedResponseSchema(
+  OfficeWalletTransactionDtoSchema
+);
+
+export type PaginatedOfficeWalletTransactionsResponse = z.infer<
+  typeof PaginatedOfficeWalletTransactionsResponseSchema
+>;
+
+/**
+ * Atomic response when a requisition transitions to `disbursed`:
+ * creates exactly one `credit` ledger entry and updates the staff wallet balance.
+ */
+export const DisburseRequisitionResponseSchema = z.object({
+  requisition: OfficeRequisitionDtoSchema,
+  ledgerEntry: OfficeWalletTransactionDtoSchema.extend({
+    type: z.literal("credit"),
+    referenceType: z.literal("requisition"),
+  }),
+  wallet: OfficeWalletDtoSchema,
+});
+
+export type DisburseRequisitionResponse = z.infer<typeof DisburseRequisitionResponseSchema>;
