@@ -3681,3 +3681,81 @@ button[title="Open file details"]:active,
   background-color: rgba(5, 150, 105, 0.14) !important;
   color: #059669 !important;
 }
+
+/* Reference Table Header Hover Actions & Active Sort Button UI */
+.ut-th-interactive {
+  position: relative;
+}
+
+.ut-th-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ut-th-label {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.ut-th-label:hover {
+  color: #0D9488;
+}
+
+.ut-th-hover-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.ut-th-interactive:hover .ut-th-hover-actions,
+.ut-th-interactive.ut-th-sorted .ut-th-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ut-th-icon-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #CBD5E1;
+  background: rgba(255, 255, 255, 0.88);
+  color: #0D9488;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.ut-th-icon-btn:hover {
+  background-color: #CCFBF1;
+  border-color: #14B8A6;
+  color: #0F766E;
+}
+
+.ut-th-icon-btn.active,
+.ut-th-icon-btn.active-sort {
+  background-color: #14B8A6 !important;
+  border-color: #14B8A6 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 6px rgba(20, 184, 166, 0.3);
+}
+
+[data-theme="dark"] .ut-th-icon-btn {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #2DD4BF;
+}
+
+[data-theme="dark"] .ut-th-icon-btn:hover {
+  background: rgba(20, 184, 166, 0.2);
+  border-color: #2DD4BF;
+  color: #5EEAD4;
+}

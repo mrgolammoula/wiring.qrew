@@ -334,15 +334,42 @@ const QrewUI = (() => {
       return Object.keys(colFilters).some(k => colFilters[k] && String(colFilters[k].value || '').trim() !== '');
     },
 
-    renderTh(label, colKey, colFilters, widthStyle, prefix) {
+    renderTh(label, colKey, colFilters, widthStyle, prefix, activeSort = '') {
       const f = colFilters && colFilters[colKey];
+      const sortKey = colKey === 'department' ? 'dept' : colKey;
+      const isAsc = activeSort === `${sortKey}_asc`;
+      const isDesc = activeSort === `${sortKey}_desc`;
+      const isSorted = isAsc || isDesc;
+      const sortSvg = isAsc
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'
+        : isDesc
+          ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+          : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>';
+
       if (!f) {
-        return `<th style="${widthStyle}">${escapeHtml(label)}</th>`;
+        return `
+          <th class="ut-th-interactive ${isSorted ? 'ut-th-sorted' : ''}" style="${widthStyle}">
+            <div class="ut-th-inner">
+              <span class="ut-th-label ut-th-sort-trigger" data-prefix="${prefix}" data-col="${colKey}" title="Click to sort by ${escapeHtml(label)}">${escapeHtml(label)}</span>
+              <div class="ut-th-hover-actions">
+                <button type="button" class="ut-th-icon-btn ut-th-open-search-btn" data-prefix="${prefix}" data-col="${colKey}" title="Search ${escapeHtml(label)}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+                <button type="button" class="ut-th-icon-btn ut-th-exclude-btn" data-prefix="${prefix}" data-col="${colKey}" title="Exclude in ${escapeHtml(label)}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                </button>
+                <button type="button" class="ut-th-icon-btn ut-th-sort-btn ${isSorted ? 'active-sort' : ''}" data-prefix="${prefix}" data-col="${colKey}" title="Click to sort by ${escapeHtml(label)}">
+                  ${sortSvg}
+                </button>
+              </div>
+            </div>
+          </th>
+        `;
       }
       const val = escapeHtml(f.value || '');
       const excludeCls = f.exclude ? 'active' : '';
       return `
-        <th style="${widthStyle}; padding: 8px 10px;">
+        <th class="ut-th-interactive ${isSorted ? 'ut-th-sorted' : ''}" style="${widthStyle}; padding: 8px 10px;">
           <div class="ut-th-filter-bar" data-prefix="${prefix}" data-col="${colKey}">
             <span class="ut-th-search-badge" title="Filtering ${escapeHtml(label)}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -354,8 +381,8 @@ const QrewUI = (() => {
             <button type="button" class="ut-th-icon-btn ut-th-exclude-btn ${excludeCls}" data-prefix="${prefix}" data-col="${colKey}" title="${f.exclude ? 'Excluding matches (click to include)' : 'Exclude matches'}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
             </button>
-            <button type="button" class="ut-th-icon-btn ut-th-sort-btn" data-prefix="${prefix}" data-col="${colKey}" title="Toggle sort on ${escapeHtml(label)}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+            <button type="button" class="ut-th-icon-btn ut-th-sort-btn ${isSorted ? 'active-sort' : ''}" data-prefix="${prefix}" data-col="${colKey}" title="Toggle sort on ${escapeHtml(label)}">
+              ${sortSvg}
             </button>
           </div>
         </th>
@@ -380,7 +407,19 @@ const QrewUI = (() => {
       // Cell click-to-filter (delegated so it always works after re-render)
       containerEl.onclick = (e) => {
         // Ignore clicks on buttons, inputs, links inside cells
-        if (e.target.closest('button, input, select, a, .ut-th-filter-bar')) {
+        if (e.target.closest('button, input, select, a, .ut-th-filter-bar, .ut-th-sort-trigger')) {
+          const openSearchBtn = e.target.closest('.ut-th-open-search-btn');
+          if (openSearchBtn && openSearchBtn.dataset.prefix === prefix) {
+            e.stopPropagation();
+            if (onEditFilter) onEditFilter(openSearchBtn.dataset.col, '', 0);
+            return;
+          }
+          const sortTrigger = e.target.closest('.ut-th-sort-trigger');
+          if (sortTrigger && sortTrigger.dataset.prefix === prefix) {
+            e.stopPropagation();
+            if (onToggleSort) onToggleSort(sortTrigger.dataset.col);
+            return;
+          }
           const clearBtn = e.target.closest('.ut-th-clear-btn');
           if (clearBtn && clearBtn.dataset.prefix === prefix) {
             e.stopPropagation();
@@ -390,7 +429,13 @@ const QrewUI = (() => {
           const exclBtn = e.target.closest('.ut-th-exclude-btn');
           if (exclBtn && exclBtn.dataset.prefix === prefix) {
             e.stopPropagation();
-            if (onToggleExclude) onToggleExclude(exclBtn.dataset.col);
+            const col = exclBtn.dataset.col;
+            if (colFilters && colFilters[col]) {
+              if (onToggleExclude) onToggleExclude(col);
+            } else if (onEditFilter) {
+              onEditFilter(col, ' ', 0);
+              if (onToggleExclude) onToggleExclude(col);
+            }
             return;
           }
           const sortBtn = e.target.closest('.ut-th-sort-btn');
