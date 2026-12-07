@@ -256,9 +256,11 @@
                   ` : ''}
                   ${isVis('action') ? `
                     <td style="text-align: right; padding: 10px 12px; white-space: nowrap;">
-                      <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.openEditFileModal('${QrewUI.escapeHtml(file.id)}')" title="Edit File">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                      </button>
+                      ${state.statusFilter !== 'archived' ? `
+                        <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.openEditFileModal('${QrewUI.escapeHtml(file.id)}')" title="Edit File">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </button>
+                      ` : ''}
                       ${state.statusFilter === 'archived' ? `
                         <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #059669; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.unarchiveFileDirect('${QrewUI.escapeHtml(file.id)}')" title="Unarchive File">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
@@ -317,10 +319,12 @@
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                               <span>View Details</span>
                             </button>
-                            <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.openEditFileModal('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                              <span>Edit File</span>
-                            </button>
+                            ${state.statusFilter !== 'archived' ? `
+                              <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.openEditFileModal('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                <span>Edit File</span>
+                              </button>
+                            ` : ''}
                             <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.openFileClientModal('${QrewUI.escapeHtml(file._client)}')" style="justify-content: flex-start; gap: 9px;">
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
                               <span>View Client</span>
