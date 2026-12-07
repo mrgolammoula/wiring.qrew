@@ -367,6 +367,8 @@ describe("Office workspace proposed Zod schemas", () => {
       expect(OFFICE_ERROR_CODES.fileStageInvalid).toBe("OFFICE_FILE_STAGE_INVALID");
       expect(OFFICE_PERMISSION_KEYS.filesManage).toBe("office:files:manage");
       expect(OFFICE_PERMISSION_KEYS.filesArchive).toBe("office:files:archive");
+      expect(Object.values(OFFICE_PERMISSION_KEYS)).toContain("office:files:manage");
+      expect(Object.values(OFFICE_PERMISSION_KEYS)).toContain("office:files:archive");
       expect(OFFICE_PERMISSION_KEYS.requisitionsApprove).toBe("office:requisitions:approve");
       expect(OFFICE_PERMISSION_KEYS.requisitionsDisburse).toBe("office:requisitions:disburse");
     });
