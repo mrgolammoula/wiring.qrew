@@ -265,7 +265,7 @@
                         </button>
                       ` : ''}
                       <button type="button" class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.archiveFilePrompt('${QrewUI.escapeHtml(file.id)}', '${QrewUI.escapeHtml(file._displayName)}')" title="${state.statusFilter === 'archived' ? 'Delete File' : 'Archive File'}">
-                        ${QrewUI.getIcon('trash')}
+                        ${state.statusFilter === 'archived' ? QrewUI.getIcon('trash') : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>'}
                       </button>
                     </td>
                   ` : ''}
@@ -332,7 +332,7 @@
                               </button>
                             ` : `
                               <button type="button" class="ut-dropdown-item" onclick="event.stopPropagation(); document.querySelectorAll('.ut-dropdown-menu.open').forEach(m=>m.classList.remove('open')); Qrew.views.office.archiveFileDirect('${QrewUI.escapeHtml(file.id)}')" style="justify-content: flex-start; gap: 9px;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
                                 <span>Archive</span>
                               </button>
                             `}
