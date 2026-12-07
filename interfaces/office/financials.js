@@ -365,6 +365,9 @@
                           <button class="btn btn-action-disburse" style="background-color: #059669; color: #FFFFFF; border: 1px solid #059669; padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--shadow-xs); white-space: nowrap; cursor: pointer;" onclick="Qrew.views.office.directDisburseRequisition('${req.id}')" title="Disburse Funds and Credit Staff Wallet">
                             Disbursed
                           </button>
+                          <button class="btn btn-danger-light" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer;" onclick="Qrew.views.office.directRejectRequisition('${req.id}')" title="Reject Requisition">
+                            Reject
+                          </button>
                         ` : req.status === 'Disbursed' ? `
                           <span style="font-size: 12px; color: var(--color-text-muted); font-weight: 500; white-space: nowrap;">
                             Disbursed
