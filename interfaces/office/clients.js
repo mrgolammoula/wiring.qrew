@@ -145,10 +145,19 @@
                   ${isVis('phone') ? `<td class="ut-date ${cellCls('phone')}" data-filter-col="phone" data-filter-val="${QrewUI.escapeHtml(phoneVal)}">${hl(phoneVal, 'phone')}</td>` : ''}
                   ${isVis('date') ? `<td class="ut-date ${cellCls('date')}" data-filter-col="date" data-filter-val="${QrewUI.escapeHtml(dispDate)}">${hl(dispDate, 'date')}</td>` : ''}
                   ${isVis('action') ? `
-                    <td style="text-align: center; padding: 10px;">
-                      <button class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="Qrew.views.office.deleteClientPrompt('${client.id}', '${QrewUI.escapeHtml(client.name)}')" title="Remove Client">
-                        ${QrewUI.getIcon('trash')}
-                      </button>
+                    <td style="text-align: center; padding: 10px; white-space: nowrap;">
+                      ${state.statusFilter === 'archived' ? `
+                        <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #059669; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.unarchiveClientDirect('${QrewUI.escapeHtml(client.id)}')" title="Unarchive Client">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-icon btn-danger-light" style="padding: 5px 7px; font-size: 11px; border: none; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.deleteClientPrompt('${QrewUI.escapeHtml(client.id)}', '${QrewUI.escapeHtml(client.name)}')" title="Delete Client">
+                          ${QrewUI.getIcon('trash')}
+                        </button>
+                      ` : `
+                        <button type="button" class="btn btn-secondary btn-icon" style="padding: 5px 7px; font-size: 11px; border: none; background: transparent; color: #64748B; cursor: pointer; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;" onclick="event.stopPropagation(); Qrew.views.office.archiveClientDirect('${QrewUI.escapeHtml(client.id)}')" title="Archive Client">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                        </button>
+                      `}
                     </td>
                   ` : ''}
                 </tr>
@@ -576,6 +585,26 @@
     overlay.onclick = (e) => {
       if (e.target === overlay) close();
     };
+  };
+
+  Qrew.views.office.archiveClientDirect = (clientId) => {
+    const list = (QrewStore.data && QrewStore.data.officeClients) || [];
+    const client = list.find(c => c.id === clientId);
+    if (!client) return;
+    client.status = 'Archived';
+    if (QrewStore.save) QrewStore.save();
+    QrewUI.showToast(`Moved client "${client.name}" to Archived.`, 'info');
+    Qrew.views.office.renderClients(state.currentOfficeId, state.currentTenantId);
+  };
+
+  Qrew.views.office.unarchiveClientDirect = (clientId) => {
+    const list = (QrewStore.data && QrewStore.data.officeClients) || [];
+    const client = list.find(c => c.id === clientId);
+    if (!client) return;
+    client.status = 'Active';
+    if (QrewStore.save) QrewStore.save();
+    QrewUI.showToast(`Restored client "${client.name}" to Active Clients.`, 'success');
+    Qrew.views.office.renderClients(state.currentOfficeId, state.currentTenantId);
   };
 
   Qrew.views.office.deleteClientPrompt = (clientId, name) => {
