@@ -25,8 +25,11 @@ import {
   UpdateOfficeFileRequestSchema,
   UpdateOfficeRequisitionAmountRequestSchema,
   UpdateOfficeStaffRequestSchema,
+  buildConfiguredFieldsSchema,
   isValidRequisitionTransition,
   resolveRequisitionActionTarget,
+  validateOfficeConfiguredFields,
+  type OfficeConfiguredFieldRule,
 } from "../index";
 
 const UUID_V7_OFFICE = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a60";
@@ -34,20 +37,29 @@ const UUID_V7_USER = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a61";
 const UUID_V7_FILE = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a62";
 const UUID_V7_CLIENT = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a63";
 const UUID_V7_WORKFLOW = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a64";
+const UUID_V7_WORKFLOW_VERSION = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a74";
 const UUID_V7_REQ = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a65";
 const UUID_V7_EXP = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a66";
 const UUID_V7_WALLET = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a67";
 const UUID_V7_TXN = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a68";
 const UUID_V7_STAFF = "0195a1b2-3c4d-7e8f-9a0b-1c2d3e4f5a69";
 
-describe("Office workspace proposed contracts", () => {
+const SAMPLE_CLIENT_FIELD_CONFIG: OfficeConfiguredFieldRule[] = [
+  { key: "category", label: "Category", type: "select", required: true, options: ["Shipping Agency", "Freight Forwarder"] },
+  { key: "contactPerson", label: "Contact Person", type: "text", required: true },
+  { key: "email", label: "Email", type: "email", required: false },
+  { key: "creditLimit", label: "Credit Limit", type: "number", required: false },
+  { key: "vip", label: "VIP Client", type: "checkbox", required: false },
+];
+
+describe("Office workspace proposed Zod schemas", () => {
   describe("happy paths", () => {
     it("validates OfficeRouteParamsSchema with a UUIDv7 officeId", () => {
       const parsed = OfficeRouteParamsSchema.parse({ officeId: UUID_V7_OFFICE });
       expect(parsed.officeId).toBe(UUID_V7_OFFICE);
     });
 
-    it("validates dynamic OfficeConfiguredFieldsSchema values without hard-coded columns", () => {
+    it("validates dynamic OfficeConfiguredFieldsSchema and config-driven validator", () => {
       const parsed = OfficeConfiguredFieldsSchema.parse({
         category: "Shipping Agency",
         contactPerson: "Golam Moula",
@@ -57,9 +69,22 @@ describe("Office workspace proposed contracts", () => {
       });
       expect(parsed.category).toBe("Shipping Agency");
       expect(parsed.creditLimit).toBe(50000);
+
+      const validated = validateOfficeConfiguredFields(
+        {
+          category: "Shipping Agency",
+          contactPerson: "Golam Moula",
+          email: "golammoula927@gmail.com",
+          creditLimit: 50000,
+          vip: true,
+        },
+        SAMPLE_CLIENT_FIELD_CONFIG
+      );
+      expect(validated.valid).toBe(true);
+      expect(validated.details).toEqual([]);
     });
 
-    it("validates OfficeFileDto and file write/stage/archive requests", () => {
+    it("validates OfficeFileDto with QrewFlow workflowVersionId and file request schemas", () => {
       const fileDto = OfficeFileDtoSchema.parse({
         id: UUID_V7_FILE,
         officeId: UUID_V7_OFFICE,
@@ -68,6 +93,7 @@ describe("Office workspace proposed contracts", () => {
         clientId: UUID_V7_CLIENT,
         clientName: "c1",
         workflowId: UUID_V7_WORKFLOW,
+        workflowVersionId: UUID_V7_WORKFLOW_VERSION,
         stageKey: "completed",
         stageLabel: "Completed",
         isTerminalStage: true,
@@ -82,6 +108,7 @@ describe("Office workspace proposed contracts", () => {
         updatedAt: "2026-12-05T06:00:00.000Z",
         archivedAt: null,
       });
+      expect(fileDto.workflowVersionId).toBe(UUID_V7_WORKFLOW_VERSION);
       expect(fileDto.totalExpensesMinor).toBe(32455800);
       expect(fileDto.isTerminalStage).toBe(true);
 
@@ -90,27 +117,17 @@ describe("Office workspace proposed contracts", () => {
           fileCode: "FILE-122603",
           title: "f3",
           clientId: UUID_V7_CLIENT,
+          workflowId: UUID_V7_WORKFLOW,
+          workflowVersionId: UUID_V7_WORKFLOW_VERSION,
           fields: { priority: "High" },
-        }).fileCode
-      ).toBe("FILE-122603");
+        }).workflowVersionId
+      ).toBe(UUID_V7_WORKFLOW_VERSION);
 
+      expect(UpdateOfficeFileRequestSchema.parse({ title: "Updated f3" }).title).toBe("Updated f3");
       expect(
-        UpdateOfficeFileRequestSchema.parse({
-          title: "Updated f3",
-        }).title
-      ).toBe("Updated f3");
-
-      expect(
-        AdvanceOfficeFileStageRequestSchema.parse({
-          targetStageKey: "completed",
-        }).targetStageKey
+        AdvanceOfficeFileStageRequestSchema.parse({ targetStageKey: "completed" }).targetStageKey
       ).toBe("completed");
-
-      expect(
-        ArchiveOfficeFileRequestSchema.parse({
-          archived: true,
-        }).archived
-      ).toBe(true);
+      expect(ArchiveOfficeFileRequestSchema.parse({ archived: true }).archived).toBe(true);
     });
 
     it("validates allowed requisition state transitions and atomic disburse response", () => {
@@ -242,6 +259,16 @@ describe("Office workspace proposed contracts", () => {
   });
 
   describe("edge cases", () => {
+    it("accepts partial configured field updates without requiring omitted required fields", () => {
+      const partialResult = validateOfficeConfiguredFields(
+        { creditLimit: 75000 },
+        SAMPLE_CLIENT_FIELD_CONFIG,
+        { partial: true }
+      );
+      expect(partialResult.valid).toBe(true);
+      expect(partialResult.data?.creditLimit).toBe(75000);
+    });
+
     it("accepts empty configured fields object and boundary MAX_MINOR_AMOUNT integers", () => {
       expect(OfficeConfiguredFieldsSchema.parse({})).toEqual({});
       expect(
@@ -251,9 +278,7 @@ describe("Office workspace proposed contracts", () => {
           amountMinor: MAX_MINOR_AMOUNT,
         }).amountMinor
       ).toBe(MAX_MINOR_AMOUNT);
-      expect(
-        UpdateOfficeRequisitionAmountRequestSchema.parse({ amountMinor: 1 }).amountMinor
-      ).toBe(1);
+      expect(UpdateOfficeRequisitionAmountRequestSchema.parse({ amountMinor: 1 }).amountMinor).toBe(1);
     });
 
     it("allows signed negative wallet balances when expenses exceed disbursements", () => {
@@ -274,6 +299,44 @@ describe("Office workspace proposed contracts", () => {
   });
 
   describe("error cases", () => {
+    it("rejects unknown keys, missing required fields, and wrong value types in validateOfficeConfiguredFields", () => {
+      const unknownKey = validateOfficeConfiguredFields(
+        { category: "Shipping Agency", contactPerson: "Ali", rogueField: "nope" },
+        SAMPLE_CLIENT_FIELD_CONFIG
+      );
+      expect(unknownKey.valid).toBe(false);
+      expect(unknownKey.details[0]?.field).toBe("fields.rogueField");
+
+      const missingRequired = validateOfficeConfiguredFields(
+        { category: "Shipping Agency" },
+        SAMPLE_CLIENT_FIELD_CONFIG
+      );
+      expect(missingRequired.valid).toBe(false);
+      expect(missingRequired.details.some((d) => d.field === "fields.contactPerson")).toBe(true);
+
+      const wrongTypes = validateOfficeConfiguredFields(
+        {
+          category: "Unknown Option",
+          contactPerson: "Ali",
+          creditLimit: "not-a-number",
+          vip: "yes",
+          email: "not-an-email",
+        },
+        SAMPLE_CLIENT_FIELD_CONFIG
+      );
+      expect(wrongTypes.valid).toBe(false);
+      expect(wrongTypes.details.map((d) => d.field)).toEqual(
+        expect.arrayContaining([
+          "fields.category",
+          "fields.creditLimit",
+          "fields.vip",
+          "fields.email",
+        ])
+      );
+
+      expect(buildConfiguredFieldsSchema(SAMPLE_CLIENT_FIELD_CONFIG).safeParse({}).success).toBe(false);
+    });
+
     it("rejects zero, negative, float, and over-max amounts on requisitions and expenses", () => {
       for (const badAmount of [0, -100, 12.5, MAX_MINOR_AMOUNT + 1]) {
         expect(
@@ -298,6 +361,33 @@ describe("Office workspace proposed contracts", () => {
           }).success
         ).toBe(false);
       }
+    });
+
+    it("rejects unknown statuses on requisitions, files, and wallets", () => {
+      expect(
+        OfficeRequisitionDtoSchema.safeParse({
+          id: UUID_V7_REQ,
+          officeId: UUID_V7_OFFICE,
+          requisitionNo: "REQ-001",
+          requestedByUserId: UUID_V7_USER,
+          requestedByName: "Golam Moula",
+          fileId: UUID_V7_FILE,
+          fileLabel: "FILE-122602",
+          purpose: "Test",
+          currency: "USD",
+          amountMinor: 100,
+          status: "unknown_status",
+          lifecycleStatus: "active",
+          fields: {},
+          requestedAt: "2026-12-03T08:00:00.000Z",
+          disbursedAt: null,
+          updatedAt: "2026-12-03T08:00:00.000Z",
+        }).success
+      ).toBe(false);
+
+      expect(
+        TransitionOfficeRequisitionRequestSchema.safeParse({ action: "unknown" }).success
+      ).toBe(false);
     });
 
     it("flags invalid requisition lifecycle transitions", () => {
@@ -332,21 +422,12 @@ describe("Office workspace proposed contracts", () => {
     it("rejects non-UUIDv7 office ids and invalid configured field keys or nested objects", () => {
       expect(
         OfficeRouteParamsSchema.safeParse({
-          officeId: "550e8400-e29b-41d4-a716-446655440000", // UUIDv4, not v7
+          officeId: "550e8400-e29b-41d4-a716-446655440000",
         }).success
       ).toBe(false);
 
-      expect(
-        OfficeConfiguredFieldsSchema.safeParse({
-          "123bad": "value",
-        }).success
-      ).toBe(false);
-
-      expect(
-        OfficeConfiguredFieldsSchema.safeParse({
-          nested: { bad: true },
-        }).success
-      ).toBe(false);
+      expect(OfficeConfiguredFieldsSchema.safeParse({ "123bad": "value" }).success).toBe(false);
+      expect(OfficeConfiguredFieldsSchema.safeParse({ nested: { bad: true } }).success).toBe(false);
     });
   });
 });

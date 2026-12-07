@@ -43,8 +43,13 @@ export const OfficeFileDtoSchema = z.object({
   title: z.string().trim().min(1).max(200),
   clientId: UuidV7Schema.nullable(),
   clientName: z.string().trim().min(1).max(200),
-  /** QrewFlow workflow tracking fields */
+  /**
+   * QrewFlow workflow tracking fields.
+   * Each office is seeded with a default published `Created -> Completed` workflow in QrewFlow;
+   * existing files stay pinned to the `workflowVersionId` they started on even if a newer version is published.
+   */
   workflowId: UuidV7Schema.nullable(),
+  workflowVersionId: UuidV7Schema.nullable(),
   stageKey: z.string().trim().min(1).max(64),
   stageLabel: z.string().trim().min(1).max(120),
   isTerminalStage: z.boolean(),
@@ -90,6 +95,7 @@ export const CreateOfficeFileRequestSchema = z
     title: z.string().trim().min(1).max(200),
     clientId: UuidV7Schema.nullable().optional(),
     workflowId: UuidV7Schema.nullable().optional(),
+    workflowVersionId: UuidV7Schema.nullable().optional(),
     fields: OfficeConfiguredFieldsSchema.optional(),
   })
   .strict();

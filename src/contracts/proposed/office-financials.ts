@@ -1,6 +1,7 @@
 // @upstream pending
 // PROPOSED ADDITIONS TO qrew1 — Office Financials contracts: Requisitions (with strict
 // state machine & atomic disbursement), Expenses, Wallets, and Wallet Ledger Transactions.
+// Currency inheritance: wallets, requisitions, and expenses inherit the office's ISO 4217 currency.
 // Listed in src/contracts/AGENTS.md.
 import { z } from "zod";
 import {

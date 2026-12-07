@@ -109,6 +109,11 @@ Plan rules:
 
 ### Office workspace (proposed, Issue #43)
 
+**Dynamic Configured Fields (Core Rule):**
+- Records for **Clients**, **Staffs**, **Files**, and **Financials** each store a fixed core (`id`, `officeId`, `lifecycleStatus`, timestamps, etc.) plus a dynamic `fields` map (`OfficeConfiguredFieldsSchema`) keyed by the office's `OfficeFieldConfig[]` (`src/lib/office-sections-config.ts`).
+- `validateOfficeConfiguredFields(fields, pageFieldConfigs, { partial })` / `buildConfiguredFieldsSchema(fieldConfigs)` validate submitted `fields` against the office's config — rejecting unknown keys, missing required fields, or wrong value types (`number`, `checkbox`, `email`, `url`, `select` options, `text`/`textarea`/`tel`/`date`) with structured `422 VALIDATION_ERROR` details (`details: [{ field: "fields.<key>", message }]`).
+- No hard-coded office-specific columns (such as `category` or `contactPerson`) live in the contracts.
+
 | Endpoint | Success | Errors | Permission |
 | :--- | :--- | :--- | :--- |
 | `GET /api/v1/offices/{officeId}/files?page&pageSize&lifecycleStatus&stageKey&clientId&search` | 200 `{ items: OfficeFileDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_NOT_FOUND` | `office:files:read` |
@@ -132,9 +137,9 @@ Plan rules:
 | `GET /api/v1/offices/{officeId}/staffs?page&pageSize&staffStatus&officeRole&search` | 200 `{ items: OfficeStaffDto[], meta }` | 422 `VALIDATION_ERROR`, 403, 404 | `office:staffs:read` |
 | `PATCH /api/v1/offices/{officeId}/staffs/{staffId}` | 200 `OfficeStaffDto` | 422 `VALIDATION_ERROR`, 403, 404 `OFFICE_STAFF_NOT_FOUND` | `office:staffs:write` |
 
-Office rules:
-- **Money:** All monetary amounts (`amountMinor`, `totalExpensesMinor`, `walletBalanceMinor`) are integer minor units (`PositiveMinorAmountSchema` > 0 for requisitions/expenses/ledger entries; `SignedMinorAmountSchema` for wallet balances).
-- **Dynamic Fields:** Client, Staff, File, and Financial custom fields use `OfficeConfiguredFieldsSchema` driven by `src/lib/office-sections-config.ts`.
+Office rules (runtime `409`/`404` and atomic disbursement handler behavior will be exercised with MSW mock handlers in PR 3):
+- **Currency Inheritance & Money:** Wallets, requisitions, and expenses inherit the office's ISO 4217 currency. All monetary amounts (`amountMinor`, `totalExpensesMinor`, `walletBalanceMinor`) are integer minor units (`PositiveMinorAmountSchema` > 0 for requisitions/expenses/ledger entries; `SignedMinorAmountSchema` for wallet balances).
+- **QrewFlow Workflow Versioning:** Each office is seeded with a default published `Created -> Completed` workflow in QrewFlow data. `OfficeFileDto` stores both `workflowId` and `workflowVersionId`, keeping existing files pinned to the `workflowVersionId` they started on.
 - **Soft-Archive:** Clients and Files are soft-archived (`lifecycleStatus: "archived"`), never hard-deleted; writes to archived records fail with `409 OFFICE_RECORD_ARCHIVED`.
 - **Requisition Transitions:** `pending -> approved | rejected`, `approved -> disbursed | rejected`; any other transition fails with `409 REQUISITION_INVALID_TRANSITION`. `disburse` atomically creates one `credit` ledger entry and updates the wallet balance.
 
