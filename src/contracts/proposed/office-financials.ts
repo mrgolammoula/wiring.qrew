@@ -17,6 +17,7 @@ import {
   OfficeRouteParamsSchema,
   PositiveMinorAmountSchema,
   SignedMinorAmountSchema,
+  WalletStaffStatusSchema,
 } from "./office-common";
 
 // ---------------------------------------------------------------------------
@@ -71,12 +72,15 @@ export const OfficeRequisitionDtoSchema = z.object({
   requestedByUserId: UuidV7Schema,
   requestedByName: z.string().trim().min(1).max(160),
   fileId: UuidV7Schema.nullable(),
-  fileLabel: z.string().trim().min(1).max(200),
+  fileLabel: z.string().trim().min(1).max(200).nullable(),
   purpose: z.string().trim().min(1).max(400),
   currency: CurrencyCodeSchema,
   amountMinor: PositiveMinorAmountSchema,
   status: RequisitionStatusSchema,
-  lifecycleStatus: OfficeRecordLifecycleStatusSchema,
+  decidedBy: UuidV7Schema.nullable(),
+  decidedByName: z.string().trim().min(1).max(160).nullable(),
+  decidedAt: IsoDateTimeSchema.nullable(),
+  rejectionReason: z.string().trim().min(1).max(240).nullable(),
   fields: OfficeConfiguredFieldsSchema,
   requestedAt: IsoDateTimeSchema,
   disbursedAt: IsoDateTimeSchema.nullable(),
@@ -92,7 +96,6 @@ export const OfficeRequisitionRouteParamsSchema = OfficeRouteParamsSchema.extend
 export type OfficeRequisitionRouteParams = z.infer<typeof OfficeRequisitionRouteParamsSchema>;
 
 export const ListOfficeRequisitionsQuerySchema = PaginationQuerySchema.extend({
-  lifecycleStatus: OfficeRecordLifecycleStatusSchema.optional(),
   status: RequisitionStatusSchema.optional(),
   search: z.string().trim().max(120).optional(),
 }).strict();
@@ -133,14 +136,24 @@ export type UpdateOfficeRequisitionAmountRequest = z.infer<
 /**
  * `POST /api/v1/offices/{officeId}/requisitions/{requisitionId}/transition`.
  * Invalid transitions answer 409 `REQUISITION_INVALID_TRANSITION`.
- * Archived records answer 409 `OFFICE_RECORD_ARCHIVED`.
+ * Self-approval (`requestedByUserId === actorUserId` on `approve`) answers 403 `FORBIDDEN`.
+ * Transitioning with `action: "reject"` requires a non-empty `rejectionReason` (422 `VALIDATION_ERROR`).
  */
 export const TransitionOfficeRequisitionRequestSchema = z
   .object({
     action: RequisitionActionSchema,
-    reason: z.string().trim().max(400).optional(),
+    rejectionReason: z.string().trim().max(240).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((body, ctx) => {
+    if (body.action === "reject" && (!body.rejectionReason || body.rejectionReason.trim().length === 0)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["rejectionReason"],
+        message: "rejectionReason is required when rejecting a requisition",
+      });
+    }
+  });
 
 export type TransitionOfficeRequisitionRequest = z.infer<
   typeof TransitionOfficeRequisitionRequestSchema
@@ -157,7 +170,7 @@ export const OfficeExpenseDtoSchema = z.object({
   spentByUserId: UuidV7Schema,
   spentByName: z.string().trim().min(1).max(160),
   fileId: UuidV7Schema.nullable(),
-  fileLabel: z.string().trim().min(1).max(200),
+  fileLabel: z.string().trim().min(1).max(200).nullable(),
   currency: CurrencyCodeSchema,
   amountMinor: PositiveMinorAmountSchema,
   description: z.string().trim().max(500),
@@ -215,10 +228,6 @@ export type ArchiveOfficeExpenseRequest = z.infer<typeof ArchiveOfficeExpenseReq
 // Wallets & Ledger Transactions
 // ---------------------------------------------------------------------------
 
-export const WalletStaffStatusSchema = z.enum(["active", "on_leave"]);
-
-export type WalletStaffStatus = z.infer<typeof WalletStaffStatusSchema>;
-
 export const WalletTransactionTypeSchema = z.enum(["credit", "debit"]);
 
 export type WalletTransactionType = z.infer<typeof WalletTransactionTypeSchema>;
@@ -245,11 +254,11 @@ export const OfficeWalletTransactionDtoSchema = z.object({
   userId: UuidV7Schema,
   type: WalletTransactionTypeSchema,
   currency: CurrencyCodeSchema,
-  /** Positive for credit, negative or positive magnitude paired with `type` — stored as integer minor units. */
+  /** Always a positive magnitude (> 0); the sign comes from `type` (`credit` adds, `debit` subtracts). */
   amountMinor: PositiveMinorAmountSchema,
   balanceAfterMinor: SignedMinorAmountSchema,
   description: z.string().trim().min(1).max(500),
-  referenceType: z.enum(["requisition", "expense"]),
+  referenceType: z.enum(["requisition", "expense", "expense_reversal", "manual_adjustment"]),
   referenceId: UuidV7Schema,
   occurredAt: IsoDateTimeSchema,
 });
@@ -293,16 +302,29 @@ export type PaginatedOfficeWalletTransactionsResponse = z.infer<
 >;
 
 /**
- * Atomic response when a requisition transitions to `disbursed`:
- * creates exactly one `credit` ledger entry and updates the staff wallet balance.
+ * Single deterministic response for `POST /api/v1/offices/{officeId}/requisitions/{requisitionId}/transition`.
+ * `ledgerTransaction` is non-null iff `requisition.status === "disbursed"`, and `null` for `approved` / `rejected`.
  */
-export const DisburseRequisitionResponseSchema = z.object({
-  requisition: OfficeRequisitionDtoSchema,
-  ledgerEntry: OfficeWalletTransactionDtoSchema.extend({
-    type: z.literal("credit"),
-    referenceType: z.literal("requisition"),
-  }),
-  wallet: OfficeWalletDtoSchema,
-});
+export const TransitionRequisitionResponseSchema = z
+  .object({
+    requisition: OfficeRequisitionDtoSchema,
+    ledgerTransaction: OfficeWalletTransactionDtoSchema.nullable(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.requisition.status === "disbursed" && val.ledgerTransaction === null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ledgerTransaction"],
+        message: "ledgerTransaction must be non-null when requisition status is disbursed.",
+      });
+    }
+    if (val.requisition.status !== "disbursed" && val.ledgerTransaction !== null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ledgerTransaction"],
+        message: "ledgerTransaction must be null unless requisition status is disbursed.",
+      });
+    }
+  });
 
-export type DisburseRequisitionResponse = z.infer<typeof DisburseRequisitionResponseSchema>;
+export type TransitionRequisitionResponse = z.infer<typeof TransitionRequisitionResponseSchema>;

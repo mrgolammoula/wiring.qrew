@@ -14,8 +14,8 @@ import {
   OfficeRecordLifecycleStatusSchema,
   OfficeRouteParamsSchema,
   SignedMinorAmountSchema,
+  WalletStaffStatusSchema,
 } from "./office-common";
-import { WalletStaffStatusSchema } from "./office-financials";
 
 // ---------------------------------------------------------------------------
 // Office Clients (soft-archive only, never hard-deleted)

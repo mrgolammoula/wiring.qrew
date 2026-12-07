@@ -7,7 +7,7 @@ import {
   CreateOfficeExpenseRequestSchema,
   CreateOfficeFileRequestSchema,
   CreateOfficeRequisitionRequestSchema,
-  DisburseRequisitionResponseSchema,
+  IsoDateTimeSchema,
   MAX_MINOR_AMOUNT,
   OFFICE_ERROR_CODES,
   OFFICE_PERMISSION_KEYS,
@@ -21,6 +21,7 @@ import {
   OfficeWalletDtoSchema,
   OfficeWalletTransactionDtoSchema,
   TransitionOfficeRequisitionRequestSchema,
+  TransitionRequisitionResponseSchema,
   UpdateOfficeClientRequestSchema,
   UpdateOfficeFileRequestSchema,
   UpdateOfficeRequisitionAmountRequestSchema,
@@ -148,14 +149,17 @@ describe("Office workspace proposed Zod schemas", () => {
         currency: "USD",
         amountMinor: 567700,
         status: "disbursed",
-        lifecycleStatus: "active",
+        decidedBy: UUID_V7_STAFF,
+        decidedByName: "Finance Lead",
+        decidedAt: "2026-12-03T09:00:00.000Z",
+        rejectionReason: null,
         fields: { category: "Port & Customs" },
         requestedAt: "2026-12-03T08:00:00.000Z",
         disbursedAt: "2026-12-03T10:00:00.000Z",
         updatedAt: "2026-12-03T10:00:00.000Z",
       });
 
-      const ledgerEntry = OfficeWalletTransactionDtoSchema.parse({
+      const ledgerTransaction = OfficeWalletTransactionDtoSchema.parse({
         id: UUID_V7_TXN,
         officeId: UUID_V7_OFFICE,
         walletId: UUID_V7_WALLET,
@@ -183,13 +187,121 @@ describe("Office workspace proposed Zod schemas", () => {
         updatedAt: "2026-12-03T10:00:00.000Z",
       });
 
-      const disbursed = DisburseRequisitionResponseSchema.parse({
+      const disbursed = TransitionRequisitionResponseSchema.parse({
         requisition,
-        ledgerEntry,
-        wallet,
+        ledgerTransaction,
       });
-      expect(disbursed.ledgerEntry.type).toBe("credit");
-      expect(disbursed.wallet.balanceMinor).toBe(-31665900);
+      expect(disbursed.ledgerTransaction?.type).toBe("credit");
+      expect(wallet.balanceMinor).toBe(-31665900);
+
+      const approved = TransitionRequisitionResponseSchema.parse({
+        requisition: { ...requisition, status: "approved", disbursedAt: null },
+        ledgerTransaction: null,
+      });
+      expect(approved.ledgerTransaction).toBeNull();
+
+      const rejected = TransitionRequisitionResponseSchema.parse({
+        requisition: {
+          ...requisition,
+          status: "rejected",
+          disbursedAt: null,
+          rejectionReason: "Duplicate request",
+        },
+        ledgerTransaction: null,
+      });
+      expect(rejected.requisition.rejectionReason).toBe("Duplicate request");
+      expect(
+        TransitionOfficeRequisitionRequestSchema.parse({
+          action: "reject",
+          rejectionReason: "Over budget",
+        }).rejectionReason
+      ).toBe("Over budget");
+    });
+
+    it("accepts nullable labels when clientId or fileId is null and expense_reversal ledger entries", () => {
+      const unlinkedFile = OfficeFileDtoSchema.parse({
+        id: UUID_V7_FILE,
+        officeId: UUID_V7_OFFICE,
+        fileCode: "FILE-122609",
+        title: "Internal File",
+        clientId: null,
+        clientName: null,
+        workflowId: null,
+        workflowVersionId: null,
+        stageKey: "created",
+        stageLabel: "Created",
+        isTerminalStage: false,
+        stageEnteredAt: "2026-12-05T06:00:00+06:00",
+        lifecycleStatus: "active",
+        currency: "BDT",
+        totalExpensesMinor: 0,
+        fields: {},
+        attachments: [],
+        invoices: [],
+        createdAt: "2026-12-03T00:00:00Z",
+        updatedAt: "2026-12-05T06:00:00Z",
+        archivedAt: null,
+      });
+      expect(unlinkedFile.clientId).toBeNull();
+      expect(unlinkedFile.clientName).toBeNull();
+
+      const unlinkedReq = OfficeRequisitionDtoSchema.parse({
+        id: UUID_V7_REQ,
+        officeId: UUID_V7_OFFICE,
+        requisitionNo: "REQ-002",
+        requestedByUserId: UUID_V7_USER,
+        requestedByName: "Golam Moula",
+        fileId: null,
+        fileLabel: null,
+        purpose: "General office supplies",
+        currency: "BDT",
+        amountMinor: 150000,
+        status: "pending",
+        decidedBy: null,
+        decidedByName: null,
+        decidedAt: null,
+        rejectionReason: null,
+        fields: {},
+        requestedAt: "2026-12-03T08:00:00.000Z",
+        disbursedAt: null,
+        updatedAt: "2026-12-03T08:00:00.000Z",
+      });
+      expect(unlinkedReq.fileLabel).toBeNull();
+
+      const unlinkedExp = OfficeExpenseDtoSchema.parse({
+        id: UUID_V7_EXP,
+        officeId: UUID_V7_OFFICE,
+        recordNo: "REC-002",
+        spentByUserId: UUID_V7_USER,
+        spentByName: "Golam Moula",
+        fileId: null,
+        fileLabel: null,
+        currency: "BDT",
+        amountMinor: 50000,
+        description: "Courier",
+        lifecycleStatus: "active",
+        fields: {},
+        spentAt: "2026-12-03T09:00:00.000Z",
+        createdAt: "2026-12-03T09:00:00.000Z",
+      });
+      expect(unlinkedExp.fileLabel).toBeNull();
+
+      const reversalTxn = OfficeWalletTransactionDtoSchema.parse({
+        id: UUID_V7_TXN,
+        officeId: UUID_V7_OFFICE,
+        walletId: UUID_V7_WALLET,
+        userId: UUID_V7_USER,
+        type: "credit",
+        currency: "BDT",
+        amountMinor: 50000,
+        balanceAfterMinor: -150000,
+        description: "Reversal for archived expense REC-002",
+        referenceType: "expense_reversal",
+        referenceId: UUID_V7_EXP,
+        occurredAt: "2026-12-03T11:00:00.000Z",
+      });
+      expect(reversalTxn.referenceType).toBe("expense_reversal");
+      expect(reversalTxn.balanceAfterMinor).toBe(-150000);
     });
 
     it("validates Expense, Client, and Staff DTOs and write payloads", () => {
@@ -252,6 +364,8 @@ describe("Office workspace proposed Zod schemas", () => {
     it("exports expected office error codes and permission keys", () => {
       expect(OFFICE_ERROR_CODES.recordArchived).toBe("OFFICE_RECORD_ARCHIVED");
       expect(OFFICE_ERROR_CODES.requisitionInvalidTransition).toBe("REQUISITION_INVALID_TRANSITION");
+      expect(OFFICE_ERROR_CODES.fileStageInvalid).toBe("OFFICE_FILE_STAGE_INVALID");
+      expect(OFFICE_PERMISSION_KEYS.filesManage).toBe("office:files:manage");
       expect(OFFICE_PERMISSION_KEYS.filesArchive).toBe("office:files:archive");
       expect(OFFICE_PERMISSION_KEYS.requisitionsApprove).toBe("office:requisitions:approve");
       expect(OFFICE_PERMISSION_KEYS.requisitionsDisburse).toBe("office:requisitions:disburse");
@@ -419,15 +533,86 @@ describe("Office workspace proposed Zod schemas", () => {
       ).toBe(false);
     });
 
-    it("rejects non-UUIDv7 office ids and invalid configured field keys or nested objects", () => {
+    it("rejects non-UUIDv7 office ids, invalid ISO datetimes, and invalid configured field keys or nested objects", () => {
       expect(
         OfficeRouteParamsSchema.safeParse({
           officeId: "550e8400-e29b-41d4-a716-446655440000",
         }).success
       ).toBe(false);
 
+      expect(IsoDateTimeSchema.safeParse("banana").success).toBe(false);
+      expect(IsoDateTimeSchema.safeParse("2026-12-03").success).toBe(false);
+      expect(IsoDateTimeSchema.safeParse("2026-12-03T08:00:00Z").success).toBe(true);
+
       expect(OfficeConfiguredFieldsSchema.safeParse({ "123bad": "value" }).success).toBe(false);
       expect(OfficeConfiguredFieldsSchema.safeParse({ nested: { bad: true } }).success).toBe(false);
+    });
+
+    it("rejects missing rejectionReason on reject, mismatched TransitionRequisitionResponse, and non-positive ledger amountMinor", () => {
+      expect(TransitionOfficeRequisitionRequestSchema.safeParse({ action: "reject" }).success).toBe(false);
+      expect(
+        TransitionOfficeRequisitionRequestSchema.safeParse({ action: "reject", rejectionReason: "   " }).success
+      ).toBe(false);
+
+      const baseReq = {
+        id: UUID_V7_REQ,
+        officeId: UUID_V7_OFFICE,
+        requisitionNo: "REQ-003",
+        requestedByUserId: UUID_V7_USER,
+        requestedByName: "Golam Moula",
+        fileId: null,
+        fileLabel: null,
+        purpose: "Test",
+        currency: "USD",
+        amountMinor: 1000,
+        status: "disbursed" as const,
+        decidedBy: UUID_V7_STAFF,
+        decidedByName: "Approver",
+        decidedAt: "2026-12-03T09:00:00.000Z",
+        rejectionReason: null,
+        fields: {},
+        requestedAt: "2026-12-03T08:00:00.000Z",
+        disbursedAt: "2026-12-03T10:00:00.000Z",
+        updatedAt: "2026-12-03T10:00:00.000Z",
+      };
+
+      const sampleTxn = {
+        id: UUID_V7_TXN,
+        officeId: UUID_V7_OFFICE,
+        walletId: UUID_V7_WALLET,
+        userId: UUID_V7_USER,
+        type: "credit" as const,
+        currency: "USD",
+        amountMinor: 1000,
+        balanceAfterMinor: 1000,
+        description: "Disbursement",
+        referenceType: "requisition" as const,
+        referenceId: UUID_V7_REQ,
+        occurredAt: "2026-12-03T10:00:00.000Z",
+      };
+
+      expect(
+        TransitionRequisitionResponseSchema.safeParse({
+          requisition: baseReq,
+          ledgerTransaction: null,
+        }).success
+      ).toBe(false);
+
+      expect(
+        TransitionRequisitionResponseSchema.safeParse({
+          requisition: { ...baseReq, status: "approved", disbursedAt: null },
+          ledgerTransaction: sampleTxn,
+        }).success
+      ).toBe(false);
+
+      for (const badAmount of [0, -500]) {
+        expect(
+          OfficeWalletTransactionDtoSchema.safeParse({
+            ...sampleTxn,
+            amountMinor: badAmount,
+          }).success
+        ).toBe(false);
+      }
     });
   });
 });

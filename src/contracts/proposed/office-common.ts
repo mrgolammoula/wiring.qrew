@@ -223,11 +223,11 @@ export type OfficeErrorCode = (typeof OFFICE_ERROR_CODES)[keyof typeof OFFICE_ER
 /** Permission keys enforced by Office workspace endpoints. */
 export const OFFICE_PERMISSION_KEYS = {
   filesRead: "office:files:read",
-  filesWrite: "office:files:write",
+  filesManage: "office:files:manage",
   filesArchive: "office:files:archive",
   filesStageAdvance: "office:files:stage:advance",
   expensesRead: "office:expenses:read",
-  expensesWrite: "office:expenses:write",
+  expensesCreate: "office:expenses:create",
   expensesArchive: "office:expenses:archive",
   requisitionsRead: "office:requisitions:read",
   requisitionsCreate: "office:requisitions:create",
@@ -237,10 +237,10 @@ export const OFFICE_PERMISSION_KEYS = {
   requisitionsDisburse: "office:requisitions:disburse",
   walletsRead: "office:wallets:read",
   clientsRead: "office:clients:read",
-  clientsWrite: "office:clients:write",
+  clientsManage: "office:clients:manage",
   clientsArchive: "office:clients:archive",
   staffsRead: "office:staffs:read",
-  staffsWrite: "office:staffs:write",
+  staffsManage: "office:staffs:manage",
 } as const;
 
 export type OfficePermissionKey = (typeof OFFICE_PERMISSION_KEYS)[keyof typeof OFFICE_PERMISSION_KEYS];
@@ -254,10 +254,15 @@ export const OfficeRouteParamsSchema = z
 
 export type OfficeRouteParams = z.infer<typeof OfficeRouteParamsSchema>;
 
-/** Soft-archive lifecycle state shared across Office files, clients, expenses, and requisitions. */
+/** Soft-archive lifecycle state shared across Office files, clients, and expenses. */
 export const OfficeRecordLifecycleStatusSchema = z.enum(["active", "archived"]);
 
 export type OfficeRecordLifecycleStatus = z.infer<typeof OfficeRecordLifecycleStatusSchema>;
+
+/** Staff availability status shared across Office Staffs and Staff Wallets. */
+export const WalletStaffStatusSchema = z.enum(["active", "on_leave"]);
+
+export type WalletStaffStatus = z.infer<typeof WalletStaffStatusSchema>;
 
 /** Strictly positive monetary amount in integer minor units (e.g. cents, poisha); rejects 0, negatives, floats. */
 export const PositiveMinorAmountSchema = z.int().min(1).max(MAX_MINOR_AMOUNT);
@@ -265,5 +270,5 @@ export const PositiveMinorAmountSchema = z.int().min(1).max(MAX_MINOR_AMOUNT);
 /** Signed monetary balance/delta in integer minor units (wallets can go negative when expenses exceed disbursements). */
 export const SignedMinorAmountSchema = z.int().min(-MAX_MINOR_AMOUNT).max(MAX_MINOR_AMOUNT);
 
-/** Non-empty ISO 8601 timestamp string. */
-export const IsoDateTimeSchema = z.string().trim().min(1);
+/** Strict ISO 8601 timestamp string with UTC (`Z`) or explicit offset. */
+export const IsoDateTimeSchema = z.iso.datetime({ offset: true });

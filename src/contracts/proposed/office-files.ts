@@ -42,7 +42,7 @@ export const OfficeFileDtoSchema = z.object({
   fileCode: z.string().trim().min(1).max(64),
   title: z.string().trim().min(1).max(200),
   clientId: UuidV7Schema.nullable(),
-  clientName: z.string().trim().min(1).max(200),
+  clientName: z.string().trim().min(1).max(200).nullable(),
   /**
    * QrewFlow workflow tracking fields.
    * Each office is seeded with a default published `Created -> Completed` workflow in QrewFlow;
@@ -126,7 +126,11 @@ export type UpdateOfficeFileRequest = z.infer<typeof UpdateOfficeFileRequestSche
 
 /**
  * `POST /api/v1/offices/{officeId}/files/{fileId}/stage`.
- * Advances a file along its QrewFlow workflow; archived files return 409 `OFFICE_RECORD_ARCHIVED`.
+ * Advances a file along its pinned QrewFlow `workflowVersionId`:
+ * - `422 VALIDATION_ERROR` if `targetStageKey` does not exist in `workflowVersionId`.
+ * - `409 OFFICE_FILE_STAGE_INVALID` if `targetStageKey` exists in `workflowVersionId` but is not
+ *   reachable via a directed edge from the current `stageKey`.
+ * - `409 OFFICE_RECORD_ARCHIVED` if the file is archived.
  */
 export const AdvanceOfficeFileStageRequestSchema = z
   .object({
