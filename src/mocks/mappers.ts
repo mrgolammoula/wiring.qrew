@@ -6,7 +6,11 @@ import {
   type PlatformTenantOfficeDto,
   type TenantLifecycleStatus,
 } from "@/contracts";
-import type { OfficeWithCounts, TenantWithCounts } from "@/lib/types";
+import type { SubscriptionPlanDto } from "@/contracts";
+import { PLAN_QUOTA_MAX, PLAN_TEXT_LIMITS } from "@/contracts";
+import { normalizePlanCurrency } from "@/lib/data-store";
+import { majorNumberToMinor } from "@/lib/money";
+import type { OfficeWithCounts, SubscriptionPlan, TenantWithCounts } from "@/lib/types";
 import { legacyIdToUuid } from "./ids";
 
 /**
@@ -80,5 +84,60 @@ export function toPlatformTenantOffice(office: OfficeWithCounts): PlatformTenant
     location: office.location ?? "",
     staffCount: office.staffCount,
     lifecycleStatus,
+  };
+}
+
+/** A tenant is on a plan when its plan key equals the plan's key, ignoring case. */
+export function isTenantOnPlan(tenant: { plan?: string | null }, planKey: string): boolean {
+  return (tenant.plan ?? "").toLowerCase() === planKey.toLowerCase();
+}
+
+/**
+ * Subscription plan → DTO.
+ * - `currency` is the store's code; a missing (saved before #16) or unknown code reads as USD.
+ * - quotas are clamped to 1–1,000,000; entitlements with an empty name are dropped and names are
+ *   cut to 80 characters (old-store data the API would reject on write).
+ * - prices: the store keeps major units for the unmigrated screens; they become integer minor
+ *   units of the plan's currency through a decimal string (no float arithmetic).
+ * - `accentColor` is `#RRGGBB` upper case, or null when the plan uses the theme default.
+ * - `auditRetention` / `supportSla` are empty strings when the plan has none.
+ * - `tenantCount` counts the tenants whose plan key matches (see `isTenantOnPlan`).
+ */
+export function toSubscriptionPlanDto(
+  plan: SubscriptionPlan,
+  tenants: ReadonlyArray<{ plan?: string | null }>
+): SubscriptionPlanDto {
+  const currency = normalizePlanCurrency(plan.currency);
+  const clampQuota = (value: number) =>
+    Math.min(PLAN_QUOTA_MAX, Math.max(1, Number.isInteger(value) ? value : Math.trunc(value) || 1));
+  const accent = (plan.accentColor ?? "").trim();
+  return {
+    id: legacyIdToUuid(plan.id),
+    key: plan.key,
+    name: plan.name,
+    tagline: plan.tagline ?? "",
+    badge: plan.badge ?? "",
+    accentColor: /^#[0-9a-f]{6}$/i.test(accent) ? accent.toUpperCase() : null,
+    currency,
+    monthlyPriceMinor: majorNumberToMinor(plan.monthlyPrice, currency),
+    annualPriceMinor: majorNumberToMinor(plan.annualPrice, currency),
+    isPopular: Boolean(plan.isPopular),
+    isCustom: Boolean(plan.isCustom),
+    auditRetention: plan.auditRetention ?? "",
+    supportSla: plan.supportSla ?? "",
+    quotas: {
+      offices: clampQuota(plan.quotas.offices),
+      staff: clampQuota(plan.quotas.staff),
+      clients: clampQuota(plan.quotas.clients),
+      storageGB: clampQuota(plan.quotas.storageGB),
+      invoicesPerMonth: clampQuota(plan.quotas.invoicesPerMonth),
+    },
+    entitlements: plan.entitlements
+      .map((entitlement) => ({
+        name: String(entitlement.name ?? "").trim().slice(0, PLAN_TEXT_LIMITS.entitlementName),
+        included: Boolean(entitlement.included),
+      }))
+      .filter((entitlement) => entitlement.name.length > 0),
+    tenantCount: tenants.filter((tenant) => isTenantOnPlan(tenant, plan.key)).length,
   };
 }

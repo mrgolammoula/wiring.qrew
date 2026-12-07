@@ -5,6 +5,7 @@ import {
   type OfficePageId,
   type OfficeWorkspaceConfig,
 } from "./office-sections-config";
+import { isCurrencyCode } from "@/contracts/proposed/currency";
 import { DEFAULT_DATA, STORAGE_KEY } from "./seed-data";
 import type {
   AuditLogEntry,
@@ -46,6 +47,17 @@ import type {
 function normalizePlanHexColor(raw?: string | null): string {
   const s = String(raw || "").trim();
   return /^#[0-9a-f]{6}$/i.test(s) ? s.toUpperCase() : "";
+}
+
+/**
+ * Plan currency: a circulating ISO 4217 code (src/contracts/proposed/currency.ts). Missing
+ * (plans saved before #16), unknown or withdrawn codes read as USD.
+ */
+export const DEFAULT_PLAN_CURRENCY = "USD";
+
+export function normalizePlanCurrency(raw?: string | null): string {
+  const s = String(raw || "").trim().toUpperCase();
+  return isCurrencyCode(s) ? s : DEFAULT_PLAN_CURRENCY;
 }
 
 function upgradeLegacyOfficeRoles(officeRoles?: RoleDefinition[]): RoleDefinition[] {
@@ -1975,6 +1987,7 @@ export class DataStore {
       tagline: (planData.tagline || "").trim(),
       badge: (planData.badge !== undefined ? String(planData.badge) : "Custom Tier").trim(),
       accentColor: normalizePlanHexColor(planData.accentColor),
+      currency: normalizePlanCurrency(planData.currency),
       monthlyPrice: Math.max(0, Number(planData.monthlyPrice) || 0),
       annualPrice: Math.max(0, Number(planData.annualPrice) || 0),
       isPopular: Boolean(planData.isPopular),
@@ -2064,6 +2077,9 @@ export class DataStore {
 
     if (nextUpdates.accentColor !== undefined) {
       nextUpdates.accentColor = normalizePlanHexColor(nextUpdates.accentColor);
+    }
+    if (nextUpdates.currency !== undefined) {
+      nextUpdates.currency = normalizePlanCurrency(nextUpdates.currency);
     }
 
     // Single "Best Choice" spotlight: demote all other tiers when this tier is promoted
@@ -2166,16 +2182,36 @@ export class DataStore {
     };
   }
 
+  /**
+   * Restores the built-in plans and deletes every custom plan. Tenants on a deleted custom plan
+   * move to Enterprise (or the first built-in plan); other tenants keep their plan.
+   */
   resetSubscriptionPlans(): SubscriptionPlan[] {
+    const previous = this.data.subscriptionPlans || [];
     this.data.subscriptionPlans = clone(DEFAULT_DATA.subscriptionPlans || []);
-    this.save();
+    const builtInKeys = new Set(this.data.subscriptionPlans.map((p) => p.key.toLowerCase()));
+    const deletedKeys = new Set(
+      previous.map((p) => p.key.toLowerCase()).filter((key) => !builtInKeys.has(key))
+    );
+    const fallbackKey =
+      this.data.subscriptionPlans.find((p) => p.key.toLowerCase() === "enterprise")?.key ||
+      this.data.subscriptionPlans[0]?.key ||
+      "Enterprise";
+    let reassignedCount = 0;
+    (this.data.tenants || []).forEach((t) => {
+      if (deletedKeys.has((t.plan || "").toLowerCase())) {
+        t.plan = fallbackKey;
+        reassignedCount += 1;
+      }
+    });
     this.addAuditLog(
       this.data.currentUser?.name || "Platform Admin",
       "RESET_SUBSCRIPTION_PLANS",
       "Subscription Plan",
       "all",
-      "Reset all subscription plans and pricing tiers to factory defaults"
+      `Reset all subscription plans and pricing tiers to factory defaults${reassignedCount > 0 ? ` and moved ${reassignedCount} tenant(s) to ${fallbackKey}` : ""}`
     );
+    this.save();
     return clone(this.data.subscriptionPlans);
   }
 
